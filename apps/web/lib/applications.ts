@@ -41,3 +41,23 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** Where a posting came from (mirrors JobSource in the API). */
+export const JOB_SOURCES = [
+  "manual",
+  "greenhouse",
+  "lever",
+  "ashby",
+  "workday",
+  "other",
+] as const;
+
+/** "2026-09-01T12:00:00Z" → "2026-09-01", the format <input type="date"> uses. */
+export function toDateInput(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+/** "2026-09-01" → "2026-09-01T00:00:00Z" (midnight UTC, matching formatDate). */
+export function fromDateInput(value: string): string {
+  return `${value}T00:00:00Z`;
+}

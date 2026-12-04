@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { loadMoreApplications } from "@/app/applications/actions";
@@ -20,6 +21,15 @@ export function ApplicationTable({
 }: Props) {
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
+  const [shownPage, setShownPage] = useState(initialItems);
+
+  // After an add, edit or delete, the server sends a fresh first page.
+  // useState ignores new props, so reset the rows ourselves when that happens.
+  if (initialItems !== shownPage) {
+    setShownPage(initialItems);
+    setItems(initialItems);
+    setCursor(initialCursor);
+  }
   const [isPending, startTransition] = useTransition();
 
   function loadMore() {
@@ -42,6 +52,9 @@ export function ApplicationTable({
             <th className="py-2">Title</th>
             <th className="py-2">Applied</th>
             <th className="py-2">Status</th>
+            <th className="py-2">
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -52,6 +65,14 @@ export function ApplicationTable({
               <td className="py-2">{formatDate(application.applied_at)}</td>
               <td className="py-2">
                 <StatusBadge status={application.status} />
+              </td>
+              <td className="py-2 text-right">
+                <Link
+                  href={`/applications/${application.id}/edit`}
+                  className="underline"
+                >
+                  Edit
+                </Link>
               </td>
             </tr>
           ))}

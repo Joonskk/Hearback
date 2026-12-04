@@ -11,7 +11,15 @@ export default function ApplicationsPage({
 }: PageProps<"/applications">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">My applications</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">My applications</h1>
+        <Link
+          href="/applications/new"
+          className="rounded-full bg-black px-4 py-2 text-sm text-white"
+        >
+          Add application
+        </Link>
+      </div>
       <Suspense fallback={<p>Loading…</p>}>
         <ApplicationList searchParams={searchParams} />
       </Suspense>
@@ -38,8 +46,6 @@ async function ApplicationList({
         </p>
       ) : (
         <ApplicationTable
-          // A new key resets the table's state when the filter changes.
-          key={status ?? "all"}
           initialItems={page.items}
           initialCursor={page.next_cursor}
           status={status}

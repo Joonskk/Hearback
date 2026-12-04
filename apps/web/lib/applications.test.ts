@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 
-import { applicationsPath, formatDate } from "@/lib/applications";
+import {
+  applicationsPath,
+  formatDate,
+  fromDateInput,
+  toDateInput,
+} from "@/lib/applications";
 
 test("applicationsPath with no filters", () => {
   expect(applicationsPath()).toBe("/applications");
@@ -14,4 +19,12 @@ test("applicationsPath with status and cursor", () => {
 
 test("formatDate shows the UTC date", () => {
   expect(formatDate("2026-09-01T23:30:00Z")).toBe("Sep 1, 2026");
+});
+
+test("toDateInput keeps only the UTC date", () => {
+  expect(toDateInput("2026-09-01T23:30:00Z")).toBe("2026-09-01");
+});
+
+test("fromDateInput makes midnight UTC", () => {
+  expect(fromDateInput("2026-09-01")).toBe("2026-09-01T00:00:00Z");
 });
