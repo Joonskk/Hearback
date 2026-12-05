@@ -15,6 +15,23 @@ export type Application = {
   updated_at: string;
 };
 
+/** One entry in an application's history (mirrors EventOut in the API). */
+export type ApplicationEvent = {
+  id: string;
+  type: string; // "created" | "status_changed" | "note"
+  from_status: Status | null;
+  to_status: Status | null;
+  source: string;
+  occurred_at: string;
+  details: { correction?: boolean; note?: string; notes?: string | null };
+};
+
+/** GET /applications/{id}: the application plus its history, newest first. */
+export type ApplicationDetail = Application & {
+  // Application & {} means "Everything in Application, plus events".
+  events: ApplicationEvent[];
+};
+
 /** Mirrors ApplicationPage in the API. */
 export type ApplicationPage = {
   items: Application[];

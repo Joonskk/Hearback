@@ -60,7 +60,14 @@ export function ApplicationTable({
         <tbody>
           {items.map((application) => (
             <tr key={application.id} className="border-b">
-              <td className="py-2 font-medium">{application.company_name}</td>
+              <td className="py-2 font-medium">
+                <Link
+                  href={`/applications/${application.id}`}
+                  className="hover:underline"
+                >
+                  {application.company_name}
+                </Link>
+              </td>
               <td className="py-2">{application.title}</td>
               <td className="py-2">{formatDate(application.applied_at)}</td>
               <td className="py-2">

@@ -27,3 +27,26 @@ export const STATUS_COLORS: Record<Status, string> = {
 export function parseStatus(value: unknown): Status | undefined {
   return STATUSES.find((status) => status === value);
 }
+
+/**
+ * Normal next moves you can make by hand (mirrors ALLOWED in the API's state_machine.py).
+ * "stale" is left out: only the system marks an application stale.
+ */
+export const NEXT_STATUSES: Record<Status, Status[]> = {
+  applied: ["assessment", "interview", "offer", "rejected"],
+  assessment: ["interview", "offer", "rejected"],
+  interview: ["offer", "rejected"],
+  offer: [],
+  rejected: [],
+  stale: ["assessment", "interview", "offer", "rejected"],
+};
+
+/** Every other status you could move to by hand to fix a mistake (the API flags these as corrections). */
+export function correctionStatuses(current: Status): Status[] {
+  return STATUSES.filter(
+    (status) =>
+      status !== current &&
+      status !== "stale" &&
+      !NEXT_STATUSES[current].includes(status),
+  );
+}
