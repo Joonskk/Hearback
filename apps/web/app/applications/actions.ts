@@ -93,11 +93,38 @@ export async function updateApplication(
   }
 
   revalidatePath("/applications");
-  redirect("/applications");
+  revalidatePath(`/applications/${id}`);
+  redirect(`/applications/${id}`);
 }
 
 export async function deleteApplication(id: string): Promise<void> {
   await apiFetch(`/applications/${id}`, { method: "DELETE" });
   revalidatePath("/applications");
   redirect("/applications");
+}
+
+export async function changeStatus(
+  id: string,
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  // The clicked button's name="to_status" value is sent with the form.
+  const body = {
+    to_status: textField(formData, "to_status"),
+    note: textField(formData, "note"),
+  };
+
+  try {
+    await apiFetch(`/applications/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    return { ...formStateFrom(error), values: submittedValues(formData) };
+  }
+
+  // No redirect: stay on the page, which re-renders with the new status and history.
+  revalidatePath("/applications");
+  revalidatePath(`/applications/${id}`);
+  return {};
 }
