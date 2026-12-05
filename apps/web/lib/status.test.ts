@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 
 import {
+  correctionStatuses,
+  NEXT_STATUSES,
   parseStatus,
   STATUS_COLORS,
   STATUSES,
@@ -36,4 +38,21 @@ test("parseStatus accepts only real statuses", () => {
   expect(parseStatus("hired")).toBeUndefined();
   expect(parseStatus(undefined)).toBeUndefined();
   expect(parseStatus(["interview", "offer"])).toBeUndefined();
+});
+
+test("NEXT_STATUSES never offers stale or the current status", () => {
+  for (const status of STATUSES) {
+    expect(NEXT_STATUSES[status]).not.toContain("stale");
+    expect(NEXT_STATUSES[status]).not.toContain(status);
+  }
+});
+
+test("correctionStatuses lists the backward moves", () => {
+  expect(correctionStatuses("interview")).toEqual(["applied", "assessment"]);
+  expect(correctionStatuses("offer")).toEqual([
+    "applied",
+    "assessment",
+    "interview",
+    "rejected",
+  ]);
 });
