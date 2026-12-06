@@ -28,7 +28,8 @@ export type ApplicationEvent = {
 
 /** GET /applications/{id}: the application plus its history, newest first. */
 export type ApplicationDetail = Application & {
-  // Application & {} means "Everything in Application, plus events".
+  // Application & { ... } means "everything in Application, plus these fields".
+  description: string | null;
   events: ApplicationEvent[];
 };
 

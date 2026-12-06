@@ -59,6 +59,17 @@ async function ApplicationDetails({
         <dd className="whitespace-pre-wrap">{application.notes ?? "—"}</dd>
       </dl>
 
+      {application.description !== null && (
+        <details className="rounded border p-4 text-sm">
+          <summary className="cursor-pointer font-medium">
+            Job description
+          </summary>
+          <p className="mt-3 whitespace-pre-wrap text-zinc-700">
+            {application.description}
+          </p>
+        </details>
+      )}
+
       <Link
         href={`/applications/${application.id}/edit`}
         className="self-start text-sm underline"

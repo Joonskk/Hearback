@@ -98,6 +98,17 @@ export function ApplicationForm() {
         <FieldError message={errors.notes} />
       </label>
 
+      <label className="flex flex-col gap-1">
+        Job description (optional, paste it from the posting)
+        <textarea
+          name="description"
+          rows={8}
+          defaultValue={values.description}
+          className={inputClass}
+        />
+        <FieldError message={errors.description} />
+      </label>
+
       <button
         type="submit"
         disabled={isPending}
