@@ -13,7 +13,6 @@ app = FastAPI(title="Hearback API", version="0.1.0")
 app.add_exception_handler(APIError, api_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.include_router(applications.router)
-app.include_router(applications.router)
 app.include_router(resumes.router)
 
 
