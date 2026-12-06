@@ -53,6 +53,7 @@ export async function createApplication(
     // Left out when blank, so the API uses "now".
     applied_at: appliedOn === null ? undefined : fromDateInput(appliedOn),
     notes: textField(formData, "notes"),
+    description: textField(formData, "description"),
   };
 
   try {

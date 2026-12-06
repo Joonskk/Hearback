@@ -26,9 +26,19 @@ def _find_or_create_posting(session: Session, data: ApplicationCreate) -> JobPos
     if data.url is not None:
         posting = session.scalar(select(JobPosting).where(JobPosting.url == data.url))
         if posting is not None:
+            # Postings are shared between users: fill in a missing description,
+            # but never overwrite one someone else saved.
+            if posting.description is None and data.description is not None:
+                posting.description = data.description
             return posting
     company = _find_or_create_company(session, data.company_name)
-    posting = JobPosting(company=company, title=data.title, url=data.url, source=data.source)
+    posting = JobPosting(
+        company=company,
+        title=data.title,
+        url=data.url,
+        source=data.source,
+        description=data.description,
+    )
     session.add(posting)
     return posting
 

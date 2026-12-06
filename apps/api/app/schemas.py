@@ -26,6 +26,7 @@ class ApplicationCreate(BaseModel):
     source: JobSource = "manual"
     applied_at: datetime | None = None
     notes: str | None = None
+    description: str | None = Field(default=None, max_length=50_000)
 
 
 class EventOut(BaseModel):
@@ -57,6 +58,7 @@ class ApplicationOut(BaseModel):
 
 
 class ApplicationDetail(ApplicationOut):
+    description: str | None = Field(validation_alias=AliasPath("job_posting", "description"))
     events: list[EventOut]
 
 
