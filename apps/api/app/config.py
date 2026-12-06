@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     environment: str = "local"
     jwt_secret: str = "local-dev-secret-not-for-production-use"
     jwt_audience: str = "hearback-api"
+    aws_region: str = "us-east-2"
+    s3_bucket: str = "hearback-resumes-local"
 
 
 settings = Settings()
