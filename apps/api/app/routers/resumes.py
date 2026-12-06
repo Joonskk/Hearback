@@ -4,7 +4,8 @@ from fastapi import APIRouter, status
 
 from app.auth import CurrentUserDep
 from app.db import SessionDep
-from app.schemas import ResumeOut, ResumeUploadRequest, ResumeUploadUrl
+from app.llm import ResumeParserDep
+from app.schemas import ResumeDetail, ResumeOut, ResumeUploadRequest, ResumeUploadUrl
 from app.services import resumes as service
 from app.storage import UPLOAD_URL_EXPIRES_SECONDS, S3Dep
 
@@ -23,10 +24,14 @@ def create_upload_url(
 
 @router.post("/{resume_id}/complete")
 def complete_upload(
-    resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep, s3_client: S3Dep
-) -> ResumeOut:
-    resume = service.complete_upload(session, s3_client, user, resume_id)
-    return ResumeOut.model_validate(resume)
+    resume_id: uuid.UUID,
+    user: CurrentUserDep,
+    session: SessionDep,
+    s3_client: S3Dep,
+    parser: ResumeParserDep,
+) -> ResumeDetail:
+    resume = service.complete_upload(session, s3_client, parser, user, resume_id)
+    return ResumeDetail.model_validate(resume)
 
 
 @router.get("")
@@ -35,5 +40,5 @@ def list_resumes(user: CurrentUserDep, session: SessionDep) -> list[ResumeOut]:
 
 
 @router.get("/{resume_id}")
-def get_resume(resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep) -> ResumeOut:
-    return ResumeOut.model_validate(service.get_resume(session, user, resume_id))
+def get_resume(resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep) -> ResumeDetail:
+    return ResumeDetail.model_validate(service.get_resume(session, user, resume_id))

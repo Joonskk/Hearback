@@ -9,10 +9,12 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
+import boto3
 import jwt
 import pytest
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from moto import mock_aws
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
@@ -20,13 +22,38 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.config import settings
 from app.db import get_session
+from app.llm import ProfileExtractionError, get_resume_parser
 from app.main import app
+from app.schemas import ResumeHeader, ResumeProfile
+from app.storage import get_s3
 
 API_DIR = Path(__file__).resolve().parent.parent
 
 DEV_URL = make_url(settings.database_url)
 TEST_DB_NAME = f"{DEV_URL.database}_test"
 TEST_URL = DEV_URL.set(database=TEST_DB_NAME)
+
+
+@pytest.fixture
+def s3_client(monkeypatch) -> Iterator:
+    """A fake S3 with an empty resume bucket, swapped in for the real client."""
+    # Fake credentials so boto3 never looks for (or uses) your real AWS login.
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "testing")
+    # Leftovers from `aws login` / `export-credentials` in your terminal would
+    # override the fakes (and expire after 12 h), so remove them for the test.
+    monkeypatch.delenv("AWS_CREDENTIAL_EXPIRATION", raising=False)
+    monkeypatch.delenv("AWS_PROFILE", raising=False)
+    with mock_aws():
+        client = boto3.client("s3", region_name=settings.aws_region)
+        client.create_bucket(
+            Bucket=settings.s3_bucket,
+            CreateBucketConfiguration={"LocationConstraint": settings.aws_region},
+        )
+        app.dependency_overrides[get_s3] = lambda: client
+        yield client
+        app.dependency_overrides.pop(get_s3, None)
 
 
 @pytest.fixture(scope="session")
@@ -101,3 +128,29 @@ def headers_for(make_token):
         return {"Authorization": f"Bearer {token}"}
 
     return _headers
+
+
+class FakeResumeParser:
+    """Stands in for the real LLM: instant, free, and does what the test says."""
+
+    def __init__(self) -> None:
+        self.profile = ResumeProfile(
+            is_resume=True, header=ResumeHeader(name="Jane Doe"), skills=["Python", "FastAPI"]
+        )
+        self.error: ProfileExtractionError | None = None
+        self.calls: list[str] = []  # the text it was given, one entry per call
+
+    def extract_profile(self, resume_text: str) -> ResumeProfile:
+        self.calls.append(resume_text)
+        if self.error is not None:
+            raise self.error
+        return self.profile
+
+
+@pytest.fixture(autouse=True)
+def fake_parser() -> Iterator[FakeResumeParser]:
+    """Used by every test automatically, so no test can ever call the real LLM."""
+    parser = FakeResumeParser()
+    app.dependency_overrides[get_resume_parser] = lambda: parser
+    yield parser
+    app.dependency_overrides.pop(get_resume_parser, None)

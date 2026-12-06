@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
@@ -7,6 +9,9 @@ from app.db import SessionDep
 from app.errors import APIError, api_error_handler, validation_error_handler
 from app.routers import applications, resumes
 from app.schemas import UserOut
+
+# Show our own INFO logs (like the cost of each resume parse) in the uvicorn terminal.
+logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="Hearback API", version="0.1.0")
 

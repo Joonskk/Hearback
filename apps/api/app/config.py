@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     jwt_audience: str = "hearback-api"
     aws_region: str = "us-east-2"
     s3_bucket: str = "hearback-resumes-local"
+    anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-opus-5-5"
 
 
 settings = Settings()

@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AliasPath, BaseModel, ConfigDict, Field, field_validator
 
@@ -118,5 +118,98 @@ class ResumeOut(BaseModel):
     content_type: str
     size_bytes: int
     parse_status: str
+    parse_error: str | None
     uploaded_at: datetime | None
     created_at: datetime
+
+
+Month = Annotated[int, Field(ge=1, le=12)]
+Year = Annotated[int, Field(ge=1950, le=2100)]
+
+
+class ResumeHeader(BaseModel):
+    name: str | None = Field(default=None, max_length=200)
+    name_prefix: str | None = Field(default=None, max_length=20)  # "Mr.", "Ms.", "Dr."
+    name_suffix: str | None = Field(default=None, max_length=20)  # "Jr.", "III"
+    email: str | None = Field(default=None, max_length=200)
+    phone: str | None = Field(default=None, max_length=50)
+    location: str | None = Field(default=None, max_length=200)  # as written, e.g. "Berkeley, CA"
+    linkedin_url: str | None = Field(default=None, max_length=500)
+    github_url: str | None = Field(default=None, max_length=500)
+    portfolio_url: str | None = Field(default=None, max_length=500)
+    other_urls: list[str] = Field(default_factory=list, max_length=10)
+
+
+class EducationItem(BaseModel):
+    school: str = Field(max_length=200)
+    degree: str | None = Field(default=None, max_length=200)  # e.g. "Bachelor of Arts"
+    major: str | None = Field(default=None, max_length=200)
+    gpa: str | None = Field(default=None, max_length=20)  # text: "3.8" or "3.8/4.0"
+    start_month: Month | None = None
+    start_year: Year | None = None
+    end_month: Month | None = None  # graduation (or expected graduation)
+    end_year: Year | None = None
+    coursework: list[str] = Field(default_factory=list, max_length=50)  # relevant courses
+
+
+class ExperienceItem(BaseModel):
+    title: str = Field(max_length=200)
+    company: str = Field(max_length=200)
+    location: str | None = Field(default=None, max_length=200)
+    start_month: Month | None = None
+    start_year: Year | None = None
+    end_month: Month | None = None
+    end_year: Year | None = None
+    is_current: bool = False  # still working here: end is empty
+    bullets: list[str] = Field(default_factory=list, max_length=30)  # every bullet, in order
+
+
+class ProjectItem(BaseModel):
+    name: str = Field(max_length=200)
+    link: str | None = Field(default=None, max_length=500)
+    start_month: Month | None = None
+    start_year: Year | None = None
+    end_month: Month | None = None
+    end_year: Year | None = None
+    is_current: bool = False
+    bullets: list[str] = Field(default_factory=list, max_length=30)
+
+
+class ActivityItem(BaseModel):
+    # Clubs, leadership, volunteering: a role in an organization, like a job but unpaid.
+    role: str = Field(max_length=200)
+    organization: str = Field(max_length=200)
+    location: str | None = Field(default=None, max_length=200)
+    start_month: Month | None = None
+    start_year: Year | None = None
+    end_month: Month | None = None
+    end_year: Year | None = None
+    is_current: bool = False
+    bullets: list[str] = Field(default_factory=list, max_length=30)
+
+
+class AwardItem(BaseModel):
+    title: str = Field(max_length=200)
+    issuer: str | None = Field(default=None, max_length=200)  # who gave it
+    month: Month | None = None
+    year: Year | None = None
+    description: str | None = Field(default=None, max_length=1000)
+
+
+class ResumeProfile(BaseModel):
+    # Lets the LLM say "this isn't a resume" instead of returning an empty profile.
+    is_resume: bool
+    header: ResumeHeader = Field(default_factory=ResumeHeader)
+    # Lists: two schools (e.g. a community college transfer) are two entries.
+    education: list[EducationItem] = Field(default_factory=list, max_length=10)
+    experience: list[ExperienceItem] = Field(default_factory=list, max_length=30)
+    projects: list[ProjectItem] = Field(default_factory=list, max_length=30)
+    activities: list[ActivityItem] = Field(default_factory=list, max_length=30)
+    awards: list[AwardItem] = Field(default_factory=list, max_length=30)
+    skills: list[str] = Field(default_factory=list, max_length=150)
+    certifications: list[str] = Field(default_factory=list, max_length=30)
+
+
+class ResumeDetail(ResumeOut):
+    # Only on single-resume responses: the list stays small.
+    parsed_profile: ResumeProfile | None

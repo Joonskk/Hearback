@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 
 from app import storage
 from app.errors import APIError
+from app.llm import ProfileExtractionError, ResumeParser
 from app.models import Resume, User
+from app.pdf import PdfTextError, extract_text
 from app.schemas import MAX_RESUME_BYTES, ResumeUploadRequest
 
 
@@ -51,7 +53,11 @@ def get_resume(session: Session, user: User, resume_id: uuid.UUID) -> Resume:
 
 
 def complete_upload(
-    session: Session, s3_client: BaseClient, user: User, resume_id: uuid.UUID
+    session: Session,
+    s3_client: BaseClient,
+    parser: ResumeParser,
+    user: User,
+    resume_id: uuid.UUID,
 ) -> Resume:
     resume = get_resume(session, user, resume_id)
     if resume.uploaded_at is not None:
@@ -66,7 +72,26 @@ def complete_upload(
     resume.size_bytes = size
     resume.uploaded_at = datetime.now(UTC)
     session.commit()
+
+    # Synchronous for now: the request waits for parsing (a queue comes in Phase 4).
+    _parse(session, s3_client, parser, resume)
     return resume
+
+
+def _parse(session: Session, s3_client: BaseClient, parser: ResumeParser, resume: Resume) -> None:
+    """Fill in parsed_profile, or mark the resume failed with a message. Never raises."""
+    try:
+        text = extract_text(storage.download(s3_client, resume.s3_key))
+        resume.extracted_text = text
+        profile = parser.extract_profile(text)
+    except (PdfTextError, ProfileExtractionError) as exc:
+        resume.parse_status = "failed"
+        resume.parse_error = str(exc)
+    else:
+        resume.parse_status = "parsed"
+        resume.parse_error = None
+        resume.parsed_profile = profile.model_dump()
+    session.commit()
 
 
 def list_resumes(session: Session, user: User) -> list[Resume]:
