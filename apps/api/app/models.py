@@ -170,6 +170,8 @@ class Resume(TimestampMixin, Base):
     size_bytes: Mapped[int] = mapped_column(BigInteger)
     parse_status: Mapped[str] = mapped_column(String(20), server_default="pending")
     parsed_profile: Mapped[dict | None] = mapped_column(JSONB)
+    # Set by POST /resumes/{id}/complete once the file is confirmed in S3.
+    uploaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

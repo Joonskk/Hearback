@@ -91,3 +91,32 @@ class ApplicationUpdate(BaseModel):
         if value is None:
             raise ValueError("applied_at can't be null")
         return value
+
+
+MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+class ResumeUploadRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    # Only PDFs for now; anything else fails validation with 422.
+    content_type: Literal["application/pdf"]
+    size_bytes: int = Field(gt=0, le=MAX_RESUME_BYTES)
+
+
+class ResumeUploadUrl(BaseModel):
+    resume_id: uuid.UUID
+    upload_url: str
+    expires_in: int
+
+
+class ResumeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    version: int
+    filename: str
+    content_type: str
+    size_bytes: int
+    parse_status: str
+    uploaded_at: datetime | None
+    created_at: datetime
