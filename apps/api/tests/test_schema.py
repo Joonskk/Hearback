@@ -69,7 +69,7 @@ def test_deleting_user_deletes_their_data(db: Session) -> None:
     db.add(
         Resume(
             user_id=user.id,
-            version=1,
+            name="SWE resume",
             s3_key="resumes/test/v1.pdf",
             filename="resume.pdf",
             content_type="application/pdf",

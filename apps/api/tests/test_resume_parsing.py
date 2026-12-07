@@ -26,7 +26,12 @@ def make_pdf(text: str) -> bytes:
 
 def upload(client, headers, s3_client, data: bytes) -> dict:
     """Run the whole upload flow and return the /complete response."""
-    body = {"filename": "resume.pdf", "content_type": "application/pdf", "size_bytes": len(data)}
+    body = {
+        "name": "SWE resume",
+        "filename": "resume.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": len(data),
+    }
     started = client.post("/resumes/upload-url", json=body, headers=headers).json()
     me = client.get("/me", headers=headers).json()
     key = f"resumes/{me['id']}/{started['resume_id']}.pdf"

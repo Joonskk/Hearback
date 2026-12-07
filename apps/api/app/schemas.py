@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AliasPath, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AliasPath, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 class UserOut(BaseModel):
@@ -95,8 +95,12 @@ class ApplicationUpdate(BaseModel):
 
 MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5 MB
 
+# Spaces around the name are removed first, so "  SWE resume " is "SWE resume".
+ResumeName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
 
 class ResumeUploadRequest(BaseModel):
+    name: ResumeName
     filename: str = Field(min_length=1, max_length=255)
     # Only PDFs for now; anything else fails validation with 422.
     content_type: Literal["application/pdf"]
@@ -109,11 +113,15 @@ class ResumeUploadUrl(BaseModel):
     expires_in: int
 
 
+class ResumeRename(BaseModel):
+    name: ResumeName
+
+
 class ResumeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
-    version: int
+    name: str
     filename: str
     content_type: str
     size_bytes: int
