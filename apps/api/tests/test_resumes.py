@@ -1,39 +1,11 @@
 """Resume uploads. S3 is faked with moto: nothing here touches real AWS."""
 
-from collections.abc import Iterator
-
-import boto3
 import pytest
 import requests
-from moto import mock_aws
 
 from app.config import settings
-from app.main import app
-from app.storage import get_s3
 
 PDF = {"filename": "resume.pdf", "content_type": "application/pdf", "size_bytes": 1234}
-
-
-@pytest.fixture
-def s3_client(monkeypatch) -> Iterator:
-    """A fake S3 with an empty resume bucket, swapped in for the real client."""
-    # Fake credentials so boto3 never looks for (or uses) your real AWS login.
-    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
-    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
-    monkeypatch.setenv("AWS_SESSION_TOKEN", "testing")
-    # Leftovers from `aws login` / `export-credentials` in your terminal would
-    # override the fakes (and expire after 12 h), so remove them for the test.
-    monkeypatch.delenv("AWS_CREDENTIAL_EXPIRATION", raising=False)
-    monkeypatch.delenv("AWS_PROFILE", raising=False)
-    with mock_aws():
-        client = boto3.client("s3", region_name=settings.aws_region)
-        client.create_bucket(
-            Bucket=settings.s3_bucket,
-            CreateBucketConfiguration={"LocationConstraint": settings.aws_region},
-        )
-        app.dependency_overrides[get_s3] = lambda: client
-        yield client
-        app.dependency_overrides.pop(get_s3, None)
 
 
 def start_upload(client, headers, body=PDF) -> dict:
@@ -74,7 +46,6 @@ def test_full_upload_flow(client, headers_for, s3_client) -> None:
     assert response.status_code == 200
     resume = response.json()
     assert resume["version"] == 1
-    assert resume["parse_status"] == "pending"
     assert resume["uploaded_at"] is not None
     assert resume["size_bytes"] == 1234
 

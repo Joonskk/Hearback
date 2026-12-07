@@ -4,11 +4,13 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.17.0",
     "boto3>=1.44.19",
     "fastapi>=0.163.1",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
+    "pypdf>=7.3.0",
     "sqlalchemy>=2",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -16,6 +18,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "botocore[crt]>=1.44.19",
+    "fpdf2>=2.9.0",
     "httpx>=0.28.1",
     "moto[s3]>=5.2.6",
     "pytest>=9.2.0",

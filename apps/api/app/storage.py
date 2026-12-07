@@ -55,3 +55,9 @@ def object_size(s3_client: BaseClient, key: str) -> int | None:
             return None
         raise
     return head["ContentLength"]
+
+
+def download(s3_client: BaseClient, key: str) -> bytes:
+    """The whole file. Fine for resumes, which are at most 5 MB."""
+    response = s3_client.get_object(Bucket=settings.s3_bucket, Key=key)
+    return response["Body"].read()
