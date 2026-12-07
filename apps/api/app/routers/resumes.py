@@ -5,7 +5,7 @@ from fastapi import APIRouter, status
 from app.auth import CurrentUserDep
 from app.db import SessionDep
 from app.llm import ResumeParserDep
-from app.schemas import ResumeDetail, ResumeOut, ResumeUploadRequest, ResumeUploadUrl
+from app.schemas import ResumeDetail, ResumeOut, ResumeRename, ResumeUploadRequest, ResumeUploadUrl
 from app.services import resumes as service
 from app.storage import UPLOAD_URL_EXPIRES_SECONDS, S3Dep
 
@@ -42,3 +42,10 @@ def list_resumes(user: CurrentUserDep, session: SessionDep) -> list[ResumeOut]:
 @router.get("/{resume_id}")
 def get_resume(resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep) -> ResumeDetail:
     return ResumeDetail.model_validate(service.get_resume(session, user, resume_id))
+
+
+@router.patch("/{resume_id}")
+def rename_resume(
+    resume_id: uuid.UUID, data: ResumeRename, user: CurrentUserDep, session: SessionDep
+) -> ResumeDetail:
+    return ResumeDetail.model_validate(service.rename_resume(session, user, resume_id, data))

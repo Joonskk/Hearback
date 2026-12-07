@@ -9,7 +9,6 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
-    Integer,
     MetaData,
     String,
     Text,
@@ -163,7 +162,8 @@ class Resume(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    version: Mapped[int] = mapped_column(Integer)
+    # The user's own label, e.g. "SWE resume". Unique per user (ignoring case).
+    name: Mapped[str] = mapped_column(String(100))
     s3_key: Mapped[str] = mapped_column(Text)
     filename: Mapped[str] = mapped_column(String(255))
     content_type: Mapped[str] = mapped_column(String(100))
@@ -180,5 +180,14 @@ class Resume(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(_in_list("parse_status", PARSE_STATUSES), name="parse_status_valid"),
-        UniqueConstraint("user_id", "version"),
+        # No two finished resumes of one user can share a name; "SWE Resume" and
+        # "swe resume" count as the same. Unfinished uploads don't count, so an
+        # abandoned upload never blocks a name.
+        Index(
+            "uq_resumes_user_name",
+            "user_id",
+            func.lower(name),
+            unique=True,
+            postgresql_where=uploaded_at.is_not(None),
+        ),
     )

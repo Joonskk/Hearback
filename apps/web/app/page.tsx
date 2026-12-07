@@ -30,6 +30,9 @@ async function CurrentUser() {
       <Link href="/applications" className="underline">
         My applications
       </Link>
+      <Link href="/resumes" className="underline">
+        My resumes
+      </Link>
       <form
         action={async () => {
           "use server";

@@ -13,32 +13,25 @@ from app.errors import APIError
 from app.llm import ProfileExtractionError, ResumeParser
 from app.models import Resume, User
 from app.pdf import PdfTextError, extract_text
-from app.schemas import MAX_RESUME_BYTES, ResumeUploadRequest
+from app.schemas import MAX_RESUME_BYTES, ResumeRename, ResumeUploadRequest
 
 
 def create_upload(
     session: Session, s3_client: BaseClient, user: User, data: ResumeUploadRequest
 ) -> tuple[Resume, str]:
-    latest = session.scalar(select(func.max(Resume.version)).where(Resume.user_id == user.id))
-    next_version = 1 if latest is None else latest + 1
-
+    _check_name_is_free(session, user, data.name)
     resume_id = uuid.uuid4()
     resume = Resume(
         id=resume_id,
         user_id=user.id,
-        version=next_version,
+        name=data.name,
         s3_key=f"resumes/{user.id}/{resume_id}.pdf",
         filename=data.filename,
         content_type=data.content_type,
         size_bytes=data.size_bytes,
     )
     session.add(resume)
-    try:
-        session.commit()
-    except IntegrityError as exc:
-        # Two uploads started at the same moment both picked the same version.
-        session.rollback()
-        raise APIError(409, "upload_conflict", "Another upload is in progress, try again") from exc
+    session.commit()
 
     url = storage.presigned_put_url(s3_client, resume.s3_key, data.content_type, data.size_bytes)
     return resume, url
@@ -71,7 +64,12 @@ def complete_upload(
 
     resume.size_bytes = size
     resume.uploaded_at = datetime.now(UTC)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        # Another upload with the same name finished first (two tabs, same name).
+        session.rollback()
+        raise _name_taken(resume.name) from exc
 
     # Synchronous for now: the request waits for parsing (a queue comes in Phase 4).
     _parse(session, s3_client, parser, resume)
@@ -94,12 +92,47 @@ def _parse(session: Session, s3_client: BaseClient, parser: ResumeParser, resume
     session.commit()
 
 
+def rename_resume(session: Session, user: User, resume_id: uuid.UUID, data: ResumeRename) -> Resume:
+    resume = get_resume(session, user, resume_id)
+    _check_name_is_free(session, user, data.name, except_id=resume.id)
+    resume.name = data.name
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise _name_taken(data.name) from exc
+    return resume
+
+
+def _check_name_is_free(
+    session: Session, user: User, name: str, except_id: uuid.UUID | None = None
+) -> None:
+    """Raise 409 if another finished resume of this user has this name (ignoring case).
+
+    The unique index in the database is the real guarantee; this check just gives a
+    friendly error before anything is uploaded.
+    """
+    query = select(Resume.id).where(
+        Resume.user_id == user.id,
+        Resume.uploaded_at.is_not(None),
+        func.lower(Resume.name) == name.lower(),
+    )
+    if except_id is not None:
+        query = query.where(Resume.id != except_id)
+    if session.scalar(query) is not None:
+        raise _name_taken(name)
+
+
+def _name_taken(name: str) -> APIError:
+    return APIError(409, "resume_name_taken", f'You already have a resume named "{name}"')
+
+
 def list_resumes(session: Session, user: User) -> list[Resume]:
     # Only finished uploads; a URL that was never used shouldn't show up as a resume.
     return list(
         session.scalars(
             select(Resume)
             .where(Resume.user_id == user.id, Resume.uploaded_at.is_not(None))
-            .order_by(Resume.version.desc())
+            .order_by(Resume.uploaded_at.desc())
         )
     )
