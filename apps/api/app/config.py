@@ -1,4 +1,7 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LOCAL_JWT_SECRET = "local-dev-secret-not-for-production-use"
 
 
 class Settings(BaseSettings):
@@ -6,12 +9,24 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://hearback:hearback@localhost:5432/hearback"
     environment: str = "local"
-    jwt_secret: str = "local-dev-secret-not-for-production-use"
+    jwt_secret: str = LOCAL_JWT_SECRET
     jwt_audience: str = "hearback-api"
     aws_region: str = "us-east-2"
     s3_bucket: str = "hearback-resumes-local"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-opus-5-5"
+
+    @model_validator(mode="after")
+    def check_production_settings(self) -> "Settings":
+        if self.environment != "production":
+            return self
+        if self.jwt_secret == LOCAL_JWT_SECRET:
+            raise ValueError("JWT_SECRET must be set in production")
+        if "localhost" in self.database_url:
+            raise ValueError("DATABASE_URL points at localhost in production")
+        if "sslmode=require" not in self.database_url:
+            raise ValueError("DATABASE_URL must use sslmode=require in production")
+        return self
 
 
 settings = Settings()
