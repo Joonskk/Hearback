@@ -8,6 +8,13 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
+# AWS Lambda Web Adapter: on Lambda it turns each Lambda event into a normal
+# HTTP request to uvicorn, so FastAPI runs unchanged. Anywhere else (docker
+# compose, docker run) it does nothing.
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+ENV AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/health
+
 WORKDIR /app
 
 # Dependencies first: this layer is cached until pyproject.toml or uv.lock changes.
