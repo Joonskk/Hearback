@@ -20,3 +20,8 @@ output "ecr_repository_url" {
   description = "docker push target for API images"
   value       = aws_ecr_repository.api.repository_url
 }
+
+output "github_deploy_role_arn" {
+  description = "Put this in the GitHub repository variable AWS_DEPLOY_ROLE_ARN"
+  value       = aws_iam_role.github_deploy.arn
+}

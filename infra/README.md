@@ -5,7 +5,7 @@ AWS resources for Hearback, defined as code. Region: `us-east-2`.
 | Folder | What it manages | State stored in |
 |---|---|---|
 | `bootstrap/` | The S3 bucket that holds Terraform state (run once) | Local file (git-ignored) |
-| `.` (this folder) | Resume bucket, budget alert, API on Lambda (ECR, role, function, URL) | S3, `hearback-tfstate-<account id>` |
+| `.` (this folder) | Resume bucket, budget alert, API on Lambda (ECR, role, function, URL), GitHub deploy role (OIDC) | S3, `hearback-tfstate-<account id>` |
 
 ## Prerequisites
 
