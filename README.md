@@ -9,8 +9,11 @@ status and color. It also parses your resume into editable fields.
 
 Live at https://hearback-alpha.vercel.app (sign-in limited to test users while the Google app is in testing).
 
-Phase 1 (foundation) in progress: FastAPI + PostgreSQL backend, Next.js web app,
-manual application tracker, resume upload and parsing, AWS infrastructure in Terraform.
+Phase 1 (foundation) is done and deployed: FastAPI + PostgreSQL backend on AWS Lambda and Neon,
+Next.js web app on Vercel, manual application tracker, resume upload and parsing, AWS
+infrastructure in Terraform, and automatic deploys from GitHub Actions.
+
+Next: Phase 2, a RAG knowledge base over job postings, resumes and notes.
 
 ## Repo layout
 
