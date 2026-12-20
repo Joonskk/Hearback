@@ -18,5 +18,8 @@ variable "monthly_budget_usd" {
 variable "web_origins" {
   description = "Sites allowed to upload straight to the resume bucket from the browser"
   type        = list(string)
-  default     = ["http://localhost:3000"]
+  default = [
+    "http://localhost:3000",
+    "https://hearback-alpha.vercel.app",
+  ]
 }
