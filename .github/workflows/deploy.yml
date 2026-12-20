@@ -1,0 +1,84 @@
+name: Deploy
+
+# Runs after CI finishes on main. Can also be started by hand from the Actions tab.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job ask GitHub for an OIDC token to sign in to AWS
+
+# One deploy at a time; a newer one waits instead of cancelling a half-done one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY: hearback-api
+  FUNCTION_NAME: hearback-api
+
+jobs:
+  api:
+    # Only deploy when CI passed on a real push to main (not a pull request
+    # whose branch happens to be named main), or when started by hand.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04-arm # arm64, same as the Lambda function
+    timeout-minutes: 20
+    env:
+      # The exact commit CI tested (for a manual run, the latest main).
+      COMMIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.COMMIT_SHA }}
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sign in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/$ECR_REPOSITORY:$COMMIT_SHA"
+          docker build --provenance=false -t "$IMAGE" apps/api
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Run database migrations
+        run: |
+          DATABASE_URL=$(aws ssm get-parameter \
+            --name /hearback/prod/migration_database_url \
+            --with-decryption --query Parameter.Value --output text)
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          docker run --rm -e DATABASE_URL "$IMAGE" alembic upgrade head
+
+      - name: Release to Lambda
+        run: |
+          # The response includes the function's environment variables (secrets),
+          # and logs of a public repo are public, so throw the output away.
+          aws lambda update-function-code \
+            --function-name "$FUNCTION_NAME" --image-uri "$IMAGE" > /dev/null
+          aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
+
+      - name: Check /health
+        run: |
+          API_URL=$(aws lambda get-function-url-config \
+            --function-name "$FUNCTION_NAME" --query FunctionUrl --output text)
+          curl --fail --silent --show-error --max-time 60 \
+            --retry 3 --retry-delay 5 --retry-all-errors "${API_URL}health"

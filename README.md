@@ -53,6 +53,22 @@ pnpm dev                       # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
+## Deploy
+
+Every merge to `main` deploys the API once CI passes (`.github/workflows/deploy.yml`):
+build the arm64 image, push it to ECR tagged with the commit SHA, run `alembic upgrade head`
+on Neon, point the Lambda function at the new image, then check `/health`. GitHub signs in
+to AWS with OIDC, so no AWS keys are stored in GitHub.
+
+**Migration rule:** migrations run *before* the new code goes live, so for a short time the
+code that's already live runs against the new schema. Every migration must keep it working:
+
+- Add tables freely; add columns as nullable or with a default.
+- Rename or drop in two PRs: first ship code that stops using the column, then drop it later.
+
+**Rollback:** revert the PR; the revert deploys like any other merge. Migrations are not
+undone automatically.
+
 ## Design
 
 See the Phase 1 design doc: https://docs.google.com/document/d/1HYYPfwelRg9yJr_nn5DDzfhxa5qFovhIThFm9gwEOOc/edit?usp=sharing
