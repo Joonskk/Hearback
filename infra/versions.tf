@@ -4,7 +4,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "~> 6.28" # recent 6.x adds the Function URL invoke permission itself (api.tf)
     }
   }
 

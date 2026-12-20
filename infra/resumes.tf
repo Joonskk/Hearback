@@ -1,4 +1,4 @@
-# Private, encrypted bucket for resume PDFs. Browsers upload with presigned URLs (M4-3).
+# Private, encrypted bucket for resume PDFs. Browsers upload with presigned URLs.
 
 resource "aws_s3_bucket" "resumes" {
   bucket = "hearback-resumes-${data.aws_caller_identity.current.account_id}"
@@ -90,12 +90,20 @@ resource "aws_s3_bucket_policy" "resumes" {
 }
 
 # What the API is allowed to do: read and write files under resumes/, nothing else.
-# Attached to the API's role when we deploy; locally the API uses your own login.
+# Attached to the API's Lambda role in api.tf; locally the API uses your own login.
 data "aws_iam_policy_document" "api_resumes" {
   statement {
     sid       = "ResumeObjects"
     actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
     resources = ["${aws_s3_bucket.resumes.arn}/resumes/*"]
+  }
+
+  # Without ListBucket, S3 answers "403 Access Denied" (not "404 Not Found")
+  # for a file that doesn't exist, and object_size() relies on the 404.
+  statement {
+    sid       = "ListBucketForNotFound"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.resumes.arn]
   }
 }
 
