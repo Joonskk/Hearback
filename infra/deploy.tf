@@ -2,7 +2,9 @@
 # so no AWS access keys are ever stored in GitHub.
 
 locals {
-  github_repo = "Joonskk/Hearback"
+  # GitHub's OIDC subject for this repo: owner and repo names, each with its
+  # numeric ID (the format GitHub uses for repos created after July 2026).
+  github_repo_subject = "repo:Joonskk@6724466/Hearback@1459495272"
 
   # Neon's direct (non-pooled) URL, used only for migrations. Set by hand with
   # `aws ssm put-parameter`. Built as an ARN instead of a data block so
@@ -36,7 +38,7 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:ref:refs/heads/main"]
+      values   = ["${local.github_repo_subject}:ref:refs/heads/main"]
     }
   }
 }
