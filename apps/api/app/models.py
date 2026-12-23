@@ -3,12 +3,15 @@
 import uuid
 from datetime import datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     MetaData,
     String,
     Text,
@@ -16,7 +19,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # Allowed values live in Python so the API, the state machine and the CHECK
@@ -26,6 +29,10 @@ EVENT_SOURCES = ("manual", "extension", "email", "system")
 EVENT_TYPES = ("created", "status_changed", "note")
 JOB_SOURCES = ("greenhouse", "lever", "ashby", "workday", "manual", "other")
 PARSE_STATUSES = ("pending", "parsed", "failed")
+DOCUMENT_SOURCE_TYPES = ("job_posting", "resume", "application_note")
+INDEX_STATUSES = ("indexed", "failed")
+
+EMBEDDING_DIMENSIONS = 1536
 
 
 def _in_list(column: str, values: tuple[str, ...]) -> str:
@@ -190,4 +197,66 @@ class Resume(TimestampMixin, Base):
             unique=True,
             postgresql_where=uploaded_at.is_not(None),
         ),
+    )
+
+
+class Document(TimestampMixin, Base):
+    """One indexed source (a posting description, a resume or an application's notes).
+
+    The knowledge base is a copy derived from those rows, so it can always be rebuilt.
+    """
+
+    __tablename__ = "documents"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    source_type: Mapped[str] = mapped_column(String(20))
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    embedding_model: Mapped[str] = mapped_column(String(50))
+    index_status: Mapped[str] = mapped_column(String(20))
+    indexed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    chunks: Mapped[list["Chunk"]] = relationship(
+        order_by="Chunk.chunk_index",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    __table_args__ = (
+        CheckConstraint(_in_list("source_type", DOCUMENT_SOURCE_TYPES), name="source_type_valid"),
+        CheckConstraint(_in_list("index_status", INDEX_STATUSES), name="index_status_valid"),
+        # One document per source.
+        UniqueConstraint("source_type", "source_id"),
+    )
+
+
+class Chunk(Base):
+    """A search-sized piece of a document, with its embedding and keyword index."""
+
+    __tablename__ = "chunks"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    section: Mapped[str | None] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('english', content)", persisted=True)
+    )
+
+    __table_args__ = (
+        UniqueConstraint("document_id", "chunk_index"),
+        # Vector search: nearest embeddings by cosine distance.
+        Index(
+            "ix_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        # Keyword search over search_vector.
+        Index("ix_chunks_search_vector", "search_vector", postgresql_using="gin"),
     )
