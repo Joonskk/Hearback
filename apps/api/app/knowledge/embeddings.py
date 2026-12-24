@@ -6,7 +6,7 @@ the indexing code. The method names match LangChain's Embeddings interface.
 """
 
 import logging
-from typing import Annotated, Protocol
+from typing import Annotated, Protocol, runtime_checkable
 
 import openai
 from fastapi import Depends
@@ -20,6 +20,7 @@ class EmbeddingError(Exception):
     """The embedding call failed. The text wasn't embedded and nothing was saved."""
 
 
+@runtime_checkable
 class Embedder(Protocol):
     # Stored on each document, so a model change can be detected and re-indexed.
     model: str

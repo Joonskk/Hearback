@@ -221,3 +221,19 @@ class ResumeProfile(BaseModel):
 class ResumeDetail(ResumeOut):
     # Only on single-resume responses: the list stays small.
     parsed_profile: ResumeProfile | None
+
+
+class SearchResult(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    chunk_id: uuid.UUID
+    source_type: str
+    source_id: uuid.UUID
+    title: str
+    section: str | None
+    content: str
+    score: float
+
+
+class SearchResults(BaseModel):
+    results: list[SearchResult]
