@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app import storage
 from app.errors import APIError
+from app.knowledge import indexing
+from app.knowledge.embeddings import Embedder
 from app.llm import ProfileExtractionError, ResumeParser
 from app.models import Resume, User
 from app.pdf import PdfTextError, extract_text
@@ -49,6 +51,7 @@ def complete_upload(
     session: Session,
     s3_client: BaseClient,
     parser: ResumeParser,
+    embedder: Embedder,
     user: User,
     resume_id: uuid.UUID,
 ) -> Resume:
@@ -73,6 +76,7 @@ def complete_upload(
 
     # Synchronous for now: the request waits for parsing (a queue comes in Phase 4).
     _parse(session, s3_client, parser, resume)
+    indexing.index_resume(session, embedder, resume)
     return resume
 
 
@@ -92,7 +96,9 @@ def _parse(session: Session, s3_client: BaseClient, parser: ResumeParser, resume
     session.commit()
 
 
-def rename_resume(session: Session, user: User, resume_id: uuid.UUID, data: ResumeRename) -> Resume:
+def rename_resume(
+    session: Session, embedder: Embedder, user: User, resume_id: uuid.UUID, data: ResumeRename
+) -> Resume:
     resume = get_resume(session, user, resume_id)
     _check_name_is_free(session, user, data.name, except_id=resume.id)
     resume.name = data.name
@@ -101,6 +107,8 @@ def rename_resume(session: Session, user: User, resume_id: uuid.UUID, data: Resu
     except IntegrityError as exc:
         session.rollback()
         raise _name_taken(data.name) from exc
+    # The name is in every chunk's header, so the embeddings change with it.
+    indexing.index_resume(session, embedder, resume)
     return resume
 
 
