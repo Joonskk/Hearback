@@ -7,7 +7,7 @@ from sqlalchemy import text
 from app.auth import CurrentUserDep
 from app.db import SessionDep
 from app.errors import APIError, api_error_handler, validation_error_handler
-from app.routers import applications, resumes
+from app.routers import applications, resumes, search
 from app.schemas import UserOut
 
 # Show our own INFO logs (like the cost of each resume parse) in the uvicorn terminal.
@@ -19,6 +19,7 @@ app.add_exception_handler(APIError, api_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.include_router(applications.router)
 app.include_router(resumes.router)
+app.include_router(search.router)
 
 
 @app.get("/health")
