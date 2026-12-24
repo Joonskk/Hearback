@@ -1,9 +1,13 @@
 """Resume parsing after upload. The LLM is always the fake from conftest.py."""
 
+import uuid
+
 from fpdf import FPDF
+from sqlalchemy import select
 
 from app.config import settings
 from app.llm import ProfileExtractionError
+from app.models import Document
 
 RESUME_TEXT = (
     "Jane Doe\n"
@@ -112,3 +116,42 @@ def test_complete_twice_parses_once(client, headers_for, s3_client, fake_parser)
     client.post(f"/resumes/{resume['id']}/complete", headers=headers)
 
     assert len(fake_parser.calls) == 1
+
+
+def resume_document(db, resume: dict) -> Document | None:
+    return db.scalar(
+        select(Document).where(
+            Document.source_type == "resume", Document.source_id == uuid.UUID(resume["id"])
+        )
+    )
+
+
+def test_parsed_resume_is_indexed(client, headers_for, s3_client, db) -> None:
+    resume = upload(client, headers_for(), s3_client, make_pdf(RESUME_TEXT))
+
+    document = resume_document(db, resume)
+    assert document.title == "Resume · SWE resume"
+    assert document.index_status == "indexed"
+    # The fake parser's profile has only skills, so there's one chunk.
+    assert [chunk.content for chunk in document.chunks] == ["Skills: Python, FastAPI"]
+
+
+def test_failed_parse_is_indexed_from_the_text(
+    client, headers_for, s3_client, db, fake_parser
+) -> None:
+    fake_parser.error = ProfileExtractionError("The AI service is down.")
+
+    resume = upload(client, headers_for(), s3_client, make_pdf(RESUME_TEXT))
+
+    document = resume_document(db, resume)
+    assert "Software Engineering Intern, Figma" in document.chunks[0].content
+
+
+def test_renaming_a_resume_reindexes_it(client, headers_for, s3_client, db, fake_embedder) -> None:
+    headers = headers_for()
+    resume = upload(client, headers, s3_client, make_pdf(RESUME_TEXT))
+
+    client.patch(f"/resumes/{resume['id']}", json={"name": "Data resume"}, headers=headers)
+
+    assert resume_document(db, resume).title == "Resume · Data resume"
+    assert fake_embedder.calls[-1][0].startswith("Resume · Data resume")

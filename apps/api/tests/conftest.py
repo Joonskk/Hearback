@@ -5,6 +5,9 @@ migrates it to the latest version, and drops it at the end. Dev data is never
 touched.
 """
 
+import hashlib
+import math
+import re
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -22,8 +25,10 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.config import settings
 from app.db import get_session
+from app.knowledge.embeddings import EmbeddingError, get_embedder
 from app.llm import ProfileExtractionError, get_resume_parser
 from app.main import app
+from app.models import EMBEDDING_DIMENSIONS
 from app.schemas import ResumeHeader, ResumeProfile
 from app.storage import get_s3
 
@@ -154,3 +159,48 @@ def fake_parser() -> Iterator[FakeResumeParser]:
     app.dependency_overrides[get_resume_parser] = lambda: parser
     yield parser
     app.dependency_overrides.pop(get_resume_parser, None)
+
+
+def fake_vector(text: str) -> list[float]:
+    """A stand-in embedding: each word adds 1 to a slot picked by its hash.
+
+    Texts that share words get similar vectors, so search tests behave sensibly,
+    and the same text always gives the same vector.
+    """
+    vector = [0.0] * EMBEDDING_DIMENSIONS
+    for word in re.findall(r"\w+", text.lower()):
+        slot = int(hashlib.sha256(word.encode()).hexdigest(), 16) % EMBEDDING_DIMENSIONS
+        vector[slot] += 1.0
+    length = math.sqrt(sum(value * value for value in vector))
+    if length == 0:
+        vector[0] = 1.0  # no words at all: any fixed direction will do
+        return vector
+    return [value / length for value in vector]
+
+
+class FakeEmbedder:
+    """Stands in for OpenAI: instant, free, offline, and records every call."""
+
+    model = "fake-embedding"
+
+    def __init__(self) -> None:
+        self.error: EmbeddingError | None = None
+        self.calls: list[list[str]] = []  # the texts of each embed_documents call
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        self.calls.append(texts)
+        if self.error is not None:
+            raise self.error
+        return [fake_vector(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return fake_vector(text)
+
+
+@pytest.fixture(autouse=True)
+def fake_embedder() -> Iterator[FakeEmbedder]:
+    """Used by every test automatically, so no test can ever call the real API."""
+    embedder = FakeEmbedder()
+    app.dependency_overrides[get_embedder] = lambda: embedder
+    yield embedder
+    app.dependency_overrides.pop(get_embedder, None)

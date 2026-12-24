@@ -4,6 +4,7 @@ from fastapi import APIRouter, status
 
 from app.auth import CurrentUserDep
 from app.db import SessionDep
+from app.knowledge.embeddings import EmbedderDep
 from app.llm import ResumeParserDep
 from app.schemas import ResumeDetail, ResumeOut, ResumeRename, ResumeUploadRequest, ResumeUploadUrl
 from app.services import resumes as service
@@ -29,8 +30,9 @@ def complete_upload(
     session: SessionDep,
     s3_client: S3Dep,
     parser: ResumeParserDep,
+    embedder: EmbedderDep,
 ) -> ResumeDetail:
-    resume = service.complete_upload(session, s3_client, parser, user, resume_id)
+    resume = service.complete_upload(session, s3_client, parser, embedder, user, resume_id)
     return ResumeDetail.model_validate(resume)
 
 
@@ -46,6 +48,12 @@ def get_resume(resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep) 
 
 @router.patch("/{resume_id}")
 def rename_resume(
-    resume_id: uuid.UUID, data: ResumeRename, user: CurrentUserDep, session: SessionDep
+    resume_id: uuid.UUID,
+    data: ResumeRename,
+    user: CurrentUserDep,
+    session: SessionDep,
+    embedder: EmbedderDep,
 ) -> ResumeDetail:
-    return ResumeDetail.model_validate(service.rename_resume(session, user, resume_id, data))
+    return ResumeDetail.model_validate(
+        service.rename_resume(session, embedder, user, resume_id, data)
+    )

@@ -9,6 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.errors import APIError
+from app.knowledge import indexing
+from app.knowledge.embeddings import Embedder
 from app.models import Application, ApplicationEvent, Company, JobPosting, User
 from app.schemas import ApplicationCreate, ApplicationUpdate, StatusChange
 from app.state_machine import can_transition
@@ -43,7 +45,9 @@ def _find_or_create_posting(session: Session, data: ApplicationCreate) -> JobPos
     return posting
 
 
-def create_application(session: Session, user: User, data: ApplicationCreate) -> Application:
+def create_application(
+    session: Session, embedder: Embedder, user: User, data: ApplicationCreate
+) -> Application:
     posting = _find_or_create_posting(session, data)
     application = Application(user_id=user.id, job_posting=posting, notes=data.notes)
     if data.applied_at is not None:
@@ -57,6 +61,9 @@ def create_application(session: Session, user: User, data: ApplicationCreate) ->
     except IntegrityError as exc:
         session.rollback()
         raise APIError(409, "duplicate_application", "You already logged this job") from exc
+
+    indexing.index_posting(session, embedder, application.job_posting)
+    indexing.index_application_notes(session, embedder, application)
     return application
 
 
@@ -114,13 +121,18 @@ def change_status(
 
 
 def update_application(
-    session: Session, user: User, application_id: uuid.UUID, data: ApplicationUpdate
+    session: Session,
+    embedder: Embedder,
+    user: User,
+    application_id: uuid.UUID,
+    data: ApplicationUpdate,
 ) -> Application:
     application = get_application(session, user, application_id, for_update=True)
     changes = data.model_dump(exclude_unset=True)
     now = datetime.now(UTC)
+    notes_changed = "notes" in changes and changes["notes"] != application.notes
 
-    if "notes" in changes and changes["notes"] != application.notes:
+    if notes_changed:
         # A note isn't a reply from the company, so last_event_at (the stale timer) stays.
         application.events.append(
             ApplicationEvent(
@@ -133,11 +145,14 @@ def update_application(
 
     session.commit()
     session.refresh(application)
+    if notes_changed:
+        indexing.index_application_notes(session, embedder, application)
     return application
 
 
 def delete_application(session: Session, user: User, application_id: uuid.UUID) -> None:
     application = get_application(session, user, application_id)
+    indexing.delete_documents(session, "application_note", application.id)
     session.delete(application)
     session.commit()
 

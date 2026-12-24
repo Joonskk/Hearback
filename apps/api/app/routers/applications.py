@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, status
 
 from app.auth import CurrentUserDep
 from app.db import SessionDep
+from app.knowledge.embeddings import EmbedderDep
 from app.schemas import (
     ApplicationCreate,
     ApplicationDetail,
@@ -21,9 +22,9 @@ router = APIRouter(prefix="/applications", tags=["applications"])
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_application(
-    data: ApplicationCreate, user: CurrentUserDep, session: SessionDep
+    data: ApplicationCreate, user: CurrentUserDep, session: SessionDep, embedder: EmbedderDep
 ) -> ApplicationDetail:
-    application = service.create_application(session, user, data)
+    application = service.create_application(session, embedder, user, data)
     return ApplicationDetail.model_validate(application)
 
 
@@ -62,9 +63,13 @@ def change_status(
 
 @router.patch("/{application_id}")
 def update_application(
-    application_id: uuid.UUID, data: ApplicationUpdate, user: CurrentUserDep, session: SessionDep
+    application_id: uuid.UUID,
+    data: ApplicationUpdate,
+    user: CurrentUserDep,
+    session: SessionDep,
+    embedder: EmbedderDep,
 ) -> ApplicationDetail:
-    application = service.update_application(session, user, application_id, data)
+    application = service.update_application(session, embedder, user, application_id, data)
     return ApplicationDetail.model_validate(application)
 
 
