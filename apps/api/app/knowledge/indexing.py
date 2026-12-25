@@ -61,14 +61,14 @@ def delete_documents(session: Session, source_type: str, source_id: uuid.UUID) -
     )
 
 
-def embedding_text(title: str, chunk: TextChunk) -> str:
-    """What gets embedded: a short header, then the chunk.
+def text_with_header(title: str, section: str | None, content: str) -> str:
+    """A chunk with a short header, for the embedding model and the reranker.
 
     A chunk like "3+ years of Go" doesn't say which job it's about; the header puts
-    that back. Only the embedding sees the header; chunks.content stays clean.
+    that back. Only the models see the header; chunks.content stays clean.
     """
-    header = title if chunk.section is None else f"{title} · {chunk.section}"
-    return f"{header}\n\n{chunk.content}"
+    header = title if section is None else f"{title} · {section}"
+    return f"{header}\n\n{content}"
 
 
 def _index(
@@ -92,7 +92,7 @@ def _index(
         session.commit()
         return "removed"
 
-    texts = [embedding_text(title, chunk) for chunk in chunks]
+    texts = [text_with_header(title, chunk.section, chunk.content) for chunk in chunks]
     content_hash = hashlib.sha256("\n\n".join(texts).encode()).hexdigest()
 
     if (

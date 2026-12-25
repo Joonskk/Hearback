@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-opus-5-5"
     openai_api_key: str | None = None
     embedding_model: str = "text-embedding-3-small"
+    cohere_api_key: str | None = None
+    rerank_model: str = "rerank-v5.0-pro"
 
     @model_validator(mode="after")
     def check_production_settings(self) -> "Settings":

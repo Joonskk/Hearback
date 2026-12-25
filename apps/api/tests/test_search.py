@@ -1,7 +1,8 @@
-"""Hybrid search: keyword + vector search merged with reciprocal rank fusion.
+"""Hybrid search: keyword + vector search merged with reciprocal rank fusion,
+then reranked.
 
-The embedder is the fake from conftest.py: texts that share words get similar
-vectors, so vector search works offline.
+The embedder and reranker are the fakes from conftest.py: they compare words,
+so search works offline.
 """
 
 import uuid
@@ -10,8 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.knowledge.embeddings import EmbeddingError
+from app.knowledge.rerank import RerankError
 from app.knowledge.retriever import HearbackRetriever
-from app.knowledge.search import keyword_search, reciprocal_rank_fusion
+from app.knowledge.search import SearchHit, keyword_search, reciprocal_rank_fusion, rerank
 from app.models import Chunk, User
 
 KAFKA_POSTING = (
@@ -164,11 +166,13 @@ def test_search_requires_sign_in(client) -> None:
 
 
 def test_retriever_returns_langchain_documents(
-    client, headers_for, db: Session, fake_embedder
+    client, headers_for, db: Session, fake_embedder, fake_reranker
 ) -> None:
     create_application(client, headers_for("sub-a"), description=KAFKA_POSTING)
     user = db.scalar(select(User).where(User.google_sub == "sub-a"))
-    retriever = HearbackRetriever(session=db, embedder=fake_embedder, user=user, k=2)
+    retriever = HearbackRetriever(
+        session=db, embedder=fake_embedder, reranker=fake_reranker, user=user, k=2
+    )
 
     documents = retriever.invoke("kafka")
 
@@ -177,3 +181,54 @@ def test_retriever_returns_langchain_documents(
     assert documents[0].metadata["title"] == "Acme · Backend Intern"
     assert documents[0].metadata["section"] == "Requirements"
     assert documents[0].metadata["source_type"] == "job_posting"
+
+
+def make_hit(content: str) -> SearchHit:
+    return SearchHit(
+        chunk_id=uuid.uuid4(),
+        source_type="job_posting",
+        source_id=uuid.uuid4(),
+        title="Acme · Backend Intern",
+        section="Requirements",
+        content=content,
+        score=0.01,
+    )
+
+
+def test_rerank_reorders_hits_and_uses_its_scores(fake_reranker) -> None:
+    hits = [make_hit("Python and SQL"), make_hit("Rust, fully remote"), make_hit("Go")]
+
+    reranked = rerank(fake_reranker, "remote rust job", hits, limit=2)
+
+    assert [hit.content for hit in reranked] == ["Rust, fully remote", "Python and SQL"]
+    assert reranked[0].score == 2 / 3  # 2 of the 3 query words
+    # The reranker sees the same header the embedding model saw.
+    assert fake_reranker.calls[0][0] == "Acme · Backend Intern · Requirements\n\nPython and SQL"
+
+
+def test_rerank_with_no_hits_makes_no_call(fake_reranker) -> None:
+    assert rerank(fake_reranker, "kafka", [], limit=8) == []
+    assert fake_reranker.calls == []
+
+
+def test_search_returns_reranker_scores(client, headers_for) -> None:
+    headers = headers_for()
+    create_application(client, headers, description=KAFKA_POSTING)
+
+    results = search(client, headers, "kafka streaming")
+
+    assert results[0]["content"] == "- Experience with Kafka streaming"
+    assert results[0]["score"] == 1.0  # both query words are in the chunk
+
+
+def test_search_keeps_the_merged_order_when_rerank_fails(
+    client, headers_for, fake_reranker
+) -> None:
+    headers = headers_for()
+    create_application(client, headers, description=KAFKA_POSTING)
+    fake_reranker.error = RerankError("Cohere is down")
+
+    results = search(client, headers, "kafka")
+
+    assert results[0]["content"] == "- Experience with Kafka streaming"
+    assert results[0]["score"] < 1 / 30  # a merged rank score, not a relevance score

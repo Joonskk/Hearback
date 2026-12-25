@@ -187,5 +187,41 @@
     "company": "Metricly",
     "title": "Software Engineer Intern, Ads Measurement",
     "description": "About the team\nMetricly measures whether online ads actually lead to purchases.\nWhat you'll do\nBuild privacy-safe attribution pipelines that join ad clicks with purchases without sharing user identities.\nWrite Spark jobs that process 10 billion events a day.\nRequirements\nScala or Java, and SQL.\nExperience with differential privacy is a plus.\nLogistics\nMenlo Park, hybrid. $57/hour."
+  },
+  {
+    "key": "fogline-backend",
+    "company": "Fogline",
+    "title": "Backend Engineer Intern",
+    "description": "About Fogline\nFogline sends frost and hail alerts to 30,000 farms so growers can protect their crops in time.\n\nWhat you'll do\n- Build alert services in Python with FastAPI\n- Store weather station readings in PostgreSQL\n- Write background jobs that send text messages within a minute of a forecast change\n\nRequirements\n- Python\n- SQL\n- Interest in agriculture or weather data\n\nLogistics\nSan Francisco, hybrid 3 days a week. $55/hour. 12 weeks."
+  },
+  {
+    "key": "lakeshore-trading",
+    "company": "Lakeshore Trading",
+    "title": "Software Engineer Intern",
+    "description": "About Lakeshore\nLakeshore Trading is an options market making firm. We quote prices on thousands of contracts every second.\n\nWhat you'll do\n- Build pricing tools in Python for our options traders\n- Speed up C++ code that updates quotes as markets move\n- Analyze fills after the close to find where we lost money\n\nRequirements\n- Python or C++\n- Strong probability; you'll see betting games in interviews\n\nCompensation\nChicago, in office 5 days a week. $90/hour."
+  },
+  {
+    "key": "prairie-health-analytics",
+    "company": "Prairie Health",
+    "title": "Data Analyst Intern",
+    "description": "About Prairie Health\nPrairie Health runs 14 clinics across the Midwest. The Operations team decides how many nurses each clinic needs every week.\n\nWhat you'll do\n- Build Tableau dashboards of patient wait times\n- Write SQL to find which clinics are understaffed\n- Forecast weekly appointment volume\n\nRequirements\n- SQL\n- Excel or Tableau\n- Statistics coursework\n\nLogistics\nMinneapolis, on site. $37/hour. 12 weeks."
+  },
+  {
+    "key": "inkwell-frontend",
+    "company": "Inkwell",
+    "title": "Frontend Engineer Intern",
+    "description": "About Inkwell\nInkwell is a newsletter editor used by 60,000 independent writers.\n\nWhat you'll work on\n- Build editor features in React and TypeScript\n- Make long posts load fast on phones\n- Improve the subscriber analytics page\n\nYou have\n- React experience\n- Care about writing tools\n\nLocation and pay\nNew York City, hybrid 3 days a week. $46/hour."
+  },
+  {
+    "key": "copperline-data",
+    "company": "Copperline",
+    "title": "Data Engineer Intern",
+    "description": "The team\nCopperline's Analytics Engineering team builds the data warehouse for our home insurance products.\n\nYou will\n- Build Airflow pipelines that load claims data into BigQuery\n- Write tests that catch broken data before analysts see it\n- Document every table in our data catalog\n\nWe're looking for\n- SQL\n- Python\n- Curiosity about how insurance works\n\nLogistics\nPortland, Oregon, on site. $44/hour."
+  },
+  {
+    "key": "bluebonnet-software",
+    "company": "Bluebonnet Credit Union",
+    "title": "Software Engineer Intern",
+    "description": "About Bluebonnet\nBluebonnet Credit Union serves 200,000 members across Texas.\n\nWhat you'll do\n- Build features in our mobile banking app with Kotlin and Swift\n- Write .NET APIs for account statements\n- Join code reviews with senior engineers\n\nRequirements\n- Java, Kotlin, Swift or C#\n- Interest in personal finance\n\nLogistics\nAustin, Texas, in office. $40/hour. Open to international students on CPT."
   }
 ]
