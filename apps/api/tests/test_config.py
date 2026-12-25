@@ -12,8 +12,21 @@ def test_local_defaults_are_allowed() -> None:
     assert settings.environment == "local"
 
 
+def production(**overrides) -> Settings:
+    """Valid production settings, with some of them replaced."""
+    values = {
+        "environment": "production",
+        "jwt_secret": "a-real-secret",
+        "database_url": NEON_URL,
+        "openai_api_key": "sk-test",
+        "cohere_api_key": "co-test",
+        **overrides,
+    }
+    return Settings(**values)
+
+
 def test_production_accepts_real_settings() -> None:
-    settings = Settings(environment="production", jwt_secret="a-real-secret", database_url=NEON_URL)
+    settings = production()
 
     assert settings.database_url == NEON_URL
 
@@ -39,3 +52,14 @@ def test_production_requires_tls_to_the_database() -> None:
             jwt_secret="a-real-secret",
             database_url=NEON_URL.removesuffix("?sslmode=require"),
         )
+
+
+def test_production_requires_an_openai_key() -> None:
+    # Passed as None explicitly, so a key in your local .env can't hide the error.
+    with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
+        production(openai_api_key=None)
+
+
+def test_production_requires_a_cohere_key() -> None:
+    with pytest.raises(ValidationError, match="COHERE_API_KEY"):
+        production(cohere_api_key=None)

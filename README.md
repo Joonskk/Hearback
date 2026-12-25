@@ -13,7 +13,11 @@ Phase 1 (foundation) is done and deployed: FastAPI + PostgreSQL backend on AWS L
 Next.js web app on Vercel, manual application tracker, resume upload and parsing, AWS
 infrastructure in Terraform, and automatic deploys from GitHub Actions.
 
-Next: Phase 2, a RAG knowledge base over job postings, resumes and notes.
+Phase 2 (RAG knowledge base) is done: on the Ask page you ask questions about your saved
+job postings, application notes and resumes, and get a short answer with numbered sources.
+See [How Ask works](#how-ask-works-rag).
+
+Next: Phase 3, an AI agent that uses these tools.
 
 ## Repo layout
 
@@ -73,6 +77,28 @@ code that's already live runs against the new schema. Every migration must keep 
 
 **Rollback:** revert the PR; the revert deploys like any other merge. Migrations are not
 undone automatically.
+
+## How Ask works (RAG)
+
+1. **Indexing.** Saving a posting, notes or a resume splits it into chunks by section and
+   embeds each chunk with OpenAI `text-embedding-3-small`. Chunks and their vectors live in
+   Postgres (pgvector), next to the rest of the data.
+2. **Search.** Keyword search (Postgres full-text) and vector search each return 20 chunks.
+   Reciprocal rank fusion merges them, and Cohere `rerank-v5.0-pro` reorders the result.
+3. **Answer.** Claude Opus 5.5 gets the top 8 chunks as search results with citations turned
+   on, and answers only from them. When the best reranked chunk scores under 0.2, the API
+   answers "not found" without calling Claude.
+
+Measured on a synthetic set of 36 postings and 80 questions (`apps/api/evals/`):
+
+| Search          | hit@1 | hit@5 | MRR  |
+| --------------- | ----- | ----- | ---- |
+| keyword         | 0.63  | 0.76  | 0.69 |
+| hybrid          | 0.79  | 0.94  | 0.85 |
+| hybrid + rerank | 0.96  | 0.99  | 0.97 |
+
+Answers cite the right chunk on 70 of 70 answerable questions and say "not found" on 10 of
+10 unanswerable ones, for about $0.012 per question. Each user can ask 30 questions a day.
 
 ## Design
 

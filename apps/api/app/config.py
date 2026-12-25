@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     cohere_api_key: str | None = None
     rerank_model: str = "rerank-v5.0-pro"
     answer_model: str = "claude-opus-5-5"
+    ask_daily_limit: int = 30
 
     @model_validator(mode="after")
     def check_production_settings(self) -> "Settings":
@@ -31,6 +32,10 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_URL points at localhost in production")
         if "sslmode=require" not in self.database_url:
             raise ValueError("DATABASE_URL must use sslmode=require in production")
+        if self.openai_api_key is None:
+            raise ValueError("OPENAI_API_KEY must be set in production")
+        if self.cohere_api_key is None:
+            raise ValueError("COHERE_API_KEY must be set in production")
         return self
 
 
