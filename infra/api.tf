@@ -51,6 +51,14 @@ data "aws_ssm_parameter" "anthropic_api_key" {
   name = "/hearback/prod/anthropic_api_key"
 }
 
+data "aws_ssm_parameter" "openai_api_key" {
+  name = "/hearback/prod/openai_api_key"
+}
+
+data "aws_ssm_parameter" "cohere_api_key" {
+  name = "/hearback/prod/cohere_api_key"
+}
+
 # ---------- The identity the function runs as ----------
 
 # Trust policy: only the Lambda service may "wear" this role.
@@ -106,6 +114,8 @@ resource "aws_lambda_function" "api" {
       DATABASE_URL      = data.aws_ssm_parameter.database_url.value
       JWT_SECRET        = data.aws_ssm_parameter.jwt_secret.value
       ANTHROPIC_API_KEY = data.aws_ssm_parameter.anthropic_api_key.value
+      OPENAI_API_KEY    = data.aws_ssm_parameter.openai_api_key.value
+      COHERE_API_KEY    = data.aws_ssm_parameter.cohere_api_key.value
       S3_BUCKET         = aws_s3_bucket.resumes.bucket
       # AWS_REGION is set by Lambda itself (and is reserved).
     }

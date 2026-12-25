@@ -5,12 +5,16 @@ The embedder, reranker and answerer are the fakes from conftest.py.
 """
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import anthropic
 import httpx
 import pytest
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.knowledge.answer import (
     NOT_FOUND,
     NOT_FOUND_REPLY,
@@ -22,6 +26,7 @@ from app.knowledge.answer import (
 )
 from app.knowledge.rerank import RerankError
 from app.knowledge.search import SearchHit
+from app.models import AskLog, User
 
 KAFKA_POSTING = (
     "About the role\n"
@@ -164,6 +169,64 @@ def test_blank_question_is_rejected(client, headers_for) -> None:
 
 def test_ask_requires_sign_in(client) -> None:
     assert client.post("/ask", json={"question": "kafka"}).status_code == 401
+
+
+def test_each_question_is_logged_without_its_text(client, headers_for, db: Session) -> None:
+    headers = headers_for()
+    create_application(client, headers, description=KAFKA_POSTING)
+
+    ask(client, headers, "kafka streaming")
+    ask(client, headers, "dress code and parking")
+
+    logs = db.scalars(select(AskLog).order_by(AskLog.found)).all()
+    assert [log.found for log in logs] == [False, True]
+
+
+def test_daily_limit(client, headers_for, fake_answerer, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ask_daily_limit", 2)
+    headers = headers_for()
+    create_application(client, headers, description=KAFKA_POSTING)
+
+    assert ask(client, headers, "kafka streaming").status_code == 200
+    assert ask(client, headers, "kafka streaming").status_code == 200
+    response = ask(client, headers, "kafka streaming")
+
+    assert response.status_code == 429
+    assert response.json()["error"]["code"] == "ask_limit_reached"
+    assert len(fake_answerer.calls) == 2  # the third question never reached Claude
+
+
+def test_questions_older_than_a_day_do_not_count(
+    client, headers_for, db: Session, monkeypatch
+) -> None:
+    monkeypatch.setattr(settings, "ask_daily_limit", 1)
+    headers = headers_for("sub-a")
+    create_application(client, headers, description=KAFKA_POSTING)
+    user = db.scalar(select(User).where(User.google_sub == "sub-a"))
+    two_days_ago = datetime.now(UTC) - timedelta(days=2)
+    db.add(AskLog(user_id=user.id, found=True, created_at=two_days_ago))
+    db.commit()
+
+    assert ask(client, headers, "kafka streaming").status_code == 200
+
+
+def test_the_limit_is_per_user(client, headers_for, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ask_daily_limit", 1)
+    headers_a = headers_for("sub-a")
+    headers_b = headers_for("sub-b")
+
+    assert ask(client, headers_a, "kafka").status_code == 200
+    assert ask(client, headers_b, "kafka").status_code == 200
+
+
+def test_failed_answers_are_not_logged(client, headers_for, db: Session, fake_answerer) -> None:
+    headers = headers_for()
+    create_application(client, headers, description=KAFKA_POSTING)
+    fake_answerer.error = AnswerError("Claude is down")
+
+    ask(client, headers, "kafka streaming")
+
+    assert db.scalar(select(func.count()).select_from(AskLog)) == 0
 
 
 class StubMessages:

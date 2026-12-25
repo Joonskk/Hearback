@@ -6,6 +6,7 @@ from datetime import datetime
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Computed,
     DateTime,
@@ -260,3 +261,18 @@ class Chunk(Base):
         # Keyword search over search_vector.
         Index("ix_chunks_search_vector", "search_vector", postgresql_using="gin"),
     )
+
+
+class AskLog(TimestampMixin, Base):
+    """One row per question asked, to cap how many a user can ask per day.
+
+    The question itself isn't stored: counting needs only who and when.
+    """
+
+    __tablename__ = "ask_logs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    found: Mapped[bool] = mapped_column(Boolean)
+
+    __table_args__ = (Index("ix_ask_logs_user_created", "user_id", "created_at"),)
