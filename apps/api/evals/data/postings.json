@@ -1,0 +1,191 @@
+[
+  {
+    "key": "novapay-backend",
+    "company": "NovaPay",
+    "title": "Backend Engineer Intern",
+    "description": "About the team\nNovaPay moves money for 40,000 small businesses. The Ledger team owns the double-entry ledger that records every payment, refund and payout.\n\nWhat you'll do\n- Build Python services that post entries to the ledger\n- Stream payment events through Kafka to downstream reconciliation jobs\n- Write idempotent APIs so a retried request never charges a customer twice\n\nRequirements\n- Python or Go\n- SQL and relational databases (we use PostgreSQL)\n- Comfortable reading other people's code\n\nLogistics\n12-week internship in San Francisco, hybrid 3 days a week. $52/hour plus housing stipend.",
+    "notes": "Referral from Priya (Ledger team). Recruiter screen on Jan 8. Priya said the team cares a lot about testing and asked if I know what idempotency keys are."
+  },
+  {
+    "key": "cobaltcloud-infra",
+    "company": "Cobalt Cloud",
+    "title": "Infrastructure Engineer Intern",
+    "description": "About the role\nCobalt Cloud runs managed databases for 3,000 companies. Interns on the Fleet team keep thousands of database servers patched and healthy.\n\nResponsibilities\n- Automate server upgrades with Terraform and Ansible\n- Write Kubernetes operators in Go\n- Join the on-call rotation with a mentor during your last month\n\nQualifications\n- Experience with Linux and shell scripting\n- Any cloud provider: AWS, GCP or Azure\n- Go is a plus but not required\n\nDetails\nRemote within the US. $48/hour. We sponsor CPT for international students.",
+    "notes": "Online assessment received Dec 15, due in 7 days: 2 LeetCode mediums, 90 minutes. Focus on graphs."
+  },
+  {
+    "key": "brightlane-frontend",
+    "company": "Brightlane",
+    "title": "Frontend Engineer Intern",
+    "description": "Who we are\nBrightlane builds design tools for marketing teams. Our editor lets non-designers make on-brand social posts in minutes.\n\nWhat you'll work on\n- Ship features in our React and TypeScript editor\n- Improve canvas rendering performance with WebGL\n- Pair with designers to build accessible UI components\n\nYou have\n- React experience from projects or a past internship\n- A good eye for detail and UI polish\n- Bonus: experience with Figma plugins\n\nLocation and pay\nNew York City, in office 4 days a week. $45/hour."
+  },
+  {
+    "key": "helio-ml",
+    "company": "Helio Health",
+    "title": "Machine Learning Engineer Intern",
+    "description": "About Helio Health\nHelio Health helps hospitals predict which patients are at risk of readmission so nurses can follow up early.\n\nThe work\n- Train and evaluate gradient-boosted models on de-identified patient records\n- Build feature pipelines in PySpark\n- Present model results to clinical staff in plain language\n\nRequirements\n- Coursework in statistics and machine learning\n- Python with pandas and scikit-learn\n- Must complete HIPAA training before day one\n\nLogistics\nBoston, hybrid. $50/hour. Summer 2027, 10 or 12 weeks.",
+    "notes": "Applied through the Berkeley career fair. The engineer at the booth said they are moving from XGBoost to LightGBM this year."
+  },
+  {
+    "key": "quillstack-data",
+    "company": "Quillstack",
+    "title": "Data Engineer Intern",
+    "description": "The team\nQuillstack's Data Platform team builds the warehouse that every analyst at the company uses.\n\nYou will\n- Build batch pipelines in Airflow that load data into Snowflake\n- Model tables with dbt and write data quality checks\n- Cut the nightly pipeline's runtime, currently 4 hours\n\nWe're looking for\n- Strong SQL\n- Python\n- Interest in data modeling (star schemas, slowly changing dimensions)\n\nLogistics\nSeattle or remote. $46/hour. Start dates in May or June."
+  },
+  {
+    "key": "orbitalmaps-mobile",
+    "company": "Orbital Maps",
+    "title": "iOS Engineer Intern",
+    "description": "About us\nOrbital Maps makes offline maps for hikers. Two million people use the app where there is no cell signal.\n\nWhat you'll do\n- Build features in Swift and SwiftUI\n- Make map tiles load faster on older iPhones\n- Reduce battery use during GPS tracking\n\nRequirements\n- Swift or Kotlin experience\n- An app you built, published or not\n\nPerks\nDenver, Colorado. $44/hour. Free annual pass to national parks."
+  },
+  {
+    "key": "tensorforge-research",
+    "company": "TensorForge",
+    "title": "AI Research Intern",
+    "description": "About the lab\nTensorForge trains small language models that run on laptops without a GPU.\n\nResearch areas\n- Distillation from larger models into models under 3B parameters\n- Quantization to 4-bit without losing accuracy\n- Evaluation suites for reasoning and coding\n\nRequirements\n- PhD or MS student in machine learning, or an undergraduate with a first-author paper\n- PyTorch\n- Strong linear algebra and probability\n\nLogistics\nPalo Alto, on site. $70/hour. Interns publish their work."
+  },
+  {
+    "key": "greenfield-fullstack",
+    "company": "Greenfield Energy",
+    "title": "Full Stack Engineer Intern",
+    "description": "About Greenfield\nGreenfield Energy helps homeowners install solar panels and track how much energy they produce.\n\nWhat you'll build\n- Customer dashboard in Next.js showing daily solar production\n- REST APIs in Node.js with Express\n- Integrations with inverter manufacturers' APIs\n\nYou bring\n- JavaScript or TypeScript\n- Experience with MongoDB or PostgreSQL\n- Interest in climate tech\n\nLogistics\nAustin, Texas, hybrid. $40/hour. Visa sponsorship not available for this role.",
+    "notes": "Interview loop on Jan 20: one coding round, one system design lite (design a dashboard that shows energy per day), one behavioral with the CTO."
+  },
+  {
+    "key": "lumen-security",
+    "company": "Lumen Security",
+    "title": "Security Engineer Intern",
+    "description": "About the role\nLumen Security protects login pages for banks and hospitals. Our Detection team finds account takeover attempts in real time.\n\nResponsibilities\n- Write detection rules for credential stuffing attacks\n- Help prepare evidence for our SOC 2 Type II audit\n- Build internal tools in Python for incident response\n\nRequirements\n- Understanding of HTTP, TLS and common web vulnerabilities (OWASP Top 10)\n- Python\n- CTF experience is a plus\n\nLogistics\nWashington, DC. $47/hour. Requires US citizenship for a background check."
+  },
+  {
+    "key": "stackwise-devtools",
+    "company": "Stackwise",
+    "title": "Developer Tools Intern",
+    "description": "About Stackwise\nStackwise makes a CI service that runs tests 3x faster by caching build steps.\n\nWhat you'll do\n- Work on our build cache written in Rust\n- Profile slow CI pipelines from real customers and fix bottlenecks\n- Write docs and example configs for GitHub Actions users\n\nWhat we look for\n- Rust, C++ or Go\n- You've been annoyed by slow builds before\n\nLogistics\nFully remote. $55/hour. Flexible hours across US time zones.",
+    "notes": "Founder replied to my cold email within an hour. Take-home: speed up a slow Rust test suite, 4 hours max."
+  },
+  {
+    "key": "pinecrest-quant",
+    "company": "Pinecrest Capital",
+    "title": "Quantitative Developer Intern",
+    "description": "About Pinecrest\nPinecrest Capital is a systematic trading firm. Researchers find signals; developers make them run fast and safely.\n\nThe role\n- Write low-latency C++ for order routing\n- Build Python tools that backtest strategies on 20 years of market data\n- Monitor live trading systems during market hours\n\nRequirements\n- C++ and Python\n- Probability and statistics; brain teasers will come up in interviews\n\nCompensation\nChicago, in office. $100/hour plus a $10,000 relocation bonus."
+  },
+  {
+    "key": "meadow-product",
+    "company": "Meadow",
+    "title": "Product Engineer Intern",
+    "description": "About Meadow\nMeadow is a scheduling app for dog walkers and pet sitters, used by 15,000 small businesses.\n\nWhat you'll do\n- Own a feature end to end: talk to customers, design it, build it, measure it\n- Work across our Ruby on Rails backend and React Native app\n- Run A/B tests and read the results\n\nYou are\n- Curious about why users do what they do\n- Comfortable shipping small changes every day\n\nLogistics\nPortland, Oregon or remote. $42/hour. Bring your dog to the office."
+  },
+  {
+    "key": "vertexlogix-backend",
+    "company": "VertexLogix",
+    "title": "Software Engineer Intern, Backend",
+    "description": "About the team\nVertexLogix plans delivery routes for 500 grocery chains. The Routing team turns thousands of orders into routes every morning before 5 a.m.\n\nWhat you'll do\n- Speed up our route optimizer written in Java\n- Build gRPC services between the optimizer and the driver app\n- Add caching with Redis\n\nRequirements\n- Java, Kotlin or C#\n- Data structures and algorithms (graphs, heaps)\n\nLogistics\nAtlanta, hybrid. $43/hour. Return offers are common: 80% of last year's interns got one."
+  },
+  {
+    "key": "kitebase-platform",
+    "company": "Kitebase",
+    "title": "Platform Engineer Intern",
+    "description": "About Kitebase\nKitebase is a backend-as-a-service: developers get a database, auth and file storage with one command.\n\nYou'll work on\n- The multi-tenant Postgres control plane\n- Connection pooling with PgBouncer\n- Usage-based billing metering\n\nRequirements\n- PostgreSQL internals interest (vacuum, indexes, query plans)\n- Go or TypeScript\n\nLogistics\nRemote, US or Canada. $50/hour."
+  },
+  {
+    "key": "riverbend-analytics",
+    "company": "Riverbend",
+    "title": "Data Science Intern",
+    "description": "About the team\nRiverbend runs a marketplace for used textbooks. The Pricing team sets prices for 2 million listings.\n\nWhat you'll do\n- Design and analyze A/B tests on pricing\n- Build dashboards in Looker for the marketplace team\n- Forecast demand at the start of each semester\n\nRequirements\n- Statistics: hypothesis testing, regression, experiment design\n- SQL and Python or R\n\nLogistics\nMinneapolis. $38/hour. 10 weeks.",
+    "notes": "Hiring manager is a Berkeley Stats alum. Mention my regression project in the interview."
+  },
+  {
+    "key": "aurora-robotics",
+    "company": "Aurora Robotics",
+    "title": "Robotics Software Intern",
+    "description": "About Aurora\nAurora Robotics builds warehouse robots that pick items off shelves.\n\nWhat you'll do\n- Write perception code in C++ and ROS 2\n- Train object detection models for new product types\n- Test on real robots in our Pittsburgh lab\n\nRequirements\n- C++ and Python\n- Linear algebra and some computer vision\n\nLogistics\nPittsburgh, on site. $49/hour."
+  },
+  {
+    "key": "civicly-govtech",
+    "company": "Civicly",
+    "title": "Software Engineer Intern",
+    "description": "Our mission\nCivicly helps city governments put permits and forms online, so residents stop waiting in line at city hall.\n\nWhat you'll do\n- Build form flows in Django and Python\n- Make every page pass WCAG 2.1 AA accessibility checks\n- Translate forms into Spanish, Vietnamese and Chinese\n\nRequirements\n- Python or any backend language\n- Care about public services\n\nLogistics\nOakland, hybrid. $36/hour. Public service loan forgiveness eligible employer."
+  },
+  {
+    "key": "signalhq-ai",
+    "company": "SignalHQ",
+    "title": "AI Engineer Intern (LLM Applications)",
+    "description": "About SignalHQ\nSignalHQ reads customer support tickets and drafts replies for support agents.\n\nWhat you'll do\n- Build retrieval-augmented generation over help center articles\n- Write evals that measure answer quality and hallucination rate\n- Ship LLM features with LangChain and LangGraph\n\nRequirements\n- Python\n- Experience calling LLM APIs (OpenAI, Anthropic or similar)\n- Bonus: vector databases such as pgvector or Pinecone\n\nLogistics\nSan Francisco, hybrid. $58/hour.",
+    "notes": "This is the closest match to Hearback. Lead with the RAG eval numbers. Recruiter is Dana, reply within 48 hours."
+  },
+  {
+    "key": "harbor-fintech",
+    "company": "Harbor Bank",
+    "title": "Technology Analyst Intern",
+    "description": "About the program\nHarbor Bank's 10-week Technology Analyst program places interns on one of 12 engineering teams.\n\nWhat you'll do\n- Rotate through a team after a 1-week training bootcamp\n- Build internal tools in Java and Angular\n- Present a final project to senior leadership\n\nRequirements\n- Any major, with at least one programming course\n- GPA 3.2 or higher\n\nLogistics\nCharlotte, North Carolina. $35/hour. Applications close November 30."
+  },
+  {
+    "key": "pixelpeak-games",
+    "company": "PixelPeak Games",
+    "title": "Gameplay Engineer Intern",
+    "description": "About PixelPeak\nPixelPeak makes cozy multiplayer farming games.\n\nWhat you'll do\n- Program gameplay systems in C# and Unity\n- Build tools that let designers tune crop growth without code\n- Fix multiplayer desync bugs\n\nRequirements\n- C# or C++\n- A game you made, even a game jam entry\n\nLogistics\nLos Angeles, in office. $40/hour."
+  },
+  {
+    "key": "northwind-sre",
+    "company": "Northwind Retail",
+    "title": "Site Reliability Engineer Intern",
+    "description": "About the team\nNorthwind Retail's SRE team keeps the online store up during Black Friday, when traffic is 20x normal.\n\nWhat you'll do\n- Build dashboards and alerts in Prometheus and Grafana\n- Run load tests before peak season\n- Write postmortems after incidents\n\nRequirements\n- Linux, networking basics (DNS, TCP)\n- Python or Bash\n- Docker\n\nLogistics\nMinneapolis, hybrid. $41/hour."
+  },
+  {
+    "key": "mosaic-search",
+    "company": "Mosaic",
+    "title": "Search Engineer Intern",
+    "description": "About Mosaic\nMosaic is a recipe app with 8 million recipes. People search for what's in their fridge.\n\nWhat you'll do\n- Improve search ranking with BM25 and learned embeddings\n- Build an offline evaluation set from search logs\n- Run experiments on query autocomplete\n\nRequirements\n- Python\n- Information retrieval or NLP coursework\n- Bonus: Elasticsearch or OpenSearch\n\nLogistics\nRemote. $51/hour."
+  },
+  {
+    "key": "tidal-embedded",
+    "company": "Tidal Instruments",
+    "title": "Embedded Software Intern",
+    "description": "About Tidal\nTidal Instruments builds ocean sensors that measure temperature and salinity for climate research.\n\nWhat you'll do\n- Write firmware in C for low-power microcontrollers\n- Make sensors run for 2 years on one battery\n- Test hardware on our research boat\n\nRequirements\n- C programming\n- Electronics basics; EE or CS majors welcome\n\nLogistics\nSan Diego. $42/hour. Some days at sea."
+  },
+  {
+    "key": "atlas-consulting",
+    "company": "Atlas Digital",
+    "title": "Technology Consultant Intern",
+    "description": "About the role\nAtlas Digital helps large companies move their old systems to the cloud.\n\nWhat you'll do\n- Interview client teams about how their systems work\n- Write migration plans and cost estimates for AWS\n- Build small proofs of concept\n\nRequirements\n- Clear written and spoken communication\n- Some programming experience\n- Willing to travel to client sites up to 50% of the time\n\nLogistics\nBased in Chicago. $39/hour."
+  },
+  {
+    "key": "beacon-edtech",
+    "company": "Beacon Learning",
+    "title": "Software Engineer Intern",
+    "description": "About Beacon\nBeacon Learning makes a free math tutoring app for middle school students.\n\nWhat you'll do\n- Build lesson features in Flutter\n- Add a hint system that adapts to each student's mistakes\n- Work with teachers to test features in real classrooms\n\nRequirements\n- Any mobile or web framework\n- Interest in education\n\nLogistics\nRemote. $37/hour. Part-time during the school year is possible.",
+    "notes": "Deadline to apply is Feb 1. Need a cover letter for this one."
+  },
+  {
+    "key": "zenith-payments-sre",
+    "company": "ZenithPay",
+    "title": "Production Engineer Intern",
+    "description": "About ZenithPay\nZenithPay processes card payments for online stores.\n\nWhat you'll do\n- Keep payment APIs at 99.99% availability\n- Automate database failover drills\n- Reduce alert noise for the on-call team\n\nRequirements\n- Linux, Python, and one of Go or Java\n- Interest in distributed systems\n\nLogistics\nNew York City, hybrid. $53/hour."
+  },
+  {
+    "key": "fernway-travel",
+    "company": "Fernway",
+    "title": "Backend Engineer Intern",
+    "description": "About Fernway\nFernway is a travel booking site for group trips.\n\nWhat you'll do\n- Build booking APIs in Python and FastAPI\n- Handle payments with Stripe webhooks\n- Send reminder emails and SMS with background workers on Celery\n\nRequirements\n- Python\n- REST API design\n- SQL\n\nLogistics\nSan Francisco, hybrid. $49/hour.",
+    "notes": "Stack is almost exactly Hearback's: FastAPI + Postgres. Bring up the state machine and Alembic migrations."
+  },
+  {
+    "key": "glacier-storage",
+    "company": "Glacier Systems",
+    "title": "Distributed Systems Intern",
+    "description": "About Glacier\nGlacier Systems builds an object storage service that stores 40 petabytes.\n\nWhat you'll do\n- Work on erasure coding to cut storage costs\n- Write a chaos testing tool that kills random storage nodes\n- Implement parts of the Raft consensus protocol\n\nRequirements\n- Operating systems and networking coursework\n- C++, Rust or Go\n\nLogistics\nSeattle. $60/hour."
+  },
+  {
+    "key": "sunrise-health-app",
+    "company": "Sunrise Clinics",
+    "title": "Mobile Engineer Intern",
+    "description": "About the team\nSunrise Clinics runs 60 urgent care clinics. The Patient App team lets people book visits and see test results.\n\nWhat you'll do\n- Build features in React Native\n- Add appointment reminders with push notifications\n- Make the app usable with screen readers\n\nRequirements\n- JavaScript or TypeScript\n- Some mobile experience\n\nLogistics\nPhoenix, hybrid. $39/hour."
+  },
+  {
+    "key": "metric-messy",
+    "company": "Metricly",
+    "title": "Software Engineer Intern, Ads Measurement",
+    "description": "About the team\nMetricly measures whether online ads actually lead to purchases.\nWhat you'll do\nBuild privacy-safe attribution pipelines that join ad clicks with purchases without sharing user identities.\nWrite Spark jobs that process 10 billion events a day.\nRequirements\nScala or Java, and SQL.\nExperience with differential privacy is a plus.\nLogistics\nMenlo Park, hybrid. $57/hour."
+  }
+]

@@ -12,6 +12,7 @@ import openai
 from fastapi import Depends
 
 from app.config import settings
+from app.models import EMBEDDING_DIMENSIONS
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,11 @@ class OpenAIEmbedder:
             raise EmbeddingError("OPENAI_API_KEY is not set")
         try:
             # One request for all the texts: much faster than one request per text.
-            response = self.client.embeddings.create(model=self.model, input=texts)
+            # `dimensions` matches the vector column, so larger models (3,072 numbers
+            # by default) fit too: OpenAI shortens their embeddings for us.
+            response = self.client.embeddings.create(
+                model=self.model, input=texts, dimensions=EMBEDDING_DIMENSIONS
+            )
         except openai.APIError as exc:
             logger.warning("embedding request failed: %s", exc)
             raise EmbeddingError(str(exc)) from exc

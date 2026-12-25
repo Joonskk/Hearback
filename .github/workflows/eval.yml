@@ -1,0 +1,56 @@
+name: Retrieval eval
+
+# Run by hand from the Actions tab. Calls OpenAI, so it never runs on every push.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Embedding models to compare, separated by spaces
+        default: text-embedding-3-small text-embedding-3-large
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: hearback
+          POSTGRES_PASSWORD: hearback
+          POSTGRES_DB: hearback
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hearback"
+          --health-interval 2s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://hearback:hearback@localhost:5432/hearback
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run the eval
+        env:
+          MODELS: ${{ inputs.models }}
+        run: uv run python -m evals.retrieval --models $MODELS
+
+      - name: Show results on the run page
+        run: cat evals/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
