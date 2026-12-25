@@ -43,6 +43,7 @@ class SearchHit:
     content: str
     # The reranker's relevance (0 to 1), or the merged rank score if reranking failed.
     score: float
+    reranked: bool = False
 
 
 def visible_to(user: User) -> ColumnElement[bool]:
@@ -113,6 +114,22 @@ def reciprocal_rank_fusion(
 def hybrid_search(
     session: Session, embedder: Embedder, reranker: Reranker, user: User, query: str, limit: int = 8
 ) -> list[SearchHit]:
+    candidates = merged_candidates(session, embedder, user, query)
+    try:
+        return rerank(reranker, query, candidates, limit)
+    except RerankError as exc:
+        # The merged order is still a good answer, just a less careful one.
+        logger.warning("rerank failed, using the merged order: %s", exc)
+        return candidates[:limit]
+
+
+def merged_candidates(
+    session: Session,
+    embedder: Embedder,
+    user: User,
+    query: str,
+) -> list[SearchHit]:
+    """Keyword and vector results merged with RRF, best first, before reranking."""
     rankings = [keyword_search(session, user, query)]
     try:
         query_vector = embedder.embed_query(query)
@@ -124,13 +141,7 @@ def hybrid_search(
 
     scores = reciprocal_rank_fusion(rankings)
     merged = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)
-    candidates = load_hits(session, merged, scores)
-    try:
-        return rerank(reranker, query, candidates, limit)
-    except RerankError as exc:
-        # The merged order is still a good answer, just a less careful one.
-        logger.warning("rerank failed, using the merged order: %s", exc)
-        return candidates[:limit]
+    return load_hits(session, merged, scores)
 
 
 def rerank(reranker: Reranker, query: str, hits: list[SearchHit], limit: int) -> list[SearchHit]:
@@ -139,7 +150,7 @@ def rerank(reranker: Reranker, query: str, hits: list[SearchHit], limit: int) ->
         return []  # no API call for nothing
     documents = [text_with_header(hit.title, hit.section, hit.content) for hit in hits]
     results = reranker.rerank(query, documents, top_n=limit)
-    return [replace(hits[result.index], score=result.score) for result in results]
+    return [replace(hits[result.index], score=result.score, reranked=True) for result in results]
 
 
 def load_hits(

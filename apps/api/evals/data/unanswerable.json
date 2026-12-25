@@ -1,0 +1,12 @@
+[
+  {"id": "u01", "question": "Which internship offers stock options or equity?"},
+  {"id": "u02", "question": "What is the dress code at NovaPay?"},
+  {"id": "u03", "question": "Which job is based in Miami?"},
+  {"id": "u04", "question": "Which company uses Elixir?"},
+  {"id": "u05", "question": "Does Meadow offer health insurance?"},
+  {"id": "u06", "question": "Which internship includes free lunch?"},
+  {"id": "u07", "question": "Which internship is in London?"},
+  {"id": "u08", "question": "What gym benefits does Kitebase offer?"},
+  {"id": "u09", "question": "Which posting mentions Haskell?"},
+  {"id": "u10", "question": "What did the Orbital Maps recruiter tell me?"}
+]
