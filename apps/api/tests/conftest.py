@@ -25,8 +25,10 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.config import settings
 from app.db import get_session
+from app.knowledge.answer import AnswerError, AnswerPart, GeneratedAnswer, get_answerer
 from app.knowledge.embeddings import EmbeddingError, get_embedder
 from app.knowledge.rerank import RerankError, RerankResult, get_reranker
+from app.knowledge.search import SearchHit
 from app.llm import ProfileExtractionError, get_resume_parser
 from app.main import app
 from app.models import EMBEDDING_DIMENSIONS
@@ -238,3 +240,32 @@ def fake_reranker() -> Iterator[FakeReranker]:
     app.dependency_overrides[get_reranker] = lambda: reranker
     yield reranker
     app.dependency_overrides.pop(get_reranker, None)
+
+
+class FakeAnswerer:
+    """Stands in for Claude: answers with the best hit's text and cites it."""
+
+    model = "fake-answer"
+
+    def __init__(self) -> None:
+        self.error: AnswerError | None = None
+        self.calls: list[tuple[str, list[SearchHit]]] = []
+
+    def answer(self, question: str, hits: list[SearchHit]) -> GeneratedAnswer:
+        self.calls.append((question, hits))
+        if self.error is not None:
+            raise self.error
+        return GeneratedAnswer(
+            parts=[AnswerPart(text=f"From your documents: {hits[0].content}", cited=[0])],
+            input_tokens=100,
+            output_tokens=20,
+        )
+
+
+@pytest.fixture(autouse=True)
+def fake_answerer() -> Iterator[FakeAnswerer]:
+    """Used by every test automatically, so no test can ever call the real API."""
+    answerer = FakeAnswerer()
+    app.dependency_overrides[get_answerer] = lambda: answerer
+    yield answerer
+    app.dependency_overrides.pop(get_answerer, None)
