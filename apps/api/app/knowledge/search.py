@@ -65,7 +65,7 @@ def keyword_search(
         select(Chunk.id)
         .join(Document)
         .where(visible_to(user), Chunk.search_vector.bool_op("@@")(tsquery))
-        .order_by(rank.desc(), Chunk.id)
+        .order_by(rank.desc(), Document.title, Chunk.chunk_index)  # keyword_search
         .limit(limit)
     )
     return list(session.scalars(statement))
@@ -84,7 +84,7 @@ def vector_search(
         select(Chunk.id)
         .join(Document)
         .where(visible_to(user))
-        .order_by(distance, Chunk.id)
+        .order_by(distance, Document.title, Chunk.chunk_index)  # vector_search
         .limit(limit)
     )
     return list(session.scalars(statement))

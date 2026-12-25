@@ -1,0 +1,120 @@
+[
+  {
+    "key": "swe",
+    "name": "SWE resume",
+    "profile": {
+      "is_resume": true,
+      "header": {"name": "Alex Rivera", "location": "Berkeley, CA"},
+      "education": [
+        {
+          "school": "University of California, Berkeley",
+          "degree": "Bachelor of Arts",
+          "major": "Computer Science",
+          "gpa": "3.7",
+          "end_month": 5,
+          "end_year": 2028,
+          "coursework": ["Data Structures", "Operating Systems", "Database Systems", "Computer Security"]
+        }
+      ],
+      "experience": [
+        {
+          "title": "Software Engineer Intern",
+          "company": "Parcelpoint",
+          "location": "San Jose, CA",
+          "start_month": 6,
+          "start_year": 2026,
+          "end_month": 8,
+          "end_year": 2026,
+          "bullets": [
+            "Built a package tracking API in Go that serves 2,000 requests per second",
+            "Cut p95 latency from 340 ms to 90 ms by adding a Redis cache",
+            "Wrote load tests with k6 and set up Grafana dashboards"
+          ]
+        },
+        {
+          "title": "Teaching Assistant",
+          "company": "UC Berkeley EECS",
+          "start_month": 1,
+          "start_year": 2026,
+          "is_current": true,
+          "bullets": [
+            "Lead two weekly discussion sections of 30 students for CS 61B",
+            "Hold office hours on Java debugging and data structures"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "name": "Hearback",
+          "link": "github.com/example/hearback",
+          "bullets": [
+            "Job search assistant with retrieval-augmented generation over postings and notes",
+            "FastAPI, PostgreSQL with pgvector, Next.js, deployed on AWS Lambda with Terraform"
+          ]
+        },
+        {
+          "name": "Campus Eats",
+          "bullets": [
+            "React Native app that shows dining hall menus; 1,200 student users",
+            "Scraped menus nightly with a Python job on a cron schedule"
+          ]
+        }
+      ],
+      "activities": [
+        {
+          "role": "Hackathon Lead",
+          "organization": "Cal Hacks",
+          "bullets": ["Organized judging for 1,500 participants", "Ran workshops on Git and APIs"]
+        }
+      ],
+      "awards": [{"title": "Dean's List, Fall 2025"}],
+      "skills": ["Python", "Go", "Java", "TypeScript", "React", "PostgreSQL", "Redis", "Docker", "Terraform", "AWS"],
+      "certifications": ["AWS Certified Cloud Practitioner"]
+    }
+  },
+  {
+    "key": "ds",
+    "name": "DS resume",
+    "profile": {
+      "is_resume": true,
+      "header": {"name": "Alex Rivera", "location": "Berkeley, CA"},
+      "education": [
+        {
+          "school": "University of California, Berkeley",
+          "degree": "Bachelor of Arts",
+          "major": "Statistics",
+          "gpa": "3.7",
+          "end_month": 5,
+          "end_year": 2028,
+          "coursework": ["Probability", "Linear Models", "Statistical Learning", "Causal Inference"]
+        }
+      ],
+      "experience": [
+        {
+          "title": "Data Analyst Intern",
+          "company": "Greenleaf Grocers",
+          "location": "Oakland, CA",
+          "start_month": 6,
+          "start_year": 2025,
+          "end_month": 8,
+          "end_year": 2025,
+          "bullets": [
+            "Forecast weekly produce demand with a Prophet model, reducing food waste by 12%",
+            "Built Tableau dashboards for 40 store managers",
+            "Wrote SQL queries over 3 years of sales data in BigQuery"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "name": "Bike Share Demand Study",
+          "bullets": [
+            "Fit a Poisson regression on 4 million Bay Area bike share trips",
+            "Showed weather explains 30% of daily ride variance"
+          ]
+        }
+      ],
+      "skills": ["Python", "R", "SQL", "pandas", "scikit-learn", "Tableau", "A/B testing", "regression"]
+    }
+  }
+]
