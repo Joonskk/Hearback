@@ -1,7 +1,7 @@
 """The retrieval eval: its data, its math, and a full run with the fake embedder.
 
-The real eval needs an OpenAI key (`uv run python -m evals.retrieval`); these
-tests make sure it works and that every question can be answered.
+The real eval needs OpenAI and Cohere keys (`uv run python -m evals.retrieval`);
+these tests make sure it works and that every question can be answered.
 """
 
 import pytest
@@ -59,15 +59,17 @@ def test_mean_reciprocal_rank() -> None:
     assert mean_reciprocal_rank([1, 2, None, 4]) == pytest.approx((1 + 0.5 + 0 + 0.25) / 4)
 
 
-def test_full_run_with_fake_embedder(db, fake_embedder) -> None:
+def test_full_run_with_fakes(db, fake_embedder, fake_reranker) -> None:
     questions = load_questions()
 
     user, sources = load_corpus(db, fake_embedder)
-    ranks = evaluate(db, fake_embedder, user, sources, questions)
+    ranks = evaluate(db, fake_embedder, fake_reranker, user, sources, questions)
 
     for mode in MODES:
         assert len(ranks[mode]) == len(questions)
     # Exact-term questions are what keyword search is for.
     exact = [ranks["keyword"][q.id] for q in questions if q.kind == "exact"]
     assert hit_rate(exact, 5) >= 0.9
-    assert "| hybrid " in report({"fake-embedding": ranks}, questions)
+    # Two rerank calls per question: one for each rerank mode.
+    assert len(fake_reranker.calls) == 2 * len(questions)
+    assert "| hybrid+rerank " in report({"fake-embedding": ranks}, questions)

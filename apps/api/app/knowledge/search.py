@@ -6,6 +6,8 @@ Two searches run side by side, and their rankings are merged:
 - vector search (pgvector) finds chunks that mean the same thing in other words,
   such as "machine learning" for "ML".
 
+A reranker then reads the question with each candidate and picks the best few.
+
 A user only ever sees their own resumes and notes, plus the postings of jobs
 they logged an application for.
 """
@@ -13,12 +15,14 @@ they logged an application for.
 import logging
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sqlalchemy import ColumnElement, and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.knowledge.embeddings import Embedder, EmbeddingError
+from app.knowledge.indexing import text_with_header
+from app.knowledge.rerank import Reranker, RerankError
 from app.models import Application, Chunk, Document, User
 
 logger = logging.getLogger(__name__)
@@ -37,6 +41,7 @@ class SearchHit:
     title: str
     section: str | None
     content: str
+    # The reranker's relevance (0 to 1), or the merged rank score if reranking failed.
     score: float
 
 
@@ -106,7 +111,7 @@ def reciprocal_rank_fusion(
 
 
 def hybrid_search(
-    session: Session, embedder: Embedder, user: User, query: str, limit: int = 8
+    session: Session, embedder: Embedder, reranker: Reranker, user: User, query: str, limit: int = 8
 ) -> list[SearchHit]:
     rankings = [keyword_search(session, user, query)]
     try:
@@ -118,8 +123,23 @@ def hybrid_search(
         rankings.append(vector_search(session, user, query_vector))
 
     scores = reciprocal_rank_fusion(rankings)
-    best = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)[:limit]
-    return load_hits(session, best, scores)
+    merged = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)
+    candidates = load_hits(session, merged, scores)
+    try:
+        return rerank(reranker, query, candidates, limit)
+    except RerankError as exc:
+        # The merged order is still a good answer, just a less careful one.
+        logger.warning("rerank failed, using the merged order: %s", exc)
+        return candidates[:limit]
+
+
+def rerank(reranker: Reranker, query: str, hits: list[SearchHit], limit: int) -> list[SearchHit]:
+    """The best `limit` hits by the reranker's judgment, with its scores."""
+    if len(hits) == 0:
+        return []  # no API call for nothing
+    documents = [text_with_header(hit.title, hit.section, hit.content) for hit in hits]
+    results = reranker.rerank(query, documents, top_n=limit)
+    return [replace(hits[result.index], score=result.score) for result in results]
 
 
 def load_hits(

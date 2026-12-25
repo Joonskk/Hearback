@@ -1,13 +1,16 @@
 """Retrieval eval: how often search puts the right chunk at the top.
 
 Loads a fixed set of postings, notes and resumes (evals/data/) into a fresh
-database, indexes them with a real embedding model, asks 50 labeled questions,
-and scores keyword, vector and hybrid search. Results go to evals/RESULTS.md.
+database, indexes them with a real embedding model, asks 70 labeled questions,
+and scores keyword, vector and hybrid search, with and without reranking.
+Results go to evals/RESULTS.md.
 
     uv run python -m evals.retrieval
     uv run python -m evals.retrieval --models text-embedding-3-small text-embedding-3-large
 
-Costs well under one cent per model.
+Embedding costs well under one cent per model. Reranking makes two Cohere calls
+per question; a free trial key allows 10 calls a minute, so a run takes about
+15 minutes per model.
 """
 
 import argparse
@@ -28,9 +31,12 @@ from alembic import command
 from app.config import settings
 from app.knowledge import indexing
 from app.knowledge.embeddings import Embedder, OpenAIEmbedder
+from app.knowledge.rerank import CohereReranker, Reranker
 from app.knowledge.search import (
     keyword_search,
+    load_hits,
     reciprocal_rank_fusion,
+    rerank,
     vector_search,
 )
 from app.models import Application, Chunk, Company, Document, JobPosting, Resume, User
@@ -39,7 +45,7 @@ EVALS_DIR = Path(__file__).resolve().parent
 DATA_DIR = EVALS_DIR / "data"
 API_DIR = EVALS_DIR.parent
 
-MODES = ("keyword", "vector", "hybrid")
+MODES = ("keyword", "vector", "hybrid", "vector+rerank", "hybrid+rerank")
 # Only the top 10 results count. A right answer at rank 11 scores 0, like a miss.
 TOP_K = 10
 
@@ -116,14 +122,36 @@ def load_corpus(session: Session, embedder: Embedder) -> tuple[User, dict[str, u
 
 
 def rankings(
-    session: Session, embedder: Embedder, user: User, query: str
+    session: Session, embedder: Embedder, reranker: Reranker, user: User, query: str
 ) -> dict[str, list[uuid.UUID]]:
     """The top chunk ids for one query, for each search mode."""
     keyword = keyword_search(session, user, query)
     vector = vector_search(session, user, embedder.embed_query(query))
     scores = reciprocal_rank_fusion([keyword, vector])
     hybrid = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)
-    return {"keyword": keyword[:TOP_K], "vector": vector[:TOP_K], "hybrid": hybrid[:TOP_K]}
+    return {
+        "keyword": keyword[:TOP_K],
+        "vector": vector[:TOP_K],
+        "hybrid": hybrid[:TOP_K],
+        "vector+rerank": reranked(session, reranker, query, vector, scores),
+        "hybrid+rerank": reranked(session, reranker, query, hybrid, scores),
+    }
+
+
+def reranked(
+    session: Session,
+    reranker: Reranker,
+    query: str,
+    chunk_ids: list[uuid.UUID],
+    scores: dict[uuid.UUID, float],
+) -> list[uuid.UUID]:
+    """The top chunk ids after the reranker reorders all the candidates.
+
+    Calls rerank() directly instead of hybrid_search(), so a failed call stops the
+    eval instead of quietly scoring the order from before reranking.
+    """
+    hits = load_hits(session, chunk_ids, scores)
+    return [hit.chunk_id for hit in rerank(reranker, query, hits, TOP_K)]
 
 
 def first_hit(
@@ -161,6 +189,7 @@ def mean_reciprocal_rank(ranks: list[int | None]) -> float:
 def evaluate(
     session: Session,
     embedder: Embedder,
+    reranker: Reranker,
     user: User,
     sources: dict[str, uuid.UUID],
     questions: list[Question],
@@ -169,7 +198,9 @@ def evaluate(
     ranks: dict[str, dict[str, int | None]] = {mode: {} for mode in MODES}
     for question in questions:
         source_id = sources[question.source]
-        for mode, chunk_ids in rankings(session, embedder, user, question.question).items():
+        for mode, chunk_ids in rankings(
+            session, embedder, reranker, user, question.question
+        ).items():
             ranks[mode][question.id] = first_hit(session, chunk_ids, source_id, question.contains)
     return ranks
 
@@ -223,8 +254,8 @@ def report(results: dict[str, dict[str, dict[str, int | None]]], questions: list
         lines += ["", "hit@5 by question kind:", ""]
         lines += markdown_table(["mode", *kinds], by_kind)
 
-        misses = [q for q in questions if ranks["hybrid"][q.id] is None]
-        lines += ["", f"Hybrid misses (not in the top {TOP_K}): {len(misses)}", ""]
+        misses = [q for q in questions if ranks["hybrid+rerank"][q.id] is None]
+        lines += ["", f"Hybrid+rerank misses (not in the top {TOP_K}): {len(misses)}", ""]
         for question in misses:
             lines.append(f"- {question.id} ({question.kind}): {question.question}")
     return "\n".join(lines) + "\n"
@@ -264,7 +295,14 @@ def main() -> None:
     args = parser.parse_args()
     if settings.openai_api_key is None:
         raise SystemExit("OPENAI_API_KEY is not set")
+    if settings.cohere_api_key is None:
+        raise SystemExit("COHERE_API_KEY is not set")
 
+    # More retries than the app uses: the SDK waits and tries again when Cohere
+    # says we're over the rate limit, which a trial key hits every 10 calls.
+    reranker = CohereReranker(
+        api_key=settings.cohere_api_key, model=settings.rerank_model, max_retries=8
+    )
     questions = load_questions()
     results = {}
     for model in args.models:
@@ -272,7 +310,7 @@ def main() -> None:
         embedder = OpenAIEmbedder(api_key=settings.openai_api_key, model=model)
         with fresh_database() as session:
             user, sources = load_corpus(session, embedder)
-            results[model] = evaluate(session, embedder, user, sources, questions)
+            results[model] = evaluate(session, embedder, reranker, user, sources, questions)
 
     markdown = report(results, questions)
     (EVALS_DIR / "RESULTS.md").write_text(markdown)

@@ -26,6 +26,7 @@ from alembic import command
 from app.config import settings
 from app.db import get_session
 from app.knowledge.embeddings import EmbeddingError, get_embedder
+from app.knowledge.rerank import RerankError, RerankResult, get_reranker
 from app.llm import ProfileExtractionError, get_resume_parser
 from app.main import app
 from app.models import EMBEDDING_DIMENSIONS
@@ -204,3 +205,36 @@ def fake_embedder() -> Iterator[FakeEmbedder]:
     app.dependency_overrides[get_embedder] = lambda: embedder
     yield embedder
     app.dependency_overrides.pop(get_embedder, None)
+
+
+class FakeReranker:
+    """Stands in for Cohere: scores each document by how many query words it has."""
+
+    model = "fake-rerank"
+
+    def __init__(self) -> None:
+        self.error: RerankError | None = None
+        self.calls: list[list[str]] = []  # the documents of each call
+
+    def rerank(self, query: str, documents: list[str], top_n: int) -> list[RerankResult]:
+        self.calls.append(documents)
+        if self.error is not None:
+            raise self.error
+        query_words = set(re.findall(r"\w+", query.lower()))
+        results = []
+        for index, document in enumerate(documents):
+            document_words = set(re.findall(r"\w+", document.lower()))
+            shared = len(query_words & document_words)
+            results.append(RerankResult(index=index, score=shared / max(len(query_words), 1)))
+        # sorted() keeps the original order for equal scores, so ties stay put.
+        results = sorted(results, key=lambda result: result.score, reverse=True)
+        return results[:top_n]
+
+
+@pytest.fixture(autouse=True)
+def fake_reranker() -> Iterator[FakeReranker]:
+    """Used by every test automatically, so no test can ever call the real API."""
+    reranker = FakeReranker()
+    app.dependency_overrides[get_reranker] = lambda: reranker
+    yield reranker
+    app.dependency_overrides.pop(get_reranker, None)

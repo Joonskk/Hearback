@@ -10,6 +10,7 @@ from langchain_core.retrievers import BaseRetriever
 from sqlalchemy.orm import Session
 
 from app.knowledge.embeddings import Embedder
+from app.knowledge.rerank import Reranker
 from app.knowledge.search import hybrid_search
 from app.models import User
 
@@ -17,13 +18,16 @@ from app.models import User
 class HearbackRetriever(BaseRetriever):
     session: Session
     embedder: Embedder
+    reranker: Reranker
     user: User
     k: int = 8
 
     def _get_relevant_documents(
         self, query: str, *, run_manager: CallbackManagerForRetrieverRun
     ) -> list[LangChainDocument]:
-        hits = hybrid_search(self.session, self.embedder, self.user, query, limit=self.k)
+        hits = hybrid_search(
+            self.session, self.embedder, self.reranker, self.user, query, limit=self.k
+        )
         return [
             LangChainDocument(
                 page_content=hit.content,

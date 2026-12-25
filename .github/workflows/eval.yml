@@ -1,12 +1,12 @@
 name: Retrieval eval
 
-# Run by hand from the Actions tab. Calls OpenAI, so it never runs on every push.
+# Run by hand from the Actions tab. Calls OpenAI and Cohere, so it never runs on every push.
 on:
   workflow_dispatch:
     inputs:
       models:
         description: Embedding models to compare, separated by spaces
-        default: text-embedding-3-small text-embedding-3-large
+        default: text-embedding-3-small
 
 permissions:
   contents: read
@@ -33,6 +33,7 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://hearback:hearback@localhost:5432/hearback
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
 
     steps:
       - name: Check out code
