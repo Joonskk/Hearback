@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 MIN_RELEVANCE = 0.2
 
 NOT_FOUND = "I couldn't find that in your saved postings, notes or resumes."
-
+# What Claude replies, and nothing else, when the search results don't answer the question.
 NOT_FOUND_REPLY = "NOT_FOUND"
 
 
