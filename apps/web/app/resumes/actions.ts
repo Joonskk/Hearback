@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
@@ -71,6 +72,20 @@ export async function renameResume(
   }
   revalidatePath("/resumes");
   return {};
+}
+
+/** Deletes the resume, then shows the newest one left. Returns only if it failed. */
+export async function deleteResume(
+  id: string,
+): Promise<{ ok: false; message: string }> {
+  try {
+    await apiFetch(`/resumes/${id}`, { method: "DELETE" });
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath("/resumes");
+  // Without ?id=, because that resume no longer exists.
+  redirect("/resumes");
 }
 
 /** API errors become a message for the user; anything else is a real bug, so re-throw it. */

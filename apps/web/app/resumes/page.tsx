@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DeleteButton } from "@/app/resumes/delete-button";
 import { ParsedProfile } from "@/app/resumes/parsed-profile";
 import { RenameForm } from "@/app/resumes/rename-form";
 import { ResumeUploader } from "@/app/resumes/resume-uploader";
@@ -101,6 +102,10 @@ function SelectedResume({ resume }: { resume: ResumeDetail }) {
       {resume.parsed_profile !== null && (
         <ParsedProfile profile={resume.parsed_profile} />
       )}
+
+      <div className="border-t pt-6">
+        <DeleteButton key={resume.id} id={resume.id} name={resume.name} />
+      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { auth, signOut } from "@/auth";
+import { Dropdown } from "@/components/dropdown";
 import { NavLinks } from "@/components/nav-bar";
 import { initials } from "@/lib/nav";
 
@@ -15,7 +16,7 @@ export async function AccountMenu() {
   const { name, email } = session.user;
 
   return (
-    <details className="relative">
+    <Dropdown>
       <summary
         aria-label="Account menu"
         className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-soft text-sm font-semibold text-soft-ink [&::-webkit-details-marker]:hidden"
@@ -41,6 +42,6 @@ export async function AccountMenu() {
           </button>
         </form>
       </div>
-    </details>
+    </Dropdown>
   );
 }
