@@ -184,9 +184,12 @@ export default function WelcomePage() {
   );
 }
 
-/** Thin circles spreading out from the corner, like a signal coming back. */
+const RING_COUNT = 13;
+const SECONDS_BETWEEN_RINGS = 3;
+
+/** Thin circles that keep spreading out from the corner, like a signal coming back. */
 function Rings() {
-  const radii = [60, 100, 140, 180, 220, 260, 300, 340, 380, 420];
+  const rings = Array.from({ length: RING_COUNT }, (_, index) => index);
   return (
     <svg
       aria-hidden="true"
@@ -194,17 +197,25 @@ function Rings() {
       preserveAspectRatio="xMidYMid slice"
       className="absolute inset-0 size-full"
     >
-      {radii.map((radius) => (
-        <circle
-          key={radius}
-          cx="320"
-          cy="380"
-          r={radius}
-          fill="none"
-          stroke="white"
-          strokeOpacity="0.25"
-        />
-      ))}
+      <g transform="translate(320 380)">
+        {rings.map((ring) => (
+          <circle
+            key={ring}
+            // Big enough to leave the picture before it starts over.
+            r="520"
+            fill="none"
+            stroke="white"
+            strokeOpacity="0.25"
+            vectorEffect="non-scaling-stroke"
+            className="animate-ring motion-reduce:[animation-play-state:paused]"
+            style={{
+              animationDuration: `${RING_COUNT * SECONDS_BETWEEN_RINGS}s`,
+              // A negative delay starts each ring partway, so they're spread out from the first frame.
+              animationDelay: `${-ring * SECONDS_BETWEEN_RINGS}s`,
+            }}
+          />
+        ))}
+      </g>
     </svg>
   );
 }
