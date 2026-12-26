@@ -1,11 +1,12 @@
 import { expect, test } from "vitest";
 
 import {
+  answerBlocks,
   askPath,
   type AskSource,
+  describeSource,
   MAX_QUESTION_LENGTH,
   parseQuestion,
-  sourceLabel,
   splitCitations,
 } from "@/lib/ask";
 
@@ -47,16 +48,49 @@ const source: AskSource = {
   score: 0.9,
 };
 
-test("sourceLabel names the kind of document, its title and section", () => {
-  expect(sourceLabel(source)).toBe(
-    "Posting · NovaPay · Backend Engineer Intern · Requirements",
-  );
+test("describeSource shows the company first, then the kind of document", () => {
+  expect(describeSource(source)).toEqual({
+    heading: "NovaPay",
+    detail: "Job posting · Backend Engineer Intern · Requirements",
+  });
 });
 
-test("sourceLabel leaves out a missing section", () => {
+test("describeSource doesn't repeat the kind that starts a title", () => {
   expect(
-    sourceLabel({ ...source, source_type: "application_note", section: null }),
-  ).toBe("Your notes · NovaPay · Backend Engineer Intern");
+    describeSource({
+      ...source,
+      source_type: "resume",
+      title: "Resume · SWE resume",
+      section: "Experience",
+    }),
+  ).toEqual({ heading: "SWE resume", detail: "Resume · Experience" });
+  expect(
+    describeSource({
+      ...source,
+      source_type: "application_note",
+      title: "Notes · NovaPay · Backend Engineer Intern",
+      section: null,
+    }),
+  ).toEqual({
+    heading: "NovaPay",
+    detail: "Your notes · Backend Engineer Intern",
+  });
+});
+
+test("answerBlocks separates paragraphs and lists", () => {
+  expect(
+    answerBlocks("Two jobs:\n- NovaPay[1]\n- Quill AI[2]\n\nBoth are remote."),
+  ).toEqual([
+    { kind: "paragraph", lines: ["Two jobs:"] },
+    { kind: "list", lines: ["NovaPay[1]", "Quill AI[2]"] },
+    { kind: "paragraph", lines: ["Both are remote."] },
+  ]);
+});
+
+test("answerBlocks keeps a marker with the line it follows", () => {
+  expect(answerBlocks("- NovaPay\n[1][2]- Quill AI\n[3]")).toEqual([
+    { kind: "list", lines: ["NovaPay[1][2]", "Quill AI[3]"] },
+  ]);
 });
 
 test("a question survives the trip through the URL", () => {

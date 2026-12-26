@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { textLink } from "@/components/styles";
 import {
   type DateRange,
   formatDateRange,
@@ -21,7 +22,7 @@ export function ParsedProfile({ profile }: { profile: ResumeProfile }) {
             {profile.skills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-full bg-panel px-3 py-1 text-sm"
+                className="rounded-full bg-gray px-3 py-1 text-sm text-gray-ink"
               >
                 {skill}
               </li>
@@ -140,7 +141,7 @@ function Contact({ header }: { header: ResumeHeader }) {
 
   return (
     <div className="flex flex-col gap-1">
-      {name !== "" && <p className="text-xl font-semibold">{name}</p>}
+      {name !== "" && <p className="font-serif text-3xl">{name}</p>}
       <p className="text-sm text-muted">
         {[header.email, header.phone, header.location]
           .filter((part) => part !== null)
@@ -154,7 +155,7 @@ function Contact({ header }: { header: ResumeHeader }) {
               href={toHref(link)}
               target="_blank"
               rel="noreferrer"
-              className="underline"
+              className={`break-all ${textLink}`}
             >
               {link}
             </a>
@@ -168,7 +169,7 @@ function Contact({ header }: { header: ResumeHeader }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="border-b pb-1 font-medium">{title}</h3>
+      <h3 className="border-t pt-5 font-serif text-xl">{title}</h3>
       {children}
     </section>
   );
@@ -198,7 +199,7 @@ function Entry({
               href={toHref(link)}
               target="_blank"
               rel="noreferrer"
-              className="ml-2 text-muted underline"
+              className={`ml-2 break-all ${textLink}`}
             >
               {link}
             </a>

@@ -4,16 +4,18 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import { finishResumeUpload, startResumeUpload } from "@/app/resumes/actions";
+import { ErrorBox } from "@/components/error-box";
+import { Field } from "@/components/field";
+import { field, primaryButton } from "@/components/styles";
 import {
   checkResumeFile,
   checkResumeName,
+  MAX_RESUME_NAME_LENGTH,
   nameFromFilename,
 } from "@/lib/resumes";
 
 // What the uploader is doing right now; drives the status text.
 type Step = "idle" | "uploading" | "reading";
-
-const inputClass = "rounded border px-3 py-2";
 
 export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
   const router = useRouter();
@@ -21,6 +23,26 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
   const [file, setFile] = useState<File | null>(null);
   const [step, setStep] = useState<Step>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  /** Called for a picked file and a dropped one. Undefined means the picker was canceled. */
+  function chooseFile(chosen: File | undefined) {
+    if (chosen === undefined) {
+      return;
+    }
+    const problem = checkResumeFile(chosen);
+    setError(problem);
+    if (problem !== null) {
+      setFile(null);
+      return;
+    }
+    setFile(chosen);
+    // Suggest a name from the file, unless the user already typed their own.
+    const suggested = file === null ? "" : nameFromFilename(file.name);
+    if (name === "" || name === suggested) {
+      setName(nameFromFilename(chosen.name));
+    }
+  }
 
   async function upload(file: File, name: string, form: HTMLFormElement) {
     // 1. Ask our server for a presigned upload URL.
@@ -61,8 +83,7 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
     form.reset();
     setName("");
     setFile(null);
-    // Show the resume you just uploaded. If parsing failed, its parse_error shows
-    // right under this form.
+    // Show the resume you just uploaded, with its parse_error if parsing failed.
     router.push(`/resumes?id=${start.data.resume_id}`);
   }
 
@@ -73,9 +94,8 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
       setError("Choose a PDF file.");
       return;
     }
-    // A wrong file or name fails here, before anything is uploaded.
-    const problem =
-      checkResumeFile(file) ?? checkResumeName(name, existingNames);
+    // A wrong name fails here, before anything is uploaded.
+    const problem = checkResumeName(name, existingNames);
     if (problem !== null) {
       setError(problem);
       return;
@@ -87,57 +107,67 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
   const isBusy = step !== "idle";
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded border p-4"
-    >
-      <h2 className="font-medium">Upload a resume (PDF, up to 5 MB)</h2>
-
-      <label className="flex flex-col gap-1 text-sm">
-        File
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {/* The whole area is the file input's label, so clicking it opens the file picker. */}
+      <label
+        onDragOver={(event) => {
+          // Without this, the browser would open a dropped PDF instead.
+          event.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setIsDragging(false);
+          if (!isBusy) {
+            chooseFile(event.dataTransfer.files[0]);
+          }
+        }}
+        className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed p-6 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand ${
+          isDragging ? "border-brand bg-soft" : "bg-panel hover:border-muted"
+        }`}
+      >
         <input
           type="file"
           accept="application/pdf,.pdf"
           disabled={isBusy}
-          onChange={(event) => {
-            const chosen = event.target.files?.[0] ?? null;
-            setFile(chosen);
-            // Suggest a name from the file, unless the user already typed one.
-            if (chosen !== null && name === "") {
-              setName(nameFromFilename(chosen.name));
-            }
-          }}
-          className="file:mr-3 file:rounded-full file:border file:bg-card file:px-3 file:py-1"
+          onChange={(event) => chooseFile(event.target.files?.[0])}
+          className="sr-only"
         />
+        <span className="max-w-full font-medium wrap-break-word">
+          {file === null ? "Drop a PDF here" : file.name}
+        </span>
+        <span className="text-sm text-muted">
+          {file === null
+            ? "or choose a file, up to 5 MB"
+            : "Choose a different file"}
+        </span>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm">
-        Name (shown when you pick a resume, e.g. &quot;SWE resume&quot;)
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          maxLength={100}
-          disabled={isBusy}
-          className={inputClass}
-        />
-      </label>
-
-      <button
-        type="submit"
-        disabled={isBusy}
-        className="self-start rounded-full bg-brand px-4 py-2 text-on-brand disabled:opacity-50"
-      >
-        {step === "idle" && "Upload"}
-        {step === "uploading" && "Uploading…"}
-        {step === "reading" && "Reading your resume…"}
-      </button>
-
+      {file !== null && (
+        <>
+          <Field label="Name" hint="For example, SWE resume">
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={MAX_RESUME_NAME_LENGTH}
+              disabled={isBusy}
+              className={field}
+            />
+          </Field>
+          <button type="submit" disabled={isBusy} className={primaryButton}>
+            {step === "idle" && "Upload"}
+            {step === "uploading" && "Uploading…"}
+            {step === "reading" && "Reading your resume…"}
+          </button>
+        </>
+      )}
       {step === "reading" && (
-        <p className="text-sm text-muted">This takes a few seconds.</p>
+        <p role="status" className="text-sm text-muted">
+          This takes a few seconds.
+        </p>
       )}
-      {error !== null && (
-        <p className="rounded bg-red p-3 text-sm text-red-ink">{error}</p>
-      )}
+      <ErrorBox message={error} />
     </form>
   );
 }

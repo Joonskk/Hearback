@@ -3,6 +3,14 @@
 import { useActionState } from "react";
 
 import { changeStatus } from "@/app/applications/actions";
+import { StatusBadge } from "@/app/applications/status-badge";
+import { ErrorBox } from "@/components/error-box";
+import {
+  card,
+  field,
+  primaryButton,
+  secondaryButton,
+} from "@/components/styles";
 import type { FormState } from "@/lib/form-state";
 import {
   correctionStatuses,
@@ -26,24 +34,21 @@ export function StatusChanger({ id, status }: Props) {
   const nextStatuses = NEXT_STATUSES[status];
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-col gap-3 rounded border p-4"
-    >
-      <h2 className="font-medium">Change status</h2>
+    <form action={formAction} className={`${card} flex flex-col gap-4`}>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-2xl">Status</h2>
+        <StatusBadge status={status} />
+      </div>
 
-      {state.message !== undefined && (
-        <p className="rounded bg-red p-3 text-sm text-red-ink">
-          {state.message}
-        </p>
-      )}
+      <ErrorBox message={state.message} />
 
       <textarea
         name="note"
         rows={2}
-        placeholder="Optional note, e.g. 'Recruiter emailed to schedule'"
+        aria-label="Note about the status change"
+        placeholder="Add a note (optional)"
         defaultValue={state.values?.note}
-        className="rounded border px-3 py-2 text-sm"
+        className={`${field} text-sm`}
       />
 
       {nextStatuses.length === 0 ? (
@@ -52,14 +57,14 @@ export function StatusChanger({ id, status }: Props) {
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
-          {nextStatuses.map((next) => (
+          {nextStatuses.map((next, index) => (
             <button
               key={next}
               type="submit"
               name="to_status"
               value={next}
               disabled={isPending}
-              className="rounded-full bg-brand px-3 py-1 text-sm text-on-brand disabled:opacity-50"
+              className={index === 0 ? primaryButton : secondaryButton}
             >
               Move to {statusLabel(next)}
             </button>
@@ -68,10 +73,11 @@ export function StatusChanger({ id, status }: Props) {
       )}
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted">
-          Fix a mistake (shows as a correction in the history)
-        </summary>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <summary className="text-muted">Fix a mistake</summary>
+        <p className="mt-2 text-muted">
+          Set any status. The history shows it as a correction.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
           {correctionStatuses(status).map((other) => (
             <button
               key={other}
@@ -79,7 +85,7 @@ export function StatusChanger({ id, status }: Props) {
               name="to_status"
               value={other}
               disabled={isPending}
-              className="rounded-full border px-3 py-1 disabled:opacity-50"
+              className={secondaryButton}
             >
               {statusLabel(other)}
             </button>

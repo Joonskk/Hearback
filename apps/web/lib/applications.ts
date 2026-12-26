@@ -77,6 +77,11 @@ export const JOB_SOURCES = [
   "other",
 ] as const;
 
+/** "greenhouse" → "Greenhouse". */
+export function jobSourceLabel(source: string): string {
+  return source.charAt(0).toUpperCase() + source.slice(1);
+}
+
 /** "2026-09-01T12:00:00Z" → "2026-09-01", the format <input type="date"> uses. */
 export function toDateInput(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10);

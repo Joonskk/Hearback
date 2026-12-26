@@ -21,7 +21,7 @@ export type AskResponse = {
 export const MAX_QUESTION_LENGTH = 500;
 
 export const EXAMPLE_QUESTIONS = [
-  "Which of my jobs use Python?",
+  "Which jobs I applied to use Python?",
   "What do my notes say about recruiter calls?",
   "Which of my projects used a database?",
 ];
@@ -60,17 +60,54 @@ export function splitCitations(answer: string): AnswerPiece[] {
   return pieces;
 }
 
+/** A paragraph or a bullet list. Each item is one line, with its [n] markers. */
+export type AnswerBlock = { kind: "paragraph" | "list"; lines: string[] };
+
+/** Splits an answer into paragraphs and lists (lines that start with "- "). */
+export function answerBlocks(answer: string): AnswerBlock[] {
+  // A marker can land at the start of a line; it belongs to the line before.
+  const lines = answer.replace(/(\n+)((?:\[\d+\])+)/g, "$2$1").split("\n");
+  const blocks: AnswerBlock[] = [];
+  let current: AnswerBlock | null = null; // null after a blank line
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (line === "") {
+      current = null;
+      continue;
+    }
+    const isItem = line.startsWith("- ");
+    const kind = isItem ? "list" : "paragraph";
+    if (current === null || current.kind !== kind) {
+      current = { kind, lines: [] };
+      blocks.push(current);
+    }
+    current.lines.push(isItem ? line.slice(2) : line);
+  }
+  return blocks;
+}
+
 const SOURCE_TYPE_LABELS: Record<AskSource["source_type"], string> = {
-  job_posting: "Posting",
+  job_posting: "Job posting",
   resume: "Resume",
   application_note: "Your notes",
 };
 
-/** "Posting · NovaPay · Backend Engineer Intern · Requirements" */
-export function sourceLabel(source: AskSource): string {
-  const parts = [SOURCE_TYPE_LABELS[source.source_type], source.title];
-  if (source.section !== null) {
-    parts.push(source.section);
+/** What a source card shows: "NovaPay", then "Job posting · Backend Engineer Intern". */
+export function describeSource(source: AskSource): {
+  heading: string;
+  detail: string;
+} {
+  // Titles look like "NovaPay · Backend Engineer Intern", "Resume · SWE resume"
+  // and "Notes · NovaPay · Backend Engineer Intern".
+  const parts = source.title.split(" · ");
+  if (source.source_type !== "job_posting") {
+    parts.shift(); // the label below already says "Resume" or "Your notes"
   }
-  return parts.join(" · ");
+  const [heading, ...rest] = parts;
+  const detail = [SOURCE_TYPE_LABELS[source.source_type], ...rest];
+  if (source.section !== null) {
+    detail.push(source.section);
+  }
+  return { heading, detail: detail.join(" · ") };
 }

@@ -3,13 +3,13 @@
 import { useActionState } from "react";
 
 import { createApplication } from "@/app/applications/actions";
-import { FieldError } from "@/app/applications/field-error";
-import { JOB_SOURCES } from "@/lib/applications";
+import { ErrorBox } from "@/components/error-box";
+import { Field } from "@/components/field";
+import { card, field, primaryButton } from "@/components/styles";
+import { JOB_SOURCES, jobSourceLabel } from "@/lib/applications";
 import type { FormState } from "@/lib/form-state";
 
 const initialState: FormState = {};
-
-const inputClass = "rounded border px-3 py-2";
 
 export function ApplicationForm() {
   const [state, formAction, isPending] = useActionState(
@@ -20,101 +20,94 @@ export function ApplicationForm() {
   const values = state.values ?? {};
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      {state.message !== undefined && (
-        <p className="rounded bg-red p-3 text-sm text-red-ink">
-          {state.message}
-        </p>
-      )}
+    <form action={formAction} className={`${card} flex flex-col gap-5`}>
+      <ErrorBox message={state.message} />
 
-      <label className="flex flex-col gap-1">
-        Company
+      <Field label="Company" error={errors.company_name}>
         <input
           name="company_name"
           defaultValue={values.company_name}
           required
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.company_name} />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1">
-        Job title
+      <Field label="Job title" error={errors.title}>
         <input
           name="title"
           defaultValue={values.title}
           required
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.title} />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1">
-        Job posting URL
+      <Field label="Job posting URL" hint="Optional" error={errors.url}>
         <input
           name="url"
           defaultValue={values.url}
           type="url"
-          className={inputClass}
+          placeholder="https://"
+          className={field}
         />
-        <FieldError message={errors.url} />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1">
-        Source
-        <select
-          name="source"
-          defaultValue={values.source ?? "manual"}
-          className={inputClass}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Source" error={errors.source}>
+          <select
+            name="source"
+            defaultValue={values.source ?? "manual"}
+            className={field}
+          >
+            {JOB_SOURCES.map((source) => (
+              <option key={source} value={source}>
+                {jobSourceLabel(source)}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field
+          label="Applied on"
+          hint="Blank means today"
+          error={errors.applied_at}
         >
-          {JOB_SOURCES.map((source) => (
-            <option key={source} value={source}>
-              {source}
-            </option>
-          ))}
-        </select>
-        <FieldError message={errors.source} />
-      </label>
+          <input
+            name="applied_at"
+            defaultValue={values.applied_at}
+            type="date"
+            className={field}
+          />
+        </Field>
+      </div>
 
-      <label className="flex flex-col gap-1">
-        Applied on (leave blank for today)
-        <input
-          name="applied_at"
-          defaultValue={values.applied_at}
-          type="date"
-          className={inputClass}
-        />
-        <FieldError message={errors.applied_at} />
-      </label>
-
-      <label className="flex flex-col gap-1">
-        Notes
+      <Field label="Notes" hint="Optional" error={errors.notes}>
         <textarea
           name="notes"
           defaultValue={values.notes}
           rows={3}
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.notes} />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1">
-        Job description (optional, paste it from the posting)
+      <Field
+        label="Job description"
+        hint="Paste it so you can ask about it later"
+        error={errors.description}
+      >
         <textarea
           name="description"
           rows={8}
           defaultValue={values.description}
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.description} />
-      </label>
+      </Field>
 
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-brand px-4 py-2 text-on-brand disabled:opacity-50"
+        className={`${primaryButton} self-start`}
       >
-        {isPending ? "Saving…" : "Save"}
+        {isPending ? "Saving…" : "Save application"}
       </button>
     </form>
   );
