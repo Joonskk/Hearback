@@ -33,7 +33,7 @@ export function StatusChanger({ id, status }: Props) {
       <h2 className="font-medium">Change status</h2>
 
       {state.message !== undefined && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-800">
+        <p className="rounded bg-red p-3 text-sm text-red-ink">
           {state.message}
         </p>
       )}
@@ -47,7 +47,7 @@ export function StatusChanger({ id, status }: Props) {
       />
 
       {nextStatuses.length === 0 ? (
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted">
           {statusLabel(status)} is a final status.
         </p>
       ) : (
@@ -59,7 +59,7 @@ export function StatusChanger({ id, status }: Props) {
               name="to_status"
               value={next}
               disabled={isPending}
-              className="rounded-full bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
+              className="rounded-full bg-brand px-3 py-1 text-sm text-on-brand disabled:opacity-50"
             >
               Move to {statusLabel(next)}
             </button>
@@ -68,7 +68,7 @@ export function StatusChanger({ id, status }: Props) {
       )}
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-zinc-600">
+        <summary className="cursor-pointer text-muted">
           Fix a mistake (shows as a correction in the history)
         </summary>
         <div className="mt-2 flex flex-wrap gap-2">

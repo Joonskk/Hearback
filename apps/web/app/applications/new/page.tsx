@@ -1,6 +1,9 @@
 import Link from "next/link";
 
 import { ApplicationForm } from "@/app/applications/new/application-form";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Add application" };
 
 export default function NewApplicationPage() {
   return (
@@ -8,7 +11,7 @@ export default function NewApplicationPage() {
       <Link href="/applications" className="text-sm underline">
         ← Back to applications
       </Link>
-      <h1 className="text-2xl font-semibold">Add application</h1>
+      <h1 className="text-3xl">Add application</h1>
       <ApplicationForm />
     </main>
   );

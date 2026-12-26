@@ -13,7 +13,7 @@ export function DeleteButton({ id }: { id: string }) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="self-start text-sm text-red-700 underline"
+        className="self-start text-sm text-red-ink underline"
       >
         Delete application
       </button>
@@ -27,7 +27,7 @@ export function DeleteButton({ id }: { id: string }) {
         type="button"
         disabled={isPending}
         onClick={() => startTransition(() => deleteApplication(id))}
-        className="rounded-full bg-red-700 px-3 py-1 text-white disabled:opacity-50"
+        className="rounded-full bg-red-ink px-3 py-1 text-on-brand disabled:opacity-50"
       >
         {isPending ? "Deleting…" : "Yes, delete"}
       </button>

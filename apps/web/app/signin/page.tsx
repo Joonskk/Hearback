@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
+
 import { signIn } from "@/auth";
+import { primaryButton } from "@/components/styles";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
   return (
@@ -10,10 +15,7 @@ export default function SignInPage() {
           await signIn("google", { redirectTo: "/" });
         }}
       >
-        <button
-          type="submit"
-          className="rounded-full bg-black px-5 py-3 text-white dark:bg-white dark:text-black"
-        >
+        <button type="submit" className={primaryButton}>
           Sign in with Google
         </button>
       </form>

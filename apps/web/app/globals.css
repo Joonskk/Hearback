@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #ffffff;
+  --foreground: #171b2d;
+  --panel: #f5f7fc;
+  --card: #ffffff;
+  --muted: #5d6479;
+  --line: #e4e8f2;
+
+  --brand: #26378b;
+  --on-brand: #ffffff;
+  --soft: #e9edff;
+  --soft-ink: #2c3f9e;
+
+  --green: #dcf5e4;
+  --green-ink: #14643a;
+  --red: #fde4e4;
+  --red-ink: #a12626;
+  --yellow: #fdf1c4;
+  --yellow-ink: #775606;
+  --gray: #eceff5;
+  --gray-ink: #4a5166;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+
+    --background: #10131d;
+    --foreground: #eef0f8;
+    --panel: #171b28;
+    --card: #1b2030;
+    --muted: #a3abc2;
+    --line: #2b3145;
+
+    --brand: #a9baff;
+    --on-brand: #131a3c;
+    --soft: #262f55;
+    --soft-ink: #c3cfff;
+
+    --green: #173a28;
+    --green-ink: #8fe0b0;
+    --red: #46201f;
+    --red-ink: #ffb0ab;
+    --yellow: #3f3411;
+    --yellow-ink: #f3d676;
+    --gray: #2a3042;
+    --gray-ink: #c3c9da;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Each --color-x becomes Tailwind classes: bg-x, text-x, border-x. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-soft: var(--soft);
+  --color-soft-ink: var(--soft-ink);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-red: var(--red);
+  --color-red-ink: var(--red-ink);
+  --color-yellow: var(--yellow);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-gray: var(--gray);
+  --color-gray-ink: var(--gray-ink);
+
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-newsreader);
+}
+
+@layer base {
+  /* A plain "border" class uses the line color instead of the text color. */
+  * {
+    border-color: var(--line);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-newsreader), serif;
+    font-weight: 550;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }

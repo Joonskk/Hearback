@@ -15,12 +15,12 @@ export function statusLabel(status: Status): string {
 
 /** Tailwind classes for each status badge (design doc 6.4). */
 export const STATUS_COLORS: Record<Status, string> = {
-  applied: "bg-zinc-100 text-zinc-700",
-  assessment: "bg-zinc-100 text-zinc-700",
-  interview: "bg-green-100 text-green-800",
-  offer: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
-  stale: "bg-yellow-100 text-yellow-800",
+  applied: "bg-gray text-gray-ink",
+  assessment: "bg-gray text-gray-ink",
+  interview: "bg-green text-green-ink",
+  offer: "bg-green text-green-ink",
+  rejected: "bg-red text-red-ink",
+  stale: "bg-yellow text-yellow-ink",
 };
 
 /** Turns a ?status= value from the URL into a Status, or undefined if it isn't one. */

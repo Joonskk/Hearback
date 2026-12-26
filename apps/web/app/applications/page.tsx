@@ -5,6 +5,10 @@ import { ApplicationTable } from "@/app/applications/application-table";
 import { apiFetch } from "@/lib/api";
 import { applicationsPath, type ApplicationPage } from "@/lib/applications";
 import { parseStatus, type Status, STATUSES, statusLabel } from "@/lib/status";
+import { primaryButton } from "@/components/styles";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Applications" };
 
 export default function ApplicationsPage({
   searchParams,
@@ -12,11 +16,8 @@ export default function ApplicationsPage({
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My applications</h1>
-        <Link
-          href="/applications/new"
-          className="rounded-full bg-black px-4 py-2 text-sm text-white"
-        >
+        <h1 className="text-3xl">My applications</h1>
+        <Link href="/applications/new" className={primaryButton}>
           Add application
         </Link>
       </div>
@@ -39,7 +40,7 @@ async function ApplicationList({
     <>
       <StatusFilter current={status} />
       {page.items.length === 0 ? (
-        <p className="text-zinc-500">
+        <p className="text-muted">
           {status === undefined
             ? "No applications yet."
             : `No applications with status "${statusLabel(status)}".`}
@@ -68,7 +69,7 @@ function StatusFilter({ current }: { current: Status | undefined }) {
           key={option.label}
           href={applicationsPath(option.status)}
           className={`rounded-full border px-3 py-1 ${
-            option.status === current ? "bg-black text-white" : ""
+            option.status === current ? "bg-brand text-on-brand" : ""
           }`}
         >
           {option.label}

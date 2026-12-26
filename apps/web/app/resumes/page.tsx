@@ -13,14 +13,14 @@ import {
   type Resume,
   type ResumeDetail,
 } from "@/lib/resumes";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ask" };
 
 export default function ResumesPage({ searchParams }: PageProps<"/resumes">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
-      <Link href="/" className="text-sm underline">
-        ← Home
-      </Link>
-      <h1 className="text-2xl font-semibold">My resumes</h1>
+      <h1 className="text-3xl">My resumes</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <ResumeList searchParams={searchParams} />
       </Suspense>
@@ -43,7 +43,7 @@ async function ResumeList({
     return (
       <>
         {uploader}
-        <p className="text-zinc-500">
+        <p className="text-muted">
           No resumes yet. Upload a PDF and we&apos;ll turn it into a profile.
         </p>
       </>
@@ -62,7 +62,7 @@ async function ResumeList({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-medium">{resume.name}</h2>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted">
               {resume.filename}
               {resume.uploaded_at !== null &&
                 ` · uploaded ${formatDate(resume.uploaded_at)}`}
@@ -74,12 +74,12 @@ async function ResumeList({
         <RenameForm key={resume.id} id={resume.id} name={resume.name} />
 
         {resume.parse_status === "failed" && (
-          <p className="rounded bg-red-50 p-3 text-sm text-red-800">
+          <p className="rounded bg-red p-3 text-sm text-red-ink">
             {resume.parse_error}
           </p>
         )}
         {resume.parse_status === "pending" && (
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-muted">
             We&apos;re still reading this resume. Refresh in a moment.
           </p>
         )}
@@ -109,14 +109,14 @@ function ResumePicker({
             <Link
               href={`/resumes?id=${resume.id}`}
               className={`flex items-center justify-between gap-4 px-4 py-2 ${
-                resume.id === selectedId ? "bg-zinc-100" : ""
+                resume.id === selectedId ? "bg-panel" : ""
               }`}
             >
               <span>
                 <span className="font-medium">{resume.name}</span>
-                <span className="ml-2 text-zinc-500">{resume.filename}</span>
+                <span className="ml-2 text-muted">{resume.filename}</span>
               </span>
-              <span className="flex items-center gap-3 text-zinc-500">
+              <span className="flex items-center gap-3 text-muted">
                 {resume.uploaded_at !== null && formatDate(resume.uploaded_at)}
                 <ParseStatusBadge status={resume.parse_status} />
               </span>

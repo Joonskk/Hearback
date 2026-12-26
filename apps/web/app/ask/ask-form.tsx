@@ -30,7 +30,7 @@ export function AskForm() {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-full bg-black px-4 py-1 text-white disabled:opacity-50"
+            className="rounded-full bg-brand px-4 py-1 text-on-brand disabled:opacity-50"
           >
             {isPending ? "Thinking…" : "Ask"}
           </button>
@@ -52,7 +52,7 @@ function Answer({ response }: { response: AskResponse }) {
             piece.text
           ) : (
             <sup key={index}>
-              <a href={`#source-${piece.number}`} className="text-blue-700">
+              <a href={`#source-${piece.number}`} className="text-soft-ink">
                 [{piece.number}]
               </a>
             </sup>
@@ -71,7 +71,7 @@ function Answer({ response }: { response: AskResponse }) {
                 <summary className="cursor-pointer">
                   [{source.number}] {sourceLabel(source)}
                 </summary>
-                <p className="mt-2 whitespace-pre-wrap text-zinc-600">
+                <p className="mt-2 whitespace-pre-wrap text-muted">
                   {source.content}
                 </p>
               </details>
