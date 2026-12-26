@@ -14,12 +14,15 @@ type Props = {
   initialItems: Application[];
   initialCursor: string | null;
   status: Status | undefined;
+  /** Goes in front of every link. "/demo" in the demo. */
+  base?: string;
 };
 
 export function ApplicationRows({
   initialItems,
   initialCursor,
   status,
+  base = "",
 }: Props) {
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
@@ -50,7 +53,7 @@ export function ApplicationRows({
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
         {items.map((application) => (
           <li key={application.id}>
-            <ApplicationRow application={application} />
+            <ApplicationRow application={application} base={base} />
           </li>
         ))}
       </ul>
@@ -68,12 +71,18 @@ export function ApplicationRows({
   );
 }
 
-function ApplicationRow({ application }: { application: Application }) {
+function ApplicationRow({
+  application,
+  base,
+}: {
+  application: Application;
+  base: string;
+}) {
   const appliedOn = `Applied ${formatDate(application.applied_at)}`;
 
   return (
     <Link
-      href={`/applications/${application.id}`}
+      href={`${base}/applications/${application.id}`}
       className="flex items-center gap-3 px-4 py-3.5 -outline-offset-2 hover:bg-panel sm:gap-4 sm:px-6"
     >
       <CompanyTile name={application.company_name} />

@@ -4,6 +4,7 @@ import { type KeyboardEvent, useActionState, useRef, useState } from "react";
 
 import { type AskState, askQuestion } from "@/app/ask/actions";
 import { Answer } from "@/app/ask/answer";
+import { Question } from "@/app/ask/question";
 import { ErrorBox } from "@/components/error-box";
 import { card, primaryButton } from "@/components/styles";
 import { EXAMPLE_QUESTIONS, MAX_QUESTION_LENGTH } from "@/lib/ask";
@@ -113,12 +114,4 @@ function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
   }
   event.preventDefault();
   event.currentTarget.form?.requestSubmit();
-}
-
-function Question({ text }: { text: string }) {
-  return (
-    <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-brand px-4 py-3 font-medium wrap-break-word whitespace-pre-wrap text-on-brand">
-      {text}
-    </p>
-  );
 }

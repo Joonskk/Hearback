@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   SampleAnswer,
@@ -91,16 +92,17 @@ export default function WelcomePage() {
               answers questions about them and shows you the source.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/demo" className={`${primaryButton} ${large}`}>
+                Try the demo
+              </Link>
               <SignInButton
                 label="Sign in with Google"
-                className={`${primaryButton} ${large}`}
+                className={`${secondaryButton} ${large}`}
               />
-              <a href={GITHUB_URL} className={`${secondaryButton} ${large}`}>
-                View the code
-              </a>
             </div>
             <p className="mt-4 text-sm text-muted">
-              Sign-in is open to invited testers for now.
+              The demo needs no account. Sign-in is open to invited testers for
+              now.
             </p>
           </div>
           <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-hero-from to-hero-to px-4 py-12 sm:px-8 sm:py-20">

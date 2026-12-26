@@ -1,3 +1,5 @@
+"use client";
+
 import { CompanyTile } from "@/components/company-tile";
 import { DocumentTile } from "@/components/document-tile";
 import { card } from "@/components/styles";

@@ -17,7 +17,15 @@ import { STATUS_DOTS, STATUSES, statusLabel } from "@/lib/status";
 const rowLink =
   "-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-panel";
 
-export function StatusCard({ counts }: { counts: StatusCounts }) {
+// In these cards, base goes in front of every link. It is "/demo" in the demo.
+
+export function StatusCard({
+  counts,
+  base = "",
+}: {
+  counts: StatusCounts;
+  base?: string;
+}) {
   const total = totalCount(counts);
 
   return (
@@ -26,7 +34,7 @@ export function StatusCard({ counts }: { counts: StatusCounts }) {
         <h2 className="text-2xl">
           {total === 1 ? "1 application" : `${total} applications`}
         </h2>
-        <Link href="/applications" className={`text-sm ${textLink}`}>
+        <Link href={`${base}/applications`} className={`text-sm ${textLink}`}>
           View all
         </Link>
       </div>
@@ -34,7 +42,7 @@ export function StatusCard({ counts }: { counts: StatusCounts }) {
         {STATUSES.map((status) => (
           <li key={status}>
             <Link
-              href={applicationsPath(status)}
+              href={`${base}${applicationsPath(status)}`}
               className="block rounded-xl border border-transparent bg-panel p-3 hover:border-line"
             >
               <span className="flex items-center gap-1.5 text-xs text-muted sm:text-sm">
@@ -54,7 +62,13 @@ export function StatusCard({ counts }: { counts: StatusCounts }) {
   );
 }
 
-export function RecentCard({ applications }: { applications: Application[] }) {
+export function RecentCard({
+  applications,
+  base = "",
+}: {
+  applications: Application[];
+  base?: string;
+}) {
   return (
     <section className={card}>
       <h2 className="mb-2 text-2xl">Recently updated</h2>
@@ -72,7 +86,7 @@ export function RecentCard({ applications }: { applications: Application[] }) {
           {applications.map((application) => (
             <li key={application.id}>
               <Link
-                href={`/applications/${application.id}`}
+                href={`${base}/applications/${application.id}`}
                 className={rowLink}
               >
                 <CompanyTile name={application.company_name} />
@@ -94,7 +108,13 @@ export function RecentCard({ applications }: { applications: Application[] }) {
   );
 }
 
-export function ResumesCard({ resumes }: { resumes: Resume[] }) {
+export function ResumesCard({
+  resumes,
+  base = "",
+}: {
+  resumes: Resume[];
+  base?: string;
+}) {
   return (
     <section className={card}>
       <h2 className="mb-2 text-2xl">Resumes</h2>
@@ -106,7 +126,10 @@ export function ResumesCard({ resumes }: { resumes: Resume[] }) {
         <ul>
           {resumes.slice(0, 3).map((resume) => (
             <li key={resume.id}>
-              <Link href={`/resumes?id=${resume.id}`} className={rowLink}>
+              <Link
+                href={`${base}/resumes?id=${resume.id}`}
+                className={rowLink}
+              >
                 <DocumentTile />
                 <span className="min-w-0 flex-1 wrap-break-word">
                   <span className="block font-medium">{resume.name}</span>
@@ -121,7 +144,10 @@ export function ResumesCard({ resumes }: { resumes: Resume[] }) {
           ))}
         </ul>
       )}
-      <Link href="/resumes" className={`${secondaryButton} mt-4 w-full`}>
+      <Link
+        href={`${base}/resumes`}
+        className={`${secondaryButton} mt-4 w-full`}
+      >
         {resumes.length === 0 ? "Upload a resume" : "Manage resumes"}
       </Link>
     </section>
