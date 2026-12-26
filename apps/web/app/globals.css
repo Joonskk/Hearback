@@ -84,6 +84,20 @@
   --font-serif: var(--font-newsreader);
 }
 
+/* A circle that grows from nothing to full size at a steady speed, forever. */
+@theme {
+  --animate-ring: ring linear infinite;
+
+  @keyframes ring {
+    from {
+      transform: scale(0);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
 @layer base {
   /* A plain "border" class uses the line color instead of the text color. */
   * {
