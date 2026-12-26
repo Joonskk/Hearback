@@ -45,6 +45,12 @@ def list_applications(
     )
 
 
+# Must come before /{application_id}, or "counts" would be read as an application's id.
+@router.get("/counts")
+def count_applications(user: CurrentUserDep, session: SessionDep) -> dict[ApplicationStatus, int]:
+    return service.count_applications(session, user)
+
+
 @router.get("/{application_id}")
 def get_application(
     application_id: uuid.UUID, user: CurrentUserDep, session: SessionDep

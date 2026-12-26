@@ -50,7 +50,9 @@ export default function WelcomePage() {
           aria-label="Main"
           className="mx-auto flex max-w-5xl items-center gap-5 rounded-full border bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-sm"
         >
-          <Logo />
+          <a href="#top" className="rounded-full">
+            <Logo />
+          </a>
           <a
             href="#features"
             className="ml-2 hidden text-muted hover:text-foreground sm:block"

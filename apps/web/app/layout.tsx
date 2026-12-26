@@ -30,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // THEME_SCRIPT adds data-theme before React starts, so the server's HTML differs.
       suppressHydrationWarning
+      // Smooth scrolling is for links within a page. A new page still opens at the top right away.
+      data-scroll-behavior="smooth"
       className={`${geist.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
