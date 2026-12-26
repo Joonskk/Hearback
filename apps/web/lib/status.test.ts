@@ -25,8 +25,8 @@ test("statusLabel has a label for every status", () => {
 });
 
 test("each status has the color from the design doc", () => {
-  expect(STATUS_COLORS.applied).toContain("zinc");
-  expect(STATUS_COLORS.assessment).toContain("zinc");
+  expect(STATUS_COLORS.applied).toContain("gray");
+  expect(STATUS_COLORS.assessment).toContain("gray");
   expect(STATUS_COLORS.interview).toContain("green");
   expect(STATUS_COLORS.offer).toContain("green");
   expect(STATUS_COLORS.rejected).toContain("red");

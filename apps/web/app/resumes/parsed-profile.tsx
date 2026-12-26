@@ -21,7 +21,7 @@ export function ParsedProfile({ profile }: { profile: ResumeProfile }) {
             {profile.skills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-full bg-zinc-100 px-3 py-1 text-sm"
+                className="rounded-full bg-panel px-3 py-1 text-sm"
               >
                 {skill}
               </li>
@@ -106,7 +106,7 @@ export function ParsedProfile({ profile }: { profile: ResumeProfile }) {
                   formatMonthYear(award.month, award.year),
                 ])}
                 {award.description !== null && (
-                  <p className="text-zinc-600">{award.description}</p>
+                  <p className="text-muted">{award.description}</p>
                 )}
               </li>
             ))}
@@ -141,7 +141,7 @@ function Contact({ header }: { header: ResumeHeader }) {
   return (
     <div className="flex flex-col gap-1">
       {name !== "" && <p className="text-xl font-semibold">{name}</p>}
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted">
         {[header.email, header.phone, header.location]
           .filter((part) => part !== null)
           .join(" · ")}
@@ -198,21 +198,21 @@ function Entry({
               href={toHref(link)}
               target="_blank"
               rel="noreferrer"
-              className="ml-2 text-zinc-500 underline"
+              className="ml-2 text-muted underline"
             >
               {link}
             </a>
           )}
         </p>
-        <p className="text-zinc-500">{formatDateRange(range)}</p>
+        <p className="text-muted">{formatDateRange(range)}</p>
       </div>
       {subtitle.some((part) => part !== null && part !== "") && (
-        <p className="text-zinc-600">
+        <p className="text-muted">
           {subtitle.filter((part) => part !== null && part !== "").join(" · ")}
         </p>
       )}
       {bullets.length > 0 && (
-        <ul className="list-disc pl-5 text-zinc-700">
+        <ul className="list-disc pl-5 text-muted">
           {bullets.map((bullet, index) => (
             <li key={index}>{bullet}</li>
           ))}

@@ -46,7 +46,7 @@ export function ApplicationTable({
   return (
     <div className="flex flex-col gap-4">
       <table className="w-full text-left text-sm">
-        <thead className="border-b text-zinc-500">
+        <thead className="border-b text-muted">
           <tr>
             <th className="py-2">Company</th>
             <th className="py-2">Title</th>

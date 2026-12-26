@@ -6,6 +6,9 @@ import { StatusChanger } from "@/app/applications/[id]/status-changer";
 import { StatusBadge } from "@/app/applications/status-badge";
 import { type ApplicationDetail, formatDate } from "@/lib/applications";
 import { describeEvent } from "@/lib/events";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ask" };
 
 export default function ApplicationPage({
   params,
@@ -34,18 +37,18 @@ async function ApplicationDetails({
     <>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{application.company_name}</h1>
-          <p className="text-zinc-600">{application.title}</p>
+          <h1 className="text-3xl">{application.company_name}</h1>
+          <p className="text-muted">{application.title}</p>
         </div>
         <StatusBadge status={application.status} />
       </div>
 
       <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-        <dt className="text-zinc-500">Applied</dt>
+        <dt className="text-muted">Applied</dt>
         <dd>{formatDate(application.applied_at)}</dd>
-        <dt className="text-zinc-500">Source</dt>
+        <dt className="text-muted">Source</dt>
         <dd>{application.source}</dd>
-        <dt className="text-zinc-500">Posting</dt>
+        <dt className="text-muted">Posting</dt>
         <dd>
           {application.url === null ? (
             "—"
@@ -55,7 +58,7 @@ async function ApplicationDetails({
             </a>
           )}
         </dd>
-        <dt className="text-zinc-500">Notes</dt>
+        <dt className="text-muted">Notes</dt>
         <dd className="whitespace-pre-wrap">{application.notes ?? "—"}</dd>
       </dl>
 
@@ -64,7 +67,7 @@ async function ApplicationDetails({
           <summary className="cursor-pointer font-medium">
             Job description
           </summary>
-          <p className="mt-3 whitespace-pre-wrap text-zinc-700">
+          <p className="mt-3 whitespace-pre-wrap text-muted">
             {application.description}
           </p>
         </details>
@@ -94,15 +97,15 @@ function History({ application }: { application: ApplicationDetail }) {
             <p>
               {describeEvent(event)}
               {event.details.correction === true && (
-                <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs text-yellow-800">
+                <span className="ml-2 rounded bg-yellow px-1.5 py-0.5 text-xs text-yellow-ink">
                   correction
                 </span>
               )}
             </p>
             {event.details.note !== undefined && (
-              <p className="text-zinc-600">“{event.details.note}”</p>
+              <p className="text-muted">“{event.details.note}”</p>
             )}
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted">
               {formatDate(event.occurred_at)} · {event.source}
             </p>
           </li>

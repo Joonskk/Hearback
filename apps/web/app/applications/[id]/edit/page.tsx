@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { DeleteButton } from "@/app/applications/[id]/edit/delete-button";
 import { EditForm } from "@/app/applications/[id]/edit/edit-form";
 import { getApplication } from "@/app/applications/[id]/get-application";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ask" };
 
 export default function EditApplicationPage({
   params,
@@ -31,9 +34,9 @@ async function EditApplication({
         ← Back to application
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">{application.company_name}</h1>
-        <p className="text-zinc-600">{application.title}</p>
-        <p className="mt-1 text-xs text-zinc-500">
+        <h1 className="text-3xl">{application.company_name}</h1>
+        <p className="text-muted">{application.title}</p>
+        <p className="mt-1 text-xs text-muted">
           Company, title and URL can&apos;t be edited. Delete and log it again
           if they&apos;re wrong.
         </p>

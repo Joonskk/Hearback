@@ -107,7 +107,7 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
               setName(nameFromFilename(chosen.name));
             }
           }}
-          className="file:mr-3 file:rounded-full file:border file:bg-white file:px-3 file:py-1"
+          className="file:mr-3 file:rounded-full file:border file:bg-card file:px-3 file:py-1"
         />
       </label>
 
@@ -125,7 +125,7 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
       <button
         type="submit"
         disabled={isBusy}
-        className="self-start rounded-full bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="self-start rounded-full bg-brand px-4 py-2 text-on-brand disabled:opacity-50"
       >
         {step === "idle" && "Upload"}
         {step === "uploading" && "Uploading…"}
@@ -133,10 +133,10 @@ export function ResumeUploader({ existingNames }: { existingNames: string[] }) {
       </button>
 
       {step === "reading" && (
-        <p className="text-sm text-zinc-600">This takes a few seconds.</p>
+        <p className="text-sm text-muted">This takes a few seconds.</p>
       )}
       {error !== null && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-800">{error}</p>
+        <p className="rounded bg-red p-3 text-sm text-red-ink">{error}</p>
       )}
     </form>
   );

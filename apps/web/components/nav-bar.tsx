@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { Logo } from "@/components/logo";
+import { isActive, NAV_LINKS } from "@/lib/nav";
+
+export function NavBar({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === "/signin") {
+    return null;
+  }
+
+  return (
+    <header className="px-4 pt-4">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex max-w-5xl items-center gap-1 rounded-full border bg-card py-2 pr-2 pl-5 shadow-sm"
+      >
+        <Link href="/" className="mr-4 rounded-full">
+          <Logo />
+        </Link>
+        <div className="hidden gap-1 sm:flex">
+          <NavLinks />
+        </div>
+        {/* key: a new page gets a fresh menu, so it closes after you click a link. */}
+        <div key={pathname} className="ml-auto">
+          {children}
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+export function NavLinks() {
+  const pathname = usePathname();
+
+  return NAV_LINKS.map((link) => {
+    const active = isActive(link.href, pathname);
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        aria-current={active ? "page" : undefined}
+        className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+          active ? "bg-soft text-soft-ink" : "text-muted hover:text-foreground"
+        }`}
+      >
+        {link.label}
+      </Link>
+    );
+  });
+}

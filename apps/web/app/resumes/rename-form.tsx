@@ -16,7 +16,7 @@ export function RenameForm({ id, name }: { id: string; name: string }) {
 
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-zinc-600">Rename</summary>
+      <summary className="cursor-pointer text-muted">Rename</summary>
       <form action={formAction} className="mt-2 flex flex-col gap-2">
         <div className="flex gap-2">
           <input
@@ -29,7 +29,7 @@ export function RenameForm({ id, name }: { id: string; name: string }) {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-full bg-black px-3 py-1 text-white disabled:opacity-50"
+            className="rounded-full bg-brand px-3 py-1 text-on-brand disabled:opacity-50"
           >
             {isPending ? "Saving…" : "Save"}
           </button>

@@ -215,7 +215,7 @@ export const PARSE_STATUS_LABELS: Record<ParseStatus, string> = {
 };
 
 export const PARSE_STATUS_COLORS: Record<ParseStatus, string> = {
-  pending: "bg-zinc-100 text-zinc-700",
-  parsed: "bg-green-100 text-green-800",
-  failed: "bg-red-100 text-red-800",
+  pending: "bg-gray text-gray-ink",
+  parsed: "bg-green text-green-ink",
+  failed: "bg-red text-red-ink",
 };

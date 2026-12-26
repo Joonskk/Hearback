@@ -24,7 +24,7 @@ export function EditForm({ application }: { application: Application }) {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       {state.message !== undefined && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-800">
+        <p className="rounded bg-red p-3 text-sm text-red-ink">
           {state.message}
         </p>
       )}
@@ -57,7 +57,7 @@ export function EditForm({ application }: { application: Application }) {
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="self-start rounded-full bg-brand px-4 py-2 text-on-brand disabled:opacity-50"
       >
         {isPending ? "Saving…" : "Save changes"}
       </button>
