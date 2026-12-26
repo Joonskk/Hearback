@@ -1,13 +1,17 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import { NextResponse } from "next/server";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
-  pages: { signIn: "/signin" },
+  pages: { signIn: "/welcome" },
   callbacks: {
-    // Runs in proxy.ts: only signed-in users get past it.
-    authorized({ auth }) {
-      return auth !== null;
+    // Runs in proxy.ts: only signed-in users get past it, everyone else sees the landing page.
+    authorized({ auth, request }) {
+      if (auth !== null) {
+        return true;
+      }
+      return NextResponse.redirect(new URL("/welcome", request.nextUrl));
     },
     // Runs at sign-in: keep Google's permanent account id in the session cookie.
     jwt({ token, profile }) {

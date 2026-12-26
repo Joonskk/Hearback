@@ -5,16 +5,17 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
+import { ThemeButton } from "@/components/theme-button";
 import { isActive, NAV_LINKS } from "@/lib/nav";
 
 export function NavBar({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/signin") {
+  if (pathname === "/welcome") {
     return null;
   }
 
   return (
-    <header className="px-4 pt-4">
+    <header className="sticky top-0 z-20 px-4 pt-4">
       <nav
         aria-label="Main"
         className="mx-auto flex max-w-5xl items-center gap-1 rounded-full border bg-card py-2 pr-2 pl-5 shadow-sm"
@@ -25,9 +26,10 @@ export function NavBar({ children }: { children: ReactNode }) {
         <div className="hidden gap-1 sm:flex">
           <NavLinks />
         </div>
-        {/* key: a new page gets a fresh menu, so it closes after you click a link. */}
-        <div key={pathname} className="ml-auto">
-          {children}
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeButton />
+          {/* key: a new page gets a fresh menu, so it closes after you click a link. */}
+          <div key={pathname}>{children}</div>
         </div>
       </nav>
     </header>

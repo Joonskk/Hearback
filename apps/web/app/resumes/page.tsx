@@ -15,7 +15,7 @@ import {
 } from "@/lib/resumes";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Ask" };
+export const metadata: Metadata = { title: "Resumes" };
 
 export default function ResumesPage({ searchParams }: PageProps<"/resumes">) {
   return (

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* "dark:" classes follow the theme button instead of the computer's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   color-scheme: light;
 
@@ -14,6 +17,8 @@
   --on-brand: #ffffff;
   --soft: #e9edff;
   --soft-ink: #2c3f9e;
+  --hero-from: #c5d1ff;
+  --hero-to: #7f98f5;
 
   --green: #dcf5e4;
   --green-ink: #14643a;
@@ -25,31 +30,31 @@
   --gray-ink: #4a5166;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
+[data-theme="dark"] {
+  color-scheme: dark;
 
-    --background: #10131d;
-    --foreground: #eef0f8;
-    --panel: #171b28;
-    --card: #1b2030;
-    --muted: #a3abc2;
-    --line: #2b3145;
+  --background: #10131d;
+  --foreground: #eef0f8;
+  --panel: #171b28;
+  --card: #1b2030;
+  --muted: #a3abc2;
+  --line: #2b3145;
 
-    --brand: #a9baff;
-    --on-brand: #131a3c;
-    --soft: #262f55;
-    --soft-ink: #c3cfff;
+  --brand: #a9baff;
+  --on-brand: #131a3c;
+  --soft: #262f55;
+  --soft-ink: #c3cfff;
+  --hero-from: #2b3a86;
+  --hero-to: #4c63c4;
 
-    --green: #173a28;
-    --green-ink: #8fe0b0;
-    --red: #46201f;
-    --red-ink: #ffb0ab;
-    --yellow: #3f3411;
-    --yellow-ink: #f3d676;
-    --gray: #2a3042;
-    --gray-ink: #c3c9da;
-  }
+  --green: #173a28;
+  --green-ink: #8fe0b0;
+  --red: #46201f;
+  --red-ink: #ffb0ab;
+  --yellow: #3f3411;
+  --yellow-ink: #f3d676;
+  --gray: #2a3042;
+  --gray-ink: #c3c9da;
 }
 
 /* Each --color-x becomes Tailwind classes: bg-x, text-x, border-x. */
@@ -64,6 +69,8 @@
   --color-on-brand: var(--on-brand);
   --color-soft: var(--soft);
   --color-soft-ink: var(--soft-ink);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
   --color-green: var(--green);
   --color-green-ink: var(--green-ink);
   --color-red: var(--red);
@@ -83,6 +90,11 @@
     border-color: var(--line);
   }
 
+  /* Leaves room for the nav bar, which stays at the top, when a link jumps down the page. */
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);
@@ -98,5 +110,22 @@
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
+  }
+}
+
+/* The theme button fades the whole page from the old colors to the new ones. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

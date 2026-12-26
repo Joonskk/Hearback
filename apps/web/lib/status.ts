@@ -23,6 +23,16 @@ export const STATUS_COLORS: Record<Status, string> = {
   stale: "bg-yellow text-yellow-ink",
 };
 
+/** The small dot next to a status name. */
+export const STATUS_DOTS: Record<Status, string> = {
+  applied: "bg-gray-ink",
+  assessment: "bg-gray-ink",
+  interview: "bg-green-ink",
+  offer: "bg-green-ink",
+  rejected: "bg-red-ink",
+  stale: "bg-yellow-ink",
+};
+
 /** Turns a ?status= value from the URL into a Status, or undefined if it isn't one. */
 export function parseStatus(value: unknown): Status | undefined {
   return STATUSES.find((status) => status === value);
