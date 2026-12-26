@@ -1,8 +1,8 @@
 import Form from "next/form";
-import Link from "next/link";
 
 import { primaryButton } from "@/components/styles";
-import { askPath, EXAMPLE_QUESTIONS, MAX_QUESTION_LENGTH } from "@/lib/ask";
+import { QuestionLinks } from "@/app/home/question-links";
+import { EXAMPLE_QUESTIONS, MAX_QUESTION_LENGTH } from "@/lib/ask";
 
 /** Opens the Ask page with the question filled in. Nothing is asked until you press Ask there. */
 export function AskBox() {
@@ -24,18 +24,7 @@ export function AskBox() {
           Ask
         </button>
       </Form>
-      <ul className="flex flex-wrap gap-2 text-sm">
-        {EXAMPLE_QUESTIONS.map((question) => (
-          <li key={question}>
-            <Link
-              href={askPath(question)}
-              className="block rounded-full border bg-card px-3.5 py-1.5 text-muted hover:text-foreground"
-            >
-              {question}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <QuestionLinks questions={EXAMPLE_QUESTIONS} />
     </div>
   );
 }

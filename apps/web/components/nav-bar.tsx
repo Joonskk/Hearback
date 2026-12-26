@@ -6,13 +6,20 @@ import type { ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
 import { ThemeButton } from "@/components/theme-button";
-import { isActive, NAV_LINKS } from "@/lib/nav";
+import { DEMO, DEMO_NAV_LINKS, isActive, isDemo, NAV_LINKS } from "@/lib/nav";
 
+/** The signed-in app's bar. The landing page and the demo have their own. */
 export function NavBar({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/welcome") {
+  if (pathname === "/welcome" || isDemo(pathname)) {
     return null;
   }
+  return <NavFrame>{children}</NavFrame>;
+}
+
+/** The bar itself. The children go at the end: the account menu, or the demo's menu. */
+export function NavFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-20 px-4 pt-4">
@@ -20,7 +27,10 @@ export function NavBar({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="mx-auto flex max-w-5xl items-center gap-1 rounded-full border bg-card py-2 pr-2 pl-5 shadow-sm"
       >
-        <Link href="/" className="mr-4 rounded-full">
+        <Link
+          href={isDemo(pathname) ? DEMO : "/"}
+          className="mr-4 rounded-full"
+        >
           <Logo />
         </Link>
         <div className="hidden gap-1 sm:flex">
@@ -39,7 +49,9 @@ export function NavBar({ children }: { children: ReactNode }) {
 export function NavLinks() {
   const pathname = usePathname();
 
-  return NAV_LINKS.map((link) => {
+  const links = isDemo(pathname) ? DEMO_NAV_LINKS : NAV_LINKS;
+
+  return links.map((link) => {
     const active = isActive(link.href, pathname);
     return (
       <Link

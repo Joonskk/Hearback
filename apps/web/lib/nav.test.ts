@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 
-import { firstName, initials, isActive } from "@/lib/nav";
+import {
+  DEMO_NAV_LINKS,
+  firstName,
+  initials,
+  isActive,
+  isDemo,
+} from "@/lib/nav";
 
 test("a link is active on its own page and the pages under it", () => {
   expect(isActive("/applications", "/applications")).toBe(true);
@@ -15,6 +21,23 @@ test("a link is not active on a page that only starts with the same letters", ()
 test("Home is active only on the home page", () => {
   expect(isActive("/", "/")).toBe(true);
   expect(isActive("/", "/applications")).toBe(false);
+});
+
+test("the demo's Home is active only on the demo's home page", () => {
+  expect(isActive("/demo", "/demo")).toBe(true);
+  expect(isActive("/demo", "/demo/ask")).toBe(false);
+});
+
+test("every demo link stays inside the demo", () => {
+  expect(DEMO_NAV_LINKS.map((link) => link.href)).toEqual([
+    "/demo",
+    "/demo/applications",
+    "/demo/ask",
+    "/demo/resumes",
+  ]);
+  expect(isDemo("/demo/ask")).toBe(true);
+  expect(isDemo("/demonstration")).toBe(false);
+  expect(isDemo("/ask")).toBe(false);
 });
 
 test("initials uses the first and last name", () => {
