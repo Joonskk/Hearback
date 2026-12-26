@@ -1,3 +1,70 @@
+import {
+  siAirbnb,
+  siAnthropic,
+  siApple,
+  siAtlassian,
+  siCloudflare,
+  siCoinbase,
+  siDatabricks,
+  siDatadog,
+  siDiscord,
+  siDoordash,
+  siDropbox,
+  siFigma,
+  siGoogle,
+  siIntel,
+  siLyft,
+  siMeta,
+  siNetflix,
+  siNotion,
+  siNvidia,
+  siPalantir,
+  siPinterest,
+  siReddit,
+  siRobinhood,
+  siShopify,
+  siSnowflake,
+  siSpotify,
+  siStripe,
+  siTesla,
+  siTiktok,
+  siUber,
+  type SimpleIcon,
+} from "simple-icons";
+
+const LOGOS: SimpleIcon[] = [
+  siAirbnb,
+  siAnthropic,
+  siApple,
+  siAtlassian,
+  siCloudflare,
+  siCoinbase,
+  siDatabricks,
+  siDatadog,
+  siDiscord,
+  siDoordash,
+  siDropbox,
+  siFigma,
+  siGoogle,
+  siIntel,
+  siLyft,
+  siMeta,
+  siNetflix,
+  siNotion,
+  siNvidia,
+  siPalantir,
+  siPinterest,
+  siReddit,
+  siRobinhood,
+  siShopify,
+  siSnowflake,
+  siSpotify,
+  siStripe,
+  siTesla,
+  siTiktok,
+  siUber,
+];
+
 const TILE_COLORS = [
   "bg-[#2f6fde]",
   "bg-[#0e8074]",
@@ -16,4 +83,13 @@ export function tileColor(name: string): string {
     hash = (hash * 31 + letter.charCodeAt(0)) % 1000;
   }
   return TILE_COLORS[hash % TILE_COLORS.length];
+}
+
+/** Finds a known company's logo. "Google" and "TikTok USDS JV" match; others get undefined. */
+export function companyLogo(name: string): SimpleIcon | undefined {
+  const lower = name.trim().toLowerCase();
+  return LOGOS.find((logo) => {
+    const title = logo.title.toLowerCase();
+    return lower === title || lower.startsWith(`${title} `);
+  });
 }

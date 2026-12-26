@@ -160,11 +160,19 @@ export default function WelcomePage() {
         </section>
       </main>
 
-      <footer className={`${container} flex items-center justify-between py-8`}>
-        <Logo />
-        <a href={GITHUB_URL} className="text-sm text-muted hover:underline">
-          View the code on GitHub
-        </a>
+      <footer className={`${container} py-8 text-sm text-muted`}>
+        <div className="flex items-center justify-between">
+          <span className="text-foreground">
+            <Logo />
+          </span>
+          <a href={GITHUB_URL} className="hover:underline">
+            View the code on GitHub
+          </a>
+        </div>
+        <p className="mt-4">
+          The examples on this page are made up. Hearback isn&apos;t affiliated
+          with the companies shown; logos belong to their owners.
+        </p>
       </footer>
     </>
   );

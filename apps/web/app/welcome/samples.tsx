@@ -16,23 +16,23 @@ const COUNTS: Record<Status, number> = {
 
 const APPLICATIONS: { company: string; title: string; status: Status }[] = [
   {
-    company: "NovaPay",
-    title: "Backend Engineer Intern",
+    company: "Google",
+    title: "Software Engineer Intern",
     status: "interview",
   },
   {
-    company: "Cobalt Cloud",
-    title: "Infrastructure Engineer Intern",
+    company: "Meta",
+    title: "Machine Learning Engineer Intern",
     status: "assessment",
   },
   {
-    company: "Brightlane",
-    title: "Frontend Engineer Intern",
+    company: "NVIDIA",
+    title: "Systems Software Intern",
     status: "applied",
   },
   {
-    company: "Tidewater",
-    title: "Platform Engineering Intern",
+    company: "Spotify",
+    title: "Backend Engineer Intern",
     status: "offer",
   },
 ];
@@ -78,18 +78,18 @@ export function SampleAnswer() {
         <p>Two of your saved jobs mention Kafka:</p>
         <ul className="mt-2 list-disc pl-5">
           <li>
-            <strong>NovaPay</strong>, to stream payment events.
+            <strong>Netflix</strong>, to stream viewing events.
             <Citation number={1} />
           </li>
           <li>
-            <strong>Lumen Robotics</strong>, to move sensor data.
+            <strong>Uber</strong>, to process trip updates.
             <Citation number={2} />
           </li>
         </ul>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Source number={1} company="NovaPay" section="What you'll do" />
-        <Source number={2} company="Lumen Robotics" section="Requirements" />
+        <Source number={1} company="Netflix" section="Overview" />
+        <Source number={2} company="Uber" section="Requirements" />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { tileColor } from "@/lib/company";
+import { companyLogo, tileColor } from "@/lib/company";
 
 test("a company always gets the same color, whatever the capitals", () => {
   expect(tileColor("NovaPay")).toBe(tileColor("novapay"));
@@ -12,4 +12,14 @@ test("different companies can get different colors", () => {
 
 test("an empty name still gets a color", () => {
   expect(tileColor("")).toMatch(/^bg-/);
+});
+
+test("known companies have a logo, whatever the capitals", () => {
+  expect(companyLogo("nvidia")?.title).toBe("NVIDIA");
+  expect(companyLogo("TikTok USDS JV")?.title).toBe("TikTok");
+});
+
+test("other companies have no logo", () => {
+  expect(companyLogo("NovaPay")).toBeUndefined();
+  expect(companyLogo("Metabase")).toBeUndefined();
 });
