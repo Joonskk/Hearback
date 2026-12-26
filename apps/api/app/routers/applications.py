@@ -45,10 +45,20 @@ def list_applications(
     )
 
 
-# Must come before /{application_id}, or "counts" would be read as an application's id.
+# /counts and /recent must come before /{application_id}, or they'd be read as an id.
 @router.get("/counts")
 def count_applications(user: CurrentUserDep, session: SessionDep) -> dict[ApplicationStatus, int]:
     return service.count_applications(session, user)
+
+
+@router.get("/recent")
+def recent_applications(
+    user: CurrentUserDep,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=20)] = 4,
+) -> list[ApplicationOut]:
+    applications = service.recent_applications(session, user, limit=limit)
+    return [ApplicationOut.model_validate(application) for application in applications]
 
 
 @router.get("/{application_id}")

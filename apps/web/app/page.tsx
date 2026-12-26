@@ -1,41 +1,58 @@
-import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { card } from "@/components/styles";
+import { AskBox } from "@/app/home/ask-box";
+import { GetStarted } from "@/app/home/get-started";
+import { HomeSkeleton } from "@/app/home/home-skeleton";
+import { RecentCard, ResumesCard, StatusCard } from "@/app/home/cards";
+import { auth } from "@/auth";
+import { apiFetch } from "@/lib/api";
+import {
+  type Application,
+  type StatusCounts,
+  totalCount,
+} from "@/lib/applications";
+import { firstName } from "@/lib/nav";
+import type { Resume } from "@/lib/resumes";
 
-const SECTIONS = [
-  {
-    href: "/applications",
-    title: "Applications",
-    description: "Every job you applied to, and where it stands.",
-  },
-  {
-    href: "/ask",
-    title: "Ask",
-    description: "Questions about your postings, notes and resumes.",
-  },
-  {
-    href: "/resumes",
-    title: "Resumes",
-    description: "Your uploaded resumes and what's in them.",
-  },
-];
-
-export default function Home() {
+export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-10">
-      <h1 className="text-4xl">Welcome back</h1>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {SECTIONS.map((section) => (
-          <Link
-            key={section.href}
-            href={section.href}
-            className={`${card} hover:bg-panel`}
-          >
-            <h2 className="text-xl">{section.title}</h2>
-            <p className="mt-1 text-sm text-muted">{section.description}</p>
-          </Link>
-        ))}
-      </div>
+      <Suspense fallback={<HomeSkeleton />}>
+        <Dashboard />
+      </Suspense>
     </main>
+  );
+}
+
+async function Dashboard() {
+  // Mark this as request-time before Auth.js re-encrypts the session cookie.
+  await connection();
+
+  // All of these start together, so the page waits for the slowest one, not for the sum.
+  const [session, counts, recent, resumes] = await Promise.all([
+    auth(),
+    apiFetch<StatusCounts>("/applications/counts"),
+    apiFetch<Application[]>("/applications/recent?limit=4"),
+    apiFetch<Resume[]>("/resumes"),
+  ]);
+  const name = firstName(session?.user.name);
+
+  if (totalCount(counts) === 0 && resumes.length === 0) {
+    return <GetStarted name={name} />;
+  }
+
+  return (
+    <>
+      <h1 className="text-4xl">
+        {name === undefined ? "Welcome back" : `Welcome back, ${name}`}
+      </h1>
+      <AskBox />
+      <StatusCard counts={counts} />
+      <div className="grid items-start gap-6 lg:grid-cols-[5fr_3fr]">
+        <RecentCard applications={recent} />
+        <ResumesCard resumes={resumes} />
+      </div>
+    </>
   );
 }
