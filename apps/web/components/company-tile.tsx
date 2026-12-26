@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { companyLogo, tileColor } from "@/lib/company";
 
 /** The company's logo, or its first letter on a colored square if we don't have one. */
@@ -9,9 +11,13 @@ export function CompanyTile({ name }: { name: string }) {
         aria-hidden="true"
         className="grid size-10 shrink-0 place-items-center rounded-xl border bg-white"
       >
-        <svg viewBox="0 0 24 24" fill={`#${logo.hex}`} className="size-6">
-          <path d={logo.path} />
-        </svg>
+        <Image
+          src={logo}
+          alt=""
+          width={28}
+          height={28}
+          className="size-7 object-contain"
+        />
       </span>
     );
   }

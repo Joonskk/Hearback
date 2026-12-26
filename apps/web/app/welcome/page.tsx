@@ -8,6 +8,7 @@ import {
 import { SignInButton } from "@/app/welcome/sign-in-button";
 import { Logo } from "@/components/logo";
 import { primaryButton, secondaryButton } from "@/components/styles";
+import { ThemeButton } from "@/components/theme-button";
 
 const TITLE = "Hearback: ask your job search anything";
 const DESCRIPTION =
@@ -44,7 +45,7 @@ const large = "px-6 py-3 text-base";
 export default function WelcomePage() {
   return (
     <>
-      <header className="px-4 pt-4">
+      <header className="sticky top-0 z-20 px-4 pt-4">
         <nav
           aria-label="Main"
           className="mx-auto flex max-w-5xl items-center gap-5 rounded-full border bg-card py-2 pr-2 pl-5 text-sm font-medium shadow-sm"
@@ -68,7 +69,8 @@ export default function WelcomePage() {
           >
             GitHub
           </a>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeButton />
             <SignInButton label="Sign in" className={primaryButton} />
           </div>
         </nav>
@@ -107,7 +109,7 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        <div id="features" className="scroll-mt-4">
+        <div id="features">
           <section className="bg-panel py-16">
             <div
               className={`${container} grid items-center gap-10 lg:grid-cols-[2fr_3fr]`}

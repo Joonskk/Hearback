@@ -15,8 +15,8 @@ test("an empty name still gets a color", () => {
 });
 
 test("known companies have a logo, whatever the capitals", () => {
-  expect(companyLogo("nvidia")?.title).toBe("NVIDIA");
-  expect(companyLogo("TikTok USDS JV")?.title).toBe("TikTok");
+  expect(companyLogo("nvidia")).toBe("/logos/nvidia.svg");
+  expect(companyLogo("TikTok USDS JV")).toBe("/logos/tiktok.svg");
 });
 
 test("other companies have no logo", () => {

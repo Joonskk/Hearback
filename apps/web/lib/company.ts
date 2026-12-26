@@ -1,68 +1,43 @@
-import {
-  siAirbnb,
-  siAnthropic,
-  siApple,
-  siAtlassian,
-  siCloudflare,
-  siCoinbase,
-  siDatabricks,
-  siDatadog,
-  siDiscord,
-  siDoordash,
-  siDropbox,
-  siFigma,
-  siGoogle,
-  siIntel,
-  siLyft,
-  siMeta,
-  siNetflix,
-  siNotion,
-  siNvidia,
-  siPalantir,
-  siPinterest,
-  siReddit,
-  siRobinhood,
-  siShopify,
-  siSnowflake,
-  siSpotify,
-  siStripe,
-  siTesla,
-  siTiktok,
-  siUber,
-  type SimpleIcon,
-} from "simple-icons";
-
-const LOGOS: SimpleIcon[] = [
-  siAirbnb,
-  siAnthropic,
-  siApple,
-  siAtlassian,
-  siCloudflare,
-  siCoinbase,
-  siDatabricks,
-  siDatadog,
-  siDiscord,
-  siDoordash,
-  siDropbox,
-  siFigma,
-  siGoogle,
-  siIntel,
-  siLyft,
-  siMeta,
-  siNetflix,
-  siNotion,
-  siNvidia,
-  siPalantir,
-  siPinterest,
-  siReddit,
-  siRobinhood,
-  siShopify,
-  siSnowflake,
-  siSpotify,
-  siStripe,
-  siTesla,
-  siTiktok,
-  siUber,
+// Each one has a file in public/logos, such as google.svg.
+const COMPANIES_WITH_LOGO = [
+  "adobe",
+  "airbnb",
+  "amazon",
+  "anthropic",
+  "apple",
+  "atlassian",
+  "cloudflare",
+  "coinbase",
+  "databricks",
+  "datadog",
+  "discord",
+  "doordash",
+  "dropbox",
+  "figma",
+  "github",
+  "google",
+  "ibm",
+  "intel",
+  "linkedin",
+  "meta",
+  "microsoft",
+  "netflix",
+  "notion",
+  "nvidia",
+  "openai",
+  "oracle",
+  "palantir",
+  "pinterest",
+  "reddit",
+  "robinhood",
+  "salesforce",
+  "shopify",
+  "snowflake",
+  "spotify",
+  "stripe",
+  "tesla",
+  "tiktok",
+  "uber",
 ];
 
 const TILE_COLORS = [
@@ -85,11 +60,11 @@ export function tileColor(name: string): string {
   return TILE_COLORS[hash % TILE_COLORS.length];
 }
 
-/** Finds a known company's logo. "Google" and "TikTok USDS JV" match; others get undefined. */
-export function companyLogo(name: string): SimpleIcon | undefined {
+/** The path of a known company's logo. "Google" and "TikTok USDS JV" match; others get undefined. */
+export function companyLogo(name: string): string | undefined {
   const lower = name.trim().toLowerCase();
-  return LOGOS.find((logo) => {
-    const title = logo.title.toLowerCase();
-    return lower === title || lower.startsWith(`${title} `);
-  });
+  const company = COMPANIES_WITH_LOGO.find(
+    (known) => lower === known || lower.startsWith(`${known} `),
+  );
+  return company === undefined ? undefined : `/logos/${company}.svg`;
 }
