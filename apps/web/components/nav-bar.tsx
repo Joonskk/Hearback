@@ -9,7 +9,7 @@ import { isActive, NAV_LINKS } from "@/lib/nav";
 
 export function NavBar({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/signin") {
+  if (pathname === "/welcome") {
     return null;
   }
 

@@ -4,3 +4,6 @@ export const primaryButton =
   "inline-flex items-center justify-center rounded-full bg-brand px-4 py-2 text-sm font-medium whitespace-nowrap text-on-brand hover:opacity-90 disabled:opacity-50";
 
 export const card = "rounded-2xl border bg-card p-5";
+
+export const secondaryButton =
+  "inline-flex items-center justify-center rounded-full border bg-card px-4 py-2 text-sm font-medium whitespace-nowrap hover:bg-panel disabled:opacity-50";

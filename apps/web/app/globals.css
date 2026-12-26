@@ -14,6 +14,8 @@
   --on-brand: #ffffff;
   --soft: #e9edff;
   --soft-ink: #2c3f9e;
+  --hero-from: #c5d1ff;
+  --hero-to: #7f98f5;
 
   --green: #dcf5e4;
   --green-ink: #14643a;
@@ -40,6 +42,8 @@
     --on-brand: #131a3c;
     --soft: #262f55;
     --soft-ink: #c3cfff;
+    --hero-from: #2b3a86;
+    --hero-to: #4c63c4;
 
     --green: #173a28;
     --green-ink: #8fe0b0;
@@ -64,6 +68,8 @@
   --color-on-brand: var(--on-brand);
   --color-soft: var(--soft);
   --color-soft-ink: var(--soft-ink);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
   --color-green: var(--green);
   --color-green-ink: var(--green-ink);
   --color-red: var(--red);
