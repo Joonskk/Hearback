@@ -8,7 +8,7 @@ import { type ApplicationDetail, formatDate } from "@/lib/applications";
 import { describeEvent } from "@/lib/events";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Ask" };
+export const metadata: Metadata = { title: "Application" };
 
 export default function ApplicationPage({
   params,

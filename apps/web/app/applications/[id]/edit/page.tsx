@@ -6,7 +6,7 @@ import { EditForm } from "@/app/applications/[id]/edit/edit-form";
 import { getApplication } from "@/app/applications/[id]/get-application";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Ask" };
+export const metadata: Metadata = { title: "Edit application" };
 
 export default function EditApplicationPage({
   params,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ApplicationForm } from "@/app/applications/new/application-form";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Ask" };
+export const metadata: Metadata = { title: "Add application" };
 
 export default function NewApplicationPage() {
   return (

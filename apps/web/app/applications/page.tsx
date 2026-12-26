@@ -8,7 +8,7 @@ import { parseStatus, type Status, STATUSES, statusLabel } from "@/lib/status";
 import { primaryButton } from "@/components/styles";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Ask" };
+export const metadata: Metadata = { title: "Applications" };
 
 export default function ApplicationsPage({
   searchParams,
