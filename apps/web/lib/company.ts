@@ -68,3 +68,49 @@ export function companyLogo(name: string): string | undefined {
   );
   return company === undefined ? undefined : `/logos/${company}.svg`;
 }
+
+// Companies whose site isn't just their name plus ".com".
+const COMPANY_SITES: Record<string, string> = {
+  semgrep: "semgrep.dev",
+};
+
+/** Our best guess at a company's site: "Two Sigma" → "twosigma.com". */
+export function companySite(name: string): string | undefined {
+  const lower = name
+    .trim()
+    .toLowerCase()
+    .replace(/,? (inc|llc|ltd|corp|corporation)\.?$/, "");
+  // Some companies are named after their site, like "Character.ai".
+  if (/^[a-z0-9-]+\.[a-z]{2,}$/.test(lower)) {
+    return lower;
+  }
+  const letters = lower.replace(/[^a-z0-9]/g, "");
+  if (letters === "") {
+    return undefined;
+  }
+  return Object.hasOwn(COMPANY_SITES, letters)
+    ? COMPANY_SITES[letters]
+    : `${letters}.com`;
+}
+
+/**
+ * Where Logo.dev has this company's logo. Without a key there are no online logos.
+ * It's looked up by site, because two companies can share a name but not a site.
+ */
+export function onlineLogoUrl(
+  name: string,
+  key: string | undefined,
+): string | undefined {
+  const site = companySite(name);
+  if (key === undefined || key === "" || site === undefined) {
+    return undefined;
+  }
+  const params = new URLSearchParams({
+    token: key,
+    size: "36",
+    retina: "true",
+    format: "png",
+    fallback: "404", // an error instead of their placeholder, so we can show ours
+  });
+  return `https://img.logo.dev/${site}?${params}`;
+}
