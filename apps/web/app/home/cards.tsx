@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/app/applications/status-badge";
 import { CompanyTile } from "@/components/company-tile";
-import { card, secondaryButton } from "@/components/styles";
+import { DocumentTile } from "@/components/document-tile";
+import { card, secondaryButton, textLink } from "@/components/styles";
 import {
   type Application,
   applicationsPath,
@@ -15,7 +16,6 @@ import { STATUS_DOTS, STATUSES, statusLabel } from "@/lib/status";
 
 const rowLink =
   "-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-panel";
-const textLink = "text-sm font-medium text-soft-ink hover:underline";
 
 export function StatusCard({ counts }: { counts: StatusCounts }) {
   const total = totalCount(counts);
@@ -26,7 +26,7 @@ export function StatusCard({ counts }: { counts: StatusCounts }) {
         <h2 className="text-2xl">
           {total === 1 ? "1 application" : `${total} applications`}
         </h2>
-        <Link href="/applications" className={textLink}>
+        <Link href="/applications" className={`text-sm ${textLink}`}>
           View all
         </Link>
       </div>
@@ -125,26 +125,5 @@ export function ResumesCard({ resumes }: { resumes: Resume[] }) {
         {resumes.length === 0 ? "Upload a resume" : "Manage resumes"}
       </Link>
     </section>
-  );
-}
-
-function DocumentTile() {
-  return (
-    <span
-      aria-hidden="true"
-      className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-soft-ink"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-5"
-      >
-        <path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5" />
-      </svg>
-    </span>
   );
 }

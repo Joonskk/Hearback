@@ -4,7 +4,9 @@ import { useActionState } from "react";
 
 import { FieldError } from "@/app/applications/field-error";
 import { renameResume } from "@/app/resumes/actions";
+import { field, primaryButton } from "@/components/styles";
 import type { FormState } from "@/lib/form-state";
+import { MAX_RESUME_NAME_LENGTH } from "@/lib/resumes";
 
 const initialState: FormState = {};
 
@@ -16,21 +18,18 @@ export function RenameForm({ id, name }: { id: string; name: string }) {
 
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-muted">Rename</summary>
-      <form action={formAction} className="mt-2 flex flex-col gap-2">
+      <summary className="self-start text-muted">Rename</summary>
+      <form action={formAction} className="mt-3 flex flex-col gap-2">
         <div className="flex gap-2">
           <input
             name="name"
+            aria-label="Resume name"
             defaultValue={name}
             required
-            maxLength={100}
-            className="flex-1 rounded border px-3 py-1"
+            maxLength={MAX_RESUME_NAME_LENGTH}
+            className={field}
           />
-          <button
-            type="submit"
-            disabled={isPending}
-            className="rounded-full bg-brand px-3 py-1 text-on-brand disabled:opacity-50"
-          >
+          <button type="submit" disabled={isPending} className={primaryButton}>
             {isPending ? "Saving…" : "Save"}
           </button>
         </div>

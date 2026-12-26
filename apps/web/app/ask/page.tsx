@@ -8,12 +8,12 @@ export const metadata: Metadata = { title: "Ask" };
 
 export default function AskPage({ searchParams }: PageProps<"/ask">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <div>
-        <h1 className="text-3xl">Ask</h1>
-        <p className="text-sm text-muted">
-          Answers come only from your saved postings, application notes and
-          resumes, with sources.
+        <h1 className="text-4xl">Ask</h1>
+        <p className="mt-2 text-muted">
+          Answers come only from your saved postings, notes and resumes, and
+          show their sources.
         </p>
       </div>
       <Suspense>

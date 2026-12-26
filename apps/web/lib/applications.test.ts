@@ -4,6 +4,7 @@ import {
   applicationsPath,
   formatDate,
   fromDateInput,
+  jobSourceLabel,
   toDateInput,
   totalCount,
 } from "@/lib/applications";
@@ -40,4 +41,8 @@ test("totalCount adds up every status", () => {
     stale: 0,
   };
   expect(totalCount(counts)).toBe(23);
+});
+
+test("jobSourceLabel starts with a capital letter", () => {
+  expect(jobSourceLabel("greenhouse")).toBe("Greenhouse");
 });

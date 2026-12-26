@@ -1,15 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { type KeyboardEvent, useActionState, useRef, useState } from "react";
 
 import { type AskState, askQuestion } from "@/app/ask/actions";
-import { FieldError } from "@/app/applications/field-error";
-import {
-  type AskResponse,
-  MAX_QUESTION_LENGTH,
-  sourceLabel,
-  splitCitations,
-} from "@/lib/ask";
+import { Answer } from "@/app/ask/answer";
+import { ErrorBox } from "@/components/error-box";
+import { card, primaryButton } from "@/components/styles";
+import { EXAMPLE_QUESTIONS, MAX_QUESTION_LENGTH } from "@/lib/ask";
 
 export function AskForm({
   initialQuestion,
@@ -21,74 +18,107 @@ export function AskForm({
     askQuestion,
     initialState,
   );
+  // The question being answered right now, to show it while the user waits.
+  const [asked, setAsked] = useState("");
+  const questionBox = useRef<HTMLTextAreaElement>(null);
+
+  function submit(formData: FormData) {
+    setAsked(String(formData.get("question") ?? ""));
+    formAction(formData);
+  }
+
+  /** Puts an example in the box without asking it, so the user can still change it. */
+  function fillIn(question: string) {
+    if (questionBox.current !== null) {
+      questionBox.current.value = question;
+      questionBox.current.focus();
+    }
+  }
+
+  const answered = state.response !== undefined;
 
   return (
     <div className="flex flex-col gap-6">
-      <form action={formAction} className="flex flex-col gap-2">
-        <textarea
-          name="question"
-          defaultValue={state.question}
-          required
-          maxLength={MAX_QUESTION_LENGTH}
-          rows={3}
-          placeholder="Which of my jobs are remote? What did the NovaPay recruiter say?"
-          className="rounded border px-3 py-2"
-        />
-        <div className="flex items-center gap-3">
+      {isPending && (
+        <>
+          <Question text={asked} />
+          <p role="status" className={`${card} animate-pulse text-muted`}>
+            Searching your postings, notes and resumes…
+          </p>
+        </>
+      )}
+      {!isPending && state.response !== undefined && (
+        <>
+          <Question text={state.question ?? ""} />
+          <Answer response={state.response} />
+        </>
+      )}
+
+      <form action={submit} className="flex flex-col gap-3">
+        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm focus-within:border-brand">
+          <textarea
+            ref={questionBox}
+            name="question"
+            // After an answer the box is empty; after an error the question is still there.
+            defaultValue={answered ? "" : state.question}
+            required
+            maxLength={MAX_QUESTION_LENGTH}
+            rows={2}
+            aria-label="Your question"
+            placeholder={
+              answered ? "Ask another question" : "Ask about your job search"
+            }
+            onKeyDown={submitOnEnter}
+            className="min-w-0 flex-1 resize-none bg-transparent px-3 py-2 outline-none placeholder:text-muted"
+          />
           <button
             type="submit"
             disabled={isPending}
             // With the question already filled in, pressing Enter asks it.
             autoFocus={initialQuestion !== undefined}
-            className="rounded-full bg-brand px-4 py-1 text-on-brand disabled:opacity-50"
+            className={primaryButton}
           >
-            {isPending ? "Thinking…" : "Ask"}
+            Ask
           </button>
-          <FieldError message={state.message} />
         </div>
+        <ErrorBox message={isPending ? null : state.message} />
       </form>
-      {state.response !== undefined && <Answer response={state.response} />}
+
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {EXAMPLE_QUESTIONS.map((question) => (
+          <li key={question}>
+            <button
+              type="button"
+              onClick={() => fillIn(question)}
+              className="rounded-full border bg-card px-3.5 py-1.5 text-left text-muted hover:text-foreground"
+            >
+              {question}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-function Answer({ response }: { response: AskResponse }) {
+/** Enter asks, Shift+Enter starts a new line. */
+function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  // While typing Korean, Japanese or Chinese, Enter only finishes the current character.
+  if (
+    event.key !== "Enter" ||
+    event.shiftKey ||
+    event.nativeEvent.isComposing
+  ) {
+    return;
+  }
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
+}
+
+function Question({ text }: { text: string }) {
   return (
-    <section className="flex flex-col gap-4">
-      {/* pre-wrap keeps Claude's line breaks and "- " list items. */}
-      <p className="whitespace-pre-wrap leading-relaxed">
-        {splitCitations(response.answer).map((piece, index) =>
-          piece.kind === "text" ? (
-            piece.text
-          ) : (
-            <sup key={index}>
-              <a href={`#source-${piece.number}`} className="text-soft-ink">
-                [{piece.number}]
-              </a>
-            </sup>
-          ),
-        )}
-      </p>
-      {response.sources.length > 0 && (
-        <ol className="flex flex-col gap-2 text-sm">
-          {response.sources.map((source) => (
-            <li
-              key={source.chunk_id}
-              id={`source-${source.number}`}
-              className="rounded border p-3"
-            >
-              <details>
-                <summary className="cursor-pointer">
-                  [{source.number}] {sourceLabel(source)}
-                </summary>
-                <p className="mt-2 whitespace-pre-wrap text-muted">
-                  {source.content}
-                </p>
-              </details>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
+    <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-brand px-4 py-3 font-medium wrap-break-word whitespace-pre-wrap text-on-brand">
+      {text}
+    </p>
   );
 }

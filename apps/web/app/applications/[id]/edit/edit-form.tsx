@@ -1,15 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { updateApplication } from "@/app/applications/actions";
-import { FieldError } from "@/app/applications/field-error";
+import { ErrorBox } from "@/components/error-box";
+import { Field } from "@/components/field";
+import {
+  card,
+  field,
+  primaryButton,
+  secondaryButton,
+} from "@/components/styles";
 import { type Application, toDateInput } from "@/lib/applications";
 import type { FormState } from "@/lib/form-state";
 
 const initialState: FormState = {};
-
-const inputClass = "rounded border px-3 py-2";
 
 export function EditForm({ application }: { application: Application }) {
   // bind() fills in the first argument (id); React passes the other two.
@@ -22,45 +28,41 @@ export function EditForm({ application }: { application: Application }) {
   const appliedOn = toDateInput(application.applied_at);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      {state.message !== undefined && (
-        <p className="rounded bg-red p-3 text-sm text-red-ink">
-          {state.message}
-        </p>
-      )}
+    <form action={formAction} className={`${card} flex flex-col gap-5`}>
+      <ErrorBox message={state.message} />
 
       <input type="hidden" name="original_applied_at" value={appliedOn} />
 
-      <label className="flex flex-col gap-1">
-        Applied on
+      <Field label="Applied on" error={errors.applied_at}>
         <input
           name="applied_at"
           type="date"
           required
           defaultValue={values.applied_at ?? appliedOn}
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.applied_at} />
-      </label>
+      </Field>
 
-      <label className="flex flex-col gap-1">
-        Notes
+      <Field label="Notes" error={errors.notes}>
         <textarea
           name="notes"
-          rows={4}
+          rows={6}
           defaultValue={values.notes ?? application.notes ?? ""}
-          className={inputClass}
+          className={field}
         />
-        <FieldError message={errors.notes} />
-      </label>
+      </Field>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="self-start rounded-full bg-brand px-4 py-2 text-on-brand disabled:opacity-50"
-      >
-        {isPending ? "Saving…" : "Save changes"}
-      </button>
+      <div className="flex gap-2">
+        <button type="submit" disabled={isPending} className={primaryButton}>
+          {isPending ? "Saving…" : "Save changes"}
+        </button>
+        <Link
+          href={`/applications/${application.id}`}
+          className={secondaryButton}
+        >
+          Cancel
+        </Link>
+      </div>
     </form>
   );
 }
