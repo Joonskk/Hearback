@@ -221,3 +221,15 @@ def count_applications(session: Session, user: User) -> dict[str, int]:
     for status, count in session.execute(query):
         counts[status] = count
     return counts
+
+
+def recent_applications(session: Session, user: User, *, limit: int) -> list[Application]:
+    """The applications the user added or changed last, newest change first."""
+    query = (
+        select(Application)
+        .where(Application.user_id == user.id)
+        .options(selectinload(Application.job_posting).selectinload(JobPosting.company))
+        .order_by(Application.updated_at.desc(), Application.id.desc())
+        .limit(limit)
+    )
+    return list(session.scalars(query))

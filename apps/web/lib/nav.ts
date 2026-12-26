@@ -26,3 +26,8 @@ export function initials(
   const last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
   return (first + last).toUpperCase();
 }
+
+/** "Alex Rivera" → "Alex". */
+export function firstName(name: string | null | undefined): string | undefined {
+  return (name ?? "").split(" ").find((word) => word !== "");
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { initials, isActive } from "@/lib/nav";
+import { firstName, initials, isActive } from "@/lib/nav";
 
 test("a link is active on its own page and the pages under it", () => {
   expect(isActive("/applications", "/applications")).toBe(true);
@@ -27,4 +27,10 @@ test("initials falls back to the email", () => {
   expect(initials(null, "sam@example.com")).toBe("S");
   expect(initials(undefined, "sam@example.com")).toBe("S");
   expect(initials("  ", "sam@example.com")).toBe("S");
+});
+
+test("firstName is the first word, or undefined without a name", () => {
+  expect(firstName("Alex Rivera")).toBe("Alex");
+  expect(firstName(" ")).toBeUndefined();
+  expect(firstName(null)).toBeUndefined();
 });

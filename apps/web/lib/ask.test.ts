@@ -1,6 +1,13 @@
 import { expect, test } from "vitest";
 
-import { type AskSource, sourceLabel, splitCitations } from "@/lib/ask";
+import {
+  askPath,
+  type AskSource,
+  MAX_QUESTION_LENGTH,
+  parseQuestion,
+  sourceLabel,
+  splitCitations,
+} from "@/lib/ask";
 
 test("splitCitations separates text and markers in order", () => {
   expect(splitCitations("Uses Kafka.[1][2] Remote.[2]")).toEqual([
@@ -50,4 +57,21 @@ test("sourceLabel leaves out a missing section", () => {
   expect(
     sourceLabel({ ...source, source_type: "application_note", section: null }),
   ).toBe("Your notes · NovaPay · Backend Engineer Intern");
+});
+
+test("a question survives the trip through the URL", () => {
+  const question = "Which jobs use C++ & Kafka?";
+  const url = new URL(askPath(question), "https://example.com");
+  expect(url.pathname).toBe("/ask");
+  expect(parseQuestion(url.searchParams.get("q"))).toBe(question);
+});
+
+test("parseQuestion ignores missing, blank and repeated values", () => {
+  expect(parseQuestion(undefined)).toBeUndefined();
+  expect(parseQuestion("  ")).toBeUndefined();
+  expect(parseQuestion(["a", "b"])).toBeUndefined();
+});
+
+test("parseQuestion cuts a question that is too long", () => {
+  expect(parseQuestion("a".repeat(600))).toHaveLength(MAX_QUESTION_LENGTH);
 });

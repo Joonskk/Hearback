@@ -4,11 +4,19 @@ import { useActionState } from "react";
 
 import { type AskState, askQuestion } from "@/app/ask/actions";
 import { FieldError } from "@/app/applications/field-error";
-import { type AskResponse, sourceLabel, splitCitations } from "@/lib/ask";
+import {
+  type AskResponse,
+  MAX_QUESTION_LENGTH,
+  sourceLabel,
+  splitCitations,
+} from "@/lib/ask";
 
-const initialState: AskState = {};
-
-export function AskForm() {
+export function AskForm({
+  initialQuestion,
+}: {
+  initialQuestion: string | undefined;
+}) {
+  const initialState: AskState = { question: initialQuestion };
   const [state, formAction, isPending] = useActionState(
     askQuestion,
     initialState,
@@ -21,7 +29,7 @@ export function AskForm() {
           name="question"
           defaultValue={state.question}
           required
-          maxLength={500}
+          maxLength={MAX_QUESTION_LENGTH}
           rows={3}
           placeholder="Which of my jobs are remote? What did the NovaPay recruiter say?"
           className="rounded border px-3 py-2"
@@ -30,6 +38,8 @@ export function AskForm() {
           <button
             type="submit"
             disabled={isPending}
+            // With the question already filled in, pressing Enter asks it.
+            autoFocus={initialQuestion !== undefined}
             className="rounded-full bg-brand px-4 py-1 text-on-brand disabled:opacity-50"
           >
             {isPending ? "Thinking…" : "Ask"}

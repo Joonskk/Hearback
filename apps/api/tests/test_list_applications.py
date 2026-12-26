@@ -137,3 +137,24 @@ def test_counts_only_include_your_own_applications(client, headers_for):
     counts = client.get("/applications/counts", headers=headers_for("sub-b")).json()
 
     assert set(counts.values()) == {0}
+
+
+def test_recent_puts_the_last_change_first(client, headers_for):
+    headers = headers_for()
+    oldest_id = create(client, headers, 1)
+    for i in range(2, 5):
+        create(client, headers, i)
+    client.patch(f"/applications/{oldest_id}", json={"notes": "Called back"}, headers=headers)
+
+    items = client.get("/applications/recent", params={"limit": 3}, headers=headers).json()
+
+    assert len(items) == 3
+    assert (items[0]["id"], items[0]["company_name"]) == (oldest_id, "Company 1")
+
+
+def test_recent_only_includes_your_own_applications(client, headers_for):
+    create(client, headers_for("sub-a"), 1)
+
+    response = client.get("/applications/recent", headers=headers_for("sub-b"))
+
+    assert response.json() == []

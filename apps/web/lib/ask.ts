@@ -17,6 +17,28 @@ export type AskResponse = {
   sources: AskSource[];
 };
 
+/** Same limit as the API (AskRequest). */
+export const MAX_QUESTION_LENGTH = 500;
+
+export const EXAMPLE_QUESTIONS = [
+  "Which of my jobs use Python?",
+  "What do my notes say about recruiter calls?",
+  "Which of my projects used a database?",
+];
+
+/** The Ask page with this question filled in: "/ask?q=Which+jobs..." */
+export function askPath(question: string): string {
+  return `/ask?${new URLSearchParams({ q: question })}`;
+}
+
+/** Turns a ?q= value from the URL into a question, or undefined if there isn't one. */
+export function parseQuestion(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.trim() === "") {
+    return undefined;
+  }
+  return value.trim().slice(0, MAX_QUESTION_LENGTH);
+}
+
 /** A piece of an answer: plain text, or a [n] marker that points at source n. */
 export type AnswerPiece =
   { kind: "text"; text: string } | { kind: "citation"; number: number };
