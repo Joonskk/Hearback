@@ -11,7 +11,14 @@ from sqlalchemy.orm import Session, selectinload
 from app.errors import APIError
 from app.knowledge import indexing
 from app.knowledge.embeddings import Embedder
-from app.models import Application, ApplicationEvent, Company, JobPosting, User
+from app.models import (
+    APPLICATION_STATUSES,
+    Application,
+    ApplicationEvent,
+    Company,
+    JobPosting,
+    User,
+)
 from app.schemas import ApplicationCreate, ApplicationUpdate, StatusChange
 from app.state_machine import can_transition
 
@@ -200,3 +207,17 @@ def list_applications(
     items = rows[:limit]
     next_cursor = _encode_cursor(items[-1]) if len(rows) > limit else None
     return items, next_cursor
+
+
+def count_applications(session: Session, user: User) -> dict[str, int]:
+    """How many of the user's applications are in each status, zeros included."""
+    query = (
+        select(Application.status, func.count())
+        .where(Application.user_id == user.id)
+        .group_by(Application.status)
+    )
+    # GROUP BY returns no row for a status nobody is in, so start every status at 0.
+    counts = dict.fromkeys(APPLICATION_STATUSES, 0)
+    for status, count in session.execute(query):
+        counts[status] = count
+    return counts

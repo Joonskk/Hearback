@@ -39,6 +39,13 @@ export type ApplicationPage = {
   next_cursor: string | null;
 };
 
+/** GET /applications/counts: how many applications are in each status. */
+export type StatusCounts = Record<Status, number>;
+
+export function totalCount(counts: StatusCounts): number {
+  return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
 /** Builds "/applications?status=...&cursor=..." leaving out empty values. */
 export function applicationsPath(status?: Status, cursor?: string): string {
   const params = new URLSearchParams();

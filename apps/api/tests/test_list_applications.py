@@ -107,3 +107,33 @@ def test_other_users_applications_are_hidden(client, headers_for):
     body = client.get("/applications", headers=headers_for("sub-b")).json()
 
     assert body == {"items": [], "next_cursor": None}
+
+
+def test_counts_per_status_include_zeros(client, headers_for):
+    headers = headers_for()
+    interview_id = create(client, headers, 1)
+    create(client, headers, 2)
+    create(client, headers, 3)
+    client.post(
+        f"/applications/{interview_id}/status", json={"to_status": "interview"}, headers=headers
+    )
+
+    response = client.get("/applications/counts", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "applied": 2,
+        "assessment": 0,
+        "interview": 1,
+        "offer": 0,
+        "rejected": 0,
+        "stale": 0,
+    }
+
+
+def test_counts_only_include_your_own_applications(client, headers_for):
+    create(client, headers_for("sub-a"), 1)
+
+    counts = client.get("/applications/counts", headers=headers_for("sub-b")).json()
+
+    assert set(counts.values()) == {0}

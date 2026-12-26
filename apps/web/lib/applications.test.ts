@@ -5,6 +5,7 @@ import {
   formatDate,
   fromDateInput,
   toDateInput,
+  totalCount,
 } from "@/lib/applications";
 
 test("applicationsPath with no filters", () => {
@@ -27,4 +28,16 @@ test("toDateInput keeps only the UTC date", () => {
 
 test("fromDateInput makes midnight UTC", () => {
   expect(fromDateInput("2026-09-01")).toBe("2026-09-01T00:00:00Z");
+});
+
+test("totalCount adds up every status", () => {
+  const counts = {
+    applied: 11,
+    assessment: 3,
+    interview: 4,
+    offer: 1,
+    rejected: 4,
+    stale: 0,
+  };
+  expect(totalCount(counts)).toBe(23);
 });
