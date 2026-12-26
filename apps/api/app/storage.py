@@ -5,12 +5,16 @@ from typing import Annotated
 import boto3
 from botocore.client import BaseClient
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import Depends
 
 from app.config import settings
 
 UPLOAD_URL_EXPIRES_SECONDS = 300  # 5 minutes
+
+
+class StorageError(Exception):
+    """S3 couldn't be reached, or refused the request."""
 
 
 # Created once when the app starts and reused for every request.
@@ -61,3 +65,11 @@ def download(s3_client: BaseClient, key: str) -> bytes:
     """The whole file. Fine for resumes, which are at most 5 MB."""
     response = s3_client.get_object(Bucket=settings.s3_bucket, Key=key)
     return response["Body"].read()
+
+
+def delete(s3_client: BaseClient, key: str) -> None:
+    """Delete the object. Deleting one that isn't there also succeeds, so retrying is safe."""
+    try:
+        s3_client.delete_object(Bucket=settings.s3_bucket, Key=key)
+    except (BotoCoreError, ClientError) as exc:
+        raise StorageError(f"Could not delete {key}") from exc

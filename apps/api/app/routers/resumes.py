@@ -57,3 +57,10 @@ def rename_resume(
     return ResumeDetail.model_validate(
         service.rename_resume(session, embedder, user, resume_id, data)
     )
+
+
+@router.delete("/{resume_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_resume(
+    resume_id: uuid.UUID, user: CurrentUserDep, session: SessionDep, s3_client: S3Dep
+) -> None:
+    service.delete_resume(session, s3_client, user, resume_id)

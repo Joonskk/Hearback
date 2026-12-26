@@ -112,6 +112,31 @@ def rename_resume(
     return resume
 
 
+def delete_resume(
+    session: Session, s3_client: BaseClient, user: User, resume_id: uuid.UUID
+) -> None:
+    """Delete a resume everywhere: its row, its indexed chunks and its PDF.
+
+    S3 can't join a database transaction, so the order matters. The database deletes
+    are sent first but not committed, then the file is deleted, then we commit. If S3
+    fails, the rollback brings everything back and the user can try again.
+    """
+    resume = get_resume(session, user, resume_id)
+    indexing.delete_documents(session, "resume", resume.id)
+    s3_key = resume.s3_key
+    session.delete(resume)
+    session.flush()  # a database error shows up here, while the file still exists
+
+    try:
+        storage.delete(s3_client, s3_key)
+    except storage.StorageError as exc:
+        session.rollback()
+        raise APIError(
+            503, "storage_unavailable", "Couldn't delete the resume. Please try again."
+        ) from exc
+    session.commit()
+
+
 def _check_name_is_free(
     session: Session, user: User, name: str, except_id: uuid.UUID | None = None
 ) -> None:
