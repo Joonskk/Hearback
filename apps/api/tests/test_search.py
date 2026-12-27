@@ -13,7 +13,13 @@ from sqlalchemy.orm import Session
 from app.knowledge.embeddings import EmbeddingError
 from app.knowledge.rerank import RerankError
 from app.knowledge.retriever import HearbackRetriever
-from app.knowledge.search import SearchHit, keyword_search, reciprocal_rank_fusion, rerank
+from app.knowledge.search import (
+    SearchHit,
+    hybrid_search,
+    keyword_search,
+    reciprocal_rank_fusion,
+    rerank,
+)
 from app.models import Chunk, User
 
 KAFKA_POSTING = (
@@ -181,6 +187,25 @@ def test_retriever_returns_langchain_documents(
     assert documents[0].metadata["title"] == "Acme · Backend Intern"
     assert documents[0].metadata["section"] == "Requirements"
     assert documents[0].metadata["source_type"] == "job_posting"
+
+
+def test_source_types_limits_the_search(
+    client, headers_for, db: Session, fake_embedder, fake_reranker
+) -> None:
+    create_application(
+        client, headers_for("sub-a"), description=KAFKA_POSTING, notes="Asked about Kafka"
+    )
+    user = db.scalar(select(User).where(User.google_sub == "sub-a"))
+
+    def found(source_types: tuple[str, ...] | None) -> set[str]:
+        hits = hybrid_search(
+            db, fake_embedder, fake_reranker, user, "kafka", source_types=source_types
+        )
+        return {hit.source_type for hit in hits}
+
+    assert found(None) == {"job_posting", "application_note"}
+    assert found(("application_note",)) == {"application_note"}
+    assert found(("resume",)) == set()
 
 
 def make_hit(content: str) -> SearchHit:

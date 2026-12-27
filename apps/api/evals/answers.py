@@ -1,15 +1,18 @@
 """Answer eval: does Claude cite the right chunk, and say "not found" when it should?
 
-Uses the corpus and questions of the retrieval eval, plus questions that nothing
-in the corpus answers (evals/data/unanswerable.json). Each question is searched
-once (hybrid search + rerank), then answered by each Claude model from the same
-chunks. Results go to evals/ANSWERS.md.
+Uses the corpus and questions of the retrieval eval, plus two smaller sets:
+- questions that nothing in the corpus answers (evals/data/unanswerable.json);
+- questions about "my jobs" or "my projects" where the skill is in both a posting
+  and a resume (evals/data/my_jobs.json). The answer must use only the right side.
+
+Each question is searched once, with the same retrieve() the app uses, then
+answered by each Claude model from the same chunks. Results go to evals/ANSWERS.md.
 
     uv run python -m evals.answers
     uv run python -m evals.answers --models claude-opus-5-5 claude-haiku-5-5
 
-Costs about $1 with Opus and a few cents with Haiku. The 80 rerank calls take
-about 8 minutes on a Cohere trial key.
+Costs about $1.50 with Opus and a few cents with Haiku. The 184 rerank calls take
+about 20 minutes on a Cohere trial key.
 """
 
 import argparse
@@ -20,10 +23,18 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.knowledge.answer import MIN_RELEVANCE, Answerer, ClaudeAnswerer, with_citations
+from app.knowledge.answer import (
+    JOB_CHUNKS,
+    MIN_RELEVANCE,
+    RESUME_CHUNKS,
+    Answerer,
+    ClaudeAnswerer,
+    retrieve,
+    with_citations,
+)
 from app.knowledge.embeddings import Embedder, OpenAIEmbedder
 from app.knowledge.rerank import CohereReranker, Reranker
-from app.knowledge.search import SearchHit, merged_candidates, rerank
+from app.knowledge.search import SearchHit
 from app.models import User
 from evals.retrieval import (
     EVALS_DIR,
@@ -34,8 +45,6 @@ from evals.retrieval import (
     markdown_table,
 )
 
-# The same number of chunks the app sends to Claude.
-LIMIT = 8
 # Reranker cutoffs to compare for the "not found" shortcut.
 CUTOFFS = (0.05, 0.1, 0.2, 0.3, 0.4, 0.5)
 # Dollars per million input and output tokens.
@@ -48,6 +57,20 @@ class EvalQuestion:
     question: str
     source_id: uuid.UUID | None  # the document with the answer; None if nothing answers it
     contains: str | None  # text the right chunk must contain
+
+
+@dataclass
+class MyJobsQuestion:
+    id: str
+    question: str
+    expected: set[uuid.UUID]  # every document the answer must cite
+    about_resume: bool  # asks about past work, so only resumes count
+
+
+@dataclass
+class MyJobsOutcome:
+    passed: bool
+    answer: str
 
 
 @dataclass
@@ -74,12 +97,28 @@ def eval_questions(sources: dict[str, uuid.UUID]) -> list[EvalQuestion]:
     return questions
 
 
+def my_jobs_questions(sources: dict[str, uuid.UUID]) -> list[MyJobsQuestion]:
+    questions = []
+    for item in load_json("my_jobs.json"):
+        questions.append(
+            MyJobsQuestion(
+                id=item["id"],
+                question=item["question"],
+                expected={sources[key] for key in item["expected"]},
+                about_resume=item["expected"][0].startswith("resume:"),
+            )
+        )
+    return questions
+
+
 def search(
     session: Session, embedder: Embedder, reranker: Reranker, user: User, question: str
 ) -> list[SearchHit]:
-    """The app's search, except that a failed rerank stops the eval."""
-    candidates = merged_candidates(session, embedder, user, question)
-    return rerank(reranker, question, candidates, LIMIT)
+    """The app's own search, except that a failed rerank stops the eval."""
+    hits = retrieve(session, embedder, reranker, user, question)
+    if not all(hit.reranked for hit in hits):
+        raise RuntimeError("reranking failed; see the warning above")
+    return hits
 
 
 def run_answer(answerer: Answerer, question: EvalQuestion, hits: list[SearchHit]) -> Outcome:
@@ -124,10 +163,43 @@ def evaluate(
     for question in questions:
         print(f"  {question.id}: {question.question}")
         hits = search(session, embedder, reranker, user, question.question)
-        top_scores[question.id] = hits[0].score
+        top_scores[question.id] = max(hit.score for hit in hits)
         for answerer in answerers:
             outcomes[answerer.model][question.id] = run_answer(answerer, question, hits)
     return top_scores, outcomes
+
+
+def run_my_jobs(
+    answerer: Answerer, question: MyJobsQuestion, hits: list[SearchHit]
+) -> MyJobsOutcome:
+    """Pass = cites every expected document, and nothing from the wrong side."""
+    result = with_citations(answerer.answer(question.question, hits), hits)
+    cited = {hit.source_id for hit in result.sources}
+    right_side = all(
+        (hit.source_type == "resume") == question.about_resume for hit in result.sources
+    )
+    return MyJobsOutcome(
+        passed=question.expected <= cited and right_side,
+        answer=result.answer,
+    )
+
+
+def evaluate_my_jobs(
+    session: Session,
+    embedder: Embedder,
+    reranker: Reranker,
+    answerers: list[Answerer],
+    user: User,
+    questions: list[MyJobsQuestion],
+) -> dict[str, dict[str, MyJobsOutcome]]:
+    """Each model's outcome on each question about jobs or past work."""
+    outcomes: dict[str, dict[str, MyJobsOutcome]] = {answerer.model: {} for answerer in answerers}
+    for question in questions:
+        print(f"  {question.id}: {question.question}")
+        hits = search(session, embedder, reranker, user, question.question)
+        for answerer in answerers:
+            outcomes[answerer.model][question.id] = run_my_jobs(answerer, question, hits)
+    return outcomes
 
 
 def one_line(text: str, limit: int = 200) -> str:
@@ -144,6 +216,8 @@ def report(
     top_scores: dict[str, float],
     outcomes: dict[str, dict[str, Outcome]],
     questions: list[EvalQuestion],
+    my_jobs: dict[str, dict[str, MyJobsOutcome]],
+    my_jobs_asked: list[MyJobsQuestion],
 ) -> str:
     answerable = [q for q in questions if q.source_id is not None]
     unanswerable = [q for q in questions if q.source_id is None]
@@ -151,7 +225,8 @@ def report(
         "# Answer eval results",
         "",
         f"{len(answerable)} answerable and {len(unanswerable)} unanswerable questions, "
-        f"top {LIMIT} reranked chunks each. Generated by `uv run python -m evals.answers`.",
+        f"top {JOB_CHUNKS} job chunks and {RESUME_CHUNKS} resume chunks each. "
+        "Generated by `uv run python -m evals.answers`.",
         "",
         "## Models",
         "",
@@ -159,6 +234,8 @@ def report(
         "- not found: on unanswerable questions, the answer cites nothing",
         f"- not found + cutoff: the same, counting questions stopped by the cutoff "
         f"({MIN_RELEVANCE}) before Claude is called",
+        f"- jobs vs resume: on {len(my_jobs_asked)} questions whose skill is in both, the answer "
+        "cites every right document and none from the wrong side",
         "",
     ]
     rows = []
@@ -175,11 +252,20 @@ def report(
                         for q in unanswerable
                     ]
                 ),
+                share([outcome.passed for outcome in my_jobs[model].values()]),
                 f"${sum(o.cost for o in values) / len(values):.4f}",
                 f"{sum(o.seconds for o in values) / len(values):.1f}s",
             ]
         )
-    header = ["model", "cites answer", "not found", "not found + cutoff", "cost", "time"]
+    header = [
+        "model",
+        "cites answer",
+        "not found",
+        "not found + cutoff",
+        "jobs vs resume",
+        "cost",
+        "time",
+    ]
     lines += markdown_table(header, rows)
 
     lines += [
@@ -218,6 +304,10 @@ def report(
         lines += ["", f"Unanswerable but answered: {len(wrong)}"]
         for q in wrong:
             lines += [f"- {q.id}: {q.question}", f"  > {one_line(by_id[q.id].answer)}"]
+        mixed_up = [q for q in my_jobs_asked if not my_jobs[model][q.id].passed]
+        lines += ["", f"Jobs and resume mixed up, or a job missed: {len(mixed_up)}"]
+        for q in mixed_up:
+            lines += [f"- {q.id}: {q.question}", f"  > {one_line(my_jobs[model][q.id].answer)}"]
     return "\n".join(lines) + "\n"
 
 
@@ -241,8 +331,10 @@ def main() -> None:
         user, sources = load_corpus(session, embedder)
         questions = eval_questions(sources)
         top_scores, outcomes = evaluate(session, embedder, reranker, answerers, user, questions)
+        my_jobs_asked = my_jobs_questions(sources)
+        my_jobs = evaluate_my_jobs(session, embedder, reranker, answerers, user, my_jobs_asked)
 
-    markdown = report(top_scores, outcomes, questions)
+    markdown = report(top_scores, outcomes, questions, my_jobs, my_jobs_asked)
     (EVALS_DIR / "ANSWERS.md").write_text(markdown)
     print(markdown)
 
