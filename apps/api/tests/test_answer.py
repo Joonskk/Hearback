@@ -18,6 +18,7 @@ from app.config import settings
 from app.knowledge.answer import (
     NOT_FOUND,
     NOT_FOUND_REPLY,
+    RESUME_CHUNKS,
     AnswerError,
     AnswerPart,
     ClaudeAnswerer,
@@ -27,6 +28,8 @@ from app.knowledge.answer import (
 from app.knowledge.rerank import RerankError
 from app.knowledge.search import SearchHit
 from app.models import AskLog, User
+from app.schemas import ProjectItem, ResumeHeader, ResumeProfile
+from tests.test_resume_parsing import RESUME_TEXT, make_pdf, upload
 
 KAFKA_POSTING = (
     "About the role\n"
@@ -117,6 +120,29 @@ def test_ask_answers_with_sources(client, headers_for, fake_answerer) -> None:
     assert body["sources"][0]["title"] == "Acme · Backend Intern"
     assert body["sources"][0]["section"] == "Requirements"
     assert len(fake_answerer.calls) == 1
+
+
+def test_a_resume_cannot_crowd_out_the_postings(
+    client, headers_for, s3_client, fake_parser, fake_answerer
+) -> None:
+    headers = headers_for()
+    projects = [
+        ProjectItem(name=f"Python project {n}", bullets=["Python kafka streaming"])
+        for n in range(30)
+    ]
+    fake_parser.profile = ResumeProfile(
+        is_resume=True, header=ResumeHeader(name="Jane Doe"), projects=projects
+    )
+    upload(client, headers, s3_client, make_pdf(RESUME_TEXT))
+    create_application(client, headers, description=KAFKA_POSTING)
+
+    ask(client, headers, "python kafka streaming")
+
+    hits = fake_answerer.calls[0][1]
+    types = [hit.source_type for hit in hits]
+    assert types.count("resume") == RESUME_CHUNKS
+    assert "Kafka" in hits[0].content
+    assert hits[0].source_type == "job_posting"
 
 
 def test_nothing_indexed_skips_claude(client, headers_for, fake_answerer) -> None:

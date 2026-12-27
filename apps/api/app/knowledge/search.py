@@ -55,8 +55,19 @@ def visible_to(user: User) -> ColumnElement[bool]:
     )
 
 
+def searchable(user: User, source_types: tuple[str, ...] | None) -> ColumnElement[bool]:
+    """The documents one search looks in: visible to the user, of the wanted types."""
+    if source_types is None:
+        return visible_to(user)
+    return and_(visible_to(user), Document.source_type.in_(source_types))
+
+
 def keyword_search(
-    session: Session, user: User, query: str, limit: int = CANDIDATES
+    session: Session,
+    user: User,
+    query: str,
+    source_types: tuple[str, ...] | None = None,
+    limit: int = CANDIDATES,
 ) -> list[uuid.UUID]:
     """Chunk ids that contain any of the query's words, best match first.
 
@@ -70,7 +81,7 @@ def keyword_search(
     statement = (
         select(Chunk.id)
         .join(Document)
-        .where(visible_to(user), Chunk.search_vector.bool_op("@@")(tsquery))
+        .where(searchable(user, source_types), Chunk.search_vector.bool_op("@@")(tsquery))
         .order_by(rank.desc(), Document.title, Chunk.chunk_index)  # keyword_search
         .limit(limit)
     )
@@ -78,7 +89,11 @@ def keyword_search(
 
 
 def vector_search(
-    session: Session, user: User, query_vector: list[float], limit: int = CANDIDATES
+    session: Session,
+    user: User,
+    query_vector: list[float],
+    source_types: tuple[str, ...] | None = None,
+    limit: int = CANDIDATES,
 ) -> list[uuid.UUID]:
     """Chunk ids whose embeddings are closest to the query's, closest first."""
     # The HNSW index finds the nearest chunks first and applies the WHERE filter
@@ -89,7 +104,7 @@ def vector_search(
     statement = (
         select(Chunk.id)
         .join(Document)
-        .where(visible_to(user))
+        .where(searchable(user, source_types))
         .order_by(distance, Document.title, Chunk.chunk_index)  # vector_search
         .limit(limit)
     )
@@ -112,9 +127,15 @@ def reciprocal_rank_fusion(
 
 
 def hybrid_search(
-    session: Session, embedder: Embedder, reranker: Reranker, user: User, query: str, limit: int = 8
+    session: Session,
+    embedder: Embedder,
+    reranker: Reranker,
+    user: User,
+    query: str,
+    source_types: tuple[str, ...] | None = None,
+    limit: int = 8,
 ) -> list[SearchHit]:
-    candidates = merged_candidates(session, embedder, user, query)
+    candidates = merged_candidates(session, embedder, user, query, source_types)
     try:
         return rerank(reranker, query, candidates, limit)
     except RerankError as exc:
@@ -128,16 +149,17 @@ def merged_candidates(
     embedder: Embedder,
     user: User,
     query: str,
+    source_types: tuple[str, ...] | None = None,
 ) -> list[SearchHit]:
     """Keyword and vector results merged with RRF, best first, before reranking."""
-    rankings = [keyword_search(session, user, query)]
+    rankings = [keyword_search(session, user, query, source_types)]
     try:
         query_vector = embedder.embed_query(query)
     except EmbeddingError as exc:
         # Keyword results are still useful, so search without vectors.
         logger.warning("query embedding failed, using keyword search only: %s", exc)
     else:
-        rankings.append(vector_search(session, user, query_vector))
+        rankings.append(vector_search(session, user, query_vector, source_types))
 
     scores = reciprocal_rank_fusion(rankings)
     merged = sorted(scores, key=lambda chunk_id: scores[chunk_id], reverse=True)
