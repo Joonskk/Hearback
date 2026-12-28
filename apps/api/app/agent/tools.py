@@ -10,6 +10,7 @@ the model has no way to ask for someone else's data.
 """
 
 import uuid
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from langchain_core.tools import StructuredTool, ToolException
@@ -22,11 +23,11 @@ from app.knowledge.embeddings import Embedder
 from app.knowledge.rerank import Reranker
 from app.knowledge.search import hybrid_search
 from app.models import Application, ApplicationEvent, User
-from app.schemas import ApplicationStatus, ResumeProfile
+from app.schemas import ApplicationFilters, ApplicationStatus, ResumeProfile
 from app.services import applications, resumes
 
 # Caps on what one call can return, so a run's cost stays predictable.
-MAX_APPLICATIONS = 50
+MAX_APPLICATIONS = 20
 MAX_CHUNKS = 8
 MAX_RESUMES = 5
 
@@ -58,7 +59,7 @@ class AgentTools:
 
         Returns the 8 best passages, so it can miss some matches. Use it to find
         something by meaning or keyword, such as which jobs mention Kafka. To count
-        applications or filter them by company, status or date, use list_applications.
+        applications, or to find every one that mentions a word, use list_applications.
         """
         hits = hybrid_search(
             self.session,
@@ -82,10 +83,35 @@ class AgentTools:
 
     def list_applications(
         self,
+        status: ApplicationStatus | None = None,
         company: Annotated[
             str | None, Field(min_length=1, description="Part of the company's name.")
         ] = None,
-        status: ApplicationStatus | None = None,
+        location: Annotated[
+            str | None,
+            Field(
+                min_length=1,
+                max_length=200,
+                description='A city, state or country as people write it, like "San Jose" or "CA".',
+            ),
+        ] = None,
+        mentions: Annotated[
+            str | None,
+            Field(
+                min_length=1,
+                max_length=100,
+                description=(
+                    "An exact word or phrase in the job title, job description or notes, "
+                    'like "Python".'
+                ),
+            ),
+        ] = None,
+        applied_from: Annotated[
+            date | None, Field(description="Applied on this day or later, as YYYY-MM-DD.")
+        ] = None,
+        applied_to: Annotated[
+            date | None, Field(description="Applied on this day or earlier, as YYYY-MM-DD.")
+        ] = None,
         quiet_for_days: Annotated[
             int | None,
             Field(
@@ -94,31 +120,50 @@ class AgentTools:
                 description="Only applications with no news for at least this many days.",
             ),
         ] = None,
+        cursor: Annotated[
+            str | None,
+            Field(description="Only to show more: the cursor from the last call, same filters."),
+        ] = None,
     ) -> list[SearchResultBlock]:
-        """List the user's job applications, newest first, with IDs, statuses and dates.
+        """List the user's job applications, newest first. Finds every match, unlike a search.
 
-        The first result has the totals: how many match, and how many applications the
-        user has in each status. Shows at most 50 applications. Doesn't include the job
-        description; use get_application for that.
+        Use it when the user asks for all, every or how many. Filters are combined with
+        AND. The first result has the exact total and how many applications the user has
+        in each status. Shows 20 at a time. Doesn't include the job description; use
+        get_application for that.
         """
-        found, total = applications.find_applications(
-            self.session,
-            self.user,
-            company=company,
+
+        filters = ApplicationFilters(
             status=status,
+            company=company,
+            location=location,
+            mentions=mentions,
+            applied_from=applied_from,
+            applied_to=applied_to,
             quiet_for_days=quiet_for_days,
-            limit=MAX_APPLICATIONS,
         )
+        try:
+            found, next_cursor = applications.list_applications(
+                self.session, self.user, filters, cursor=cursor, limit=MAX_APPLICATIONS
+            )
+        except APIError as exc:
+            raise ToolException("That cursor isn't valid. Call again without one.") from exc
+
+        total = applications.count_matching(self.session, self.user, filters)
         counts = applications.count_applications(self.session, self.user)
         by_status = ", ".join(f"{name} {count}" for name, count in counts.items())
+        lines = [
+            f"Matching this request: {total} (showing {len(found)})",
+            f"All applications: {sum(counts.values())}",
+            f"By status: {by_status}",
+        ]
+        if location is not None:
+            unknown = applications.count_without_location(self.session, self.user, filters)
+            lines.append(f"Not checked, because no location is saved: {unknown}")
+        if next_cursor is not None:
+            lines.append(f"Cursor for the next {MAX_APPLICATIONS}: {next_cursor}")
         totals = search_result(
-            source="applications:totals",
-            title="Application totals",
-            text=(
-                f"Matching this request: {total} (showing {len(found)})\n"
-                f"All applications: {sum(counts.values())}\n"
-                f"By status: {by_status}"
-            ),
+            source="applications:totals", title="Application totals", text="\n".join(lines)
         )
         return [totals, *[application_result(application) for application in found]]
 
@@ -247,6 +292,8 @@ def application_result(application: Application) -> SearchResultBlock:
         f"Status: {application.status}",
         f"Applied: {application.applied_at:%Y-%m-%d}",
     ]
+    if application.location is not None:
+        lines.append(f"Location: {application.location}")
     if application.status != "applied":
         lines.append(f"Last status change: {application.last_event_at:%Y-%m-%d}")
     return search_result(

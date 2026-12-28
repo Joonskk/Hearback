@@ -88,7 +88,16 @@ def test_the_model_sees_names_descriptions_and_arguments_but_no_user(
 
     assert {tool.name: set(tool.args) for tool in tools} == {
         "search_knowledge": {"query", "source_type"},
-        "list_applications": {"company", "status", "quiet_for_days"},
+        "list_applications": {
+            "status",
+            "company",
+            "location",
+            "mentions",
+            "applied_from",
+            "applied_to",
+            "quiet_for_days",
+            "cursor",
+        },
         "get_application": {"application_id"},
         "get_resume": {"name"},
     }
@@ -168,14 +177,54 @@ def test_quiet_applications_count_from_the_day_the_user_applied(client, headers_
     assert titles(message) == ["Application totals", "Quiet · Backend Intern"]
 
 
-def test_long_lists_are_cut_but_the_total_is_right(client, headers_for, call) -> None:
-    for n in range(MAX_APPLICATIONS + 1):
+def test_long_lists_come_20_at_a_time(client, headers_for, call) -> None:
+    for n in range(MAX_APPLICATIONS + 5):
         create_application(client, headers_for(), title=f"Intern {n}")
 
-    message = call("list_applications")
+    first = call("list_applications", {"company": "Acme"})
+    cursor = text_of(first).split("Cursor for the next 20: ")[1].split("\n")[0]
+    second = call("list_applications", {"company": "Acme", "cursor": cursor})
 
-    assert len(message.content) == MAX_APPLICATIONS + 1  # the totals come first
-    assert "Matching this request: 51 (showing 50)" in text_of(message)
+    assert "Matching this request: 25 (showing 20)" in text_of(first)
+    assert "Matching this request: 25 (showing 5)" in text_of(second)
+    assert "Cursor" not in text_of(second)
+    shown = titles(first)[1:] + titles(second)[1:]  # the totals come first
+    assert set(shown) == {f"Acme · Intern {n}" for n in range(25)}
+
+
+def test_applications_without_a_location_are_counted(client, headers_for, call) -> None:
+    headers = headers_for()
+    create_application(client, headers, company_name="Adobe", location="San Jose, CA")
+    create_application(client, headers, company_name="Figma", location="San Francisco, CA")
+    create_application(client, headers, company_name="Unknown")
+
+    message = call("list_applications", {"location": "San Jose"})
+
+    assert titles(message) == ["Application totals", "Adobe · Backend Intern"]
+    assert "Location: San Jose, CA" in text_of(message)
+    assert "Not checked, because no location is saved: 1" in text_of(message)
+
+
+def test_word_and_date_filters(client, headers_for, call) -> None:
+    headers = headers_for()
+    create_application(
+        client,
+        headers,
+        company_name="New",
+        description=KAFKA_POSTING,
+        applied_at="2026-10-24T00:00:00Z",
+    )
+    create_application(
+        client,
+        headers,
+        company_name="Old",
+        description=KAFKA_POSTING,
+        applied_at="2026-10-23T00:00:00Z",
+    )
+
+    message = call("list_applications", {"mentions": "Kafka", "applied_from": "2026-10-24"})
+
+    assert titles(message) == ["Application totals", "New · Backend Intern"]
 
 
 def test_one_application_in_full(client, headers_for, call) -> None:
@@ -232,6 +281,8 @@ def test_no_resume_yet(call) -> None:
         ("get_application", {"application_id": str(uuid.uuid4())}, "No application has the ID"),
         ("get_application", {}, "application_id: Field required"),
         ("list_applications", {"status": "ghosted"}, "status: Input should be"),
+        ("list_applications", {"applied_from": "October"}, "applied_from: Input should be"),
+        ("list_applications", {"cursor": "abc"}, "That cursor isn't valid"),
         ("search_knowledge", {"query": ""}, "query: String should have at least 1"),
         ("search_knowledge", {"query": "x", "source_type": "email"}, "source_type: Input"),
     ],

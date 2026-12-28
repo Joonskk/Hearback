@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import AliasPath, BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -25,6 +25,7 @@ class ApplicationCreate(BaseModel):
     url: str | None = Field(default=None, max_length=2000)
     source: JobSource = "manual"
     applied_at: datetime | None = None
+    location: str | None = Field(default=None, min_length=1, max_length=200)
     notes: str | None = None
     description: str | None = Field(default=None, max_length=50_000)
 
@@ -52,6 +53,7 @@ class ApplicationOut(BaseModel):
     source: str = Field(validation_alias=AliasPath("job_posting", "source"))
     applied_at: datetime
     last_event_at: datetime
+    location: str | None
     notes: str | None
     created_at: datetime
     updated_at: datetime
@@ -70,6 +72,27 @@ class ApplicationPage(BaseModel):
 ApplicationStatus = Literal["applied", "assessment", "interview", "offer", "rejected", "stale"]
 
 
+class ApplicationFilters(BaseModel):
+    """Which applications to show. Filters that are set are combined with AND."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    status: ApplicationStatus | None = None
+    company: str | None = Field(default=None, min_length=1, max_length=200)
+    location: str | None = Field(default=None, min_length=1, max_length=200)
+    mentions: str | None = Field(default=None, min_length=1, max_length=100)
+    applied_from: date | None = None  # both days are included
+    applied_to: date | None = None
+    quiet_for_days: int | None = Field(default=None, ge=0, le=3650)
+
+
+class ApplicationQuery(ApplicationFilters):
+    """The query string of GET /applications."""
+
+    cursor: str | None = None
+    limit: int = Field(default=20, ge=1, le=100)
+
+
 class StatusChange(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -82,6 +105,7 @@ class ApplicationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     applied_at: datetime | None = None
+    location: str | None = Field(default=None, min_length=1, max_length=200)
     notes: str | None = None
 
     @field_validator("applied_at")

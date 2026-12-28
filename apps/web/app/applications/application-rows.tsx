@@ -93,6 +93,7 @@ function ApplicationRow({
         </p>
         <p className="text-sm wrap-break-word text-muted">
           {application.title}
+          {application.location !== null && ` · ${application.location}`}
         </p>
         <p className="mt-0.5 text-xs text-muted sm:hidden">{appliedOn}</p>
       </div>

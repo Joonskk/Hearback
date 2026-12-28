@@ -122,6 +122,7 @@ class Application(TimestampMixin, Base):
     last_event_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    location: Mapped[str | None] = mapped_column(String(200))
     notes: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     job_posting: Mapped[JobPosting] = relationship()

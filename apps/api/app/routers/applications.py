@@ -11,6 +11,7 @@ from app.schemas import (
     ApplicationDetail,
     ApplicationOut,
     ApplicationPage,
+    ApplicationQuery,
     ApplicationStatus,
     ApplicationUpdate,
     StatusChange,
@@ -32,12 +33,10 @@ def create_application(
 def list_applications(
     user: CurrentUserDep,
     session: SessionDep,
-    status: ApplicationStatus | None = None,
-    cursor: str | None = None,
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    query: Annotated[ApplicationQuery, Query()],
 ) -> ApplicationPage:
     items, next_cursor = service.list_applications(
-        session, user, status=status, cursor=cursor, limit=limit
+        session, user, query, cursor=query.cursor, limit=query.limit
     )
     return ApplicationPage(
         items=[ApplicationOut.model_validate(application) for application in items],

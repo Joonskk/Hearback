@@ -31,6 +31,7 @@ export function ApplicationView({
             <p className="mt-1 text-lg text-muted">{application.title}</p>
             <p className="mt-1 text-sm text-muted">
               Applied {formatDate(application.applied_at)}
+              {application.location !== null && ` · ${application.location}`}
               {application.source !== "manual" &&
                 ` · ${jobSourceLabel(application.source)}`}
             </p>

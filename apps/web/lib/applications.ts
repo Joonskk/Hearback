@@ -10,6 +10,7 @@ export type Application = {
   source: string;
   applied_at: string;
   last_event_at: string;
+  location: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
