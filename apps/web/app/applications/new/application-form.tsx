@@ -41,6 +41,16 @@ export function ApplicationForm() {
         />
       </Field>
 
+      <Field label="Location" hint="Optional" error={errors.location}>
+        <input
+          name="location"
+          defaultValue={values.location}
+          maxLength={200}
+          placeholder="San Jose, CA"
+          className={field}
+        />
+      </Field>
+
       <Field label="Job posting URL" hint="Optional" error={errors.url}>
         <input
           name="url"

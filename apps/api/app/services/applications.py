@@ -1,12 +1,13 @@
 """Database work for applications. Routers call these; they never build queries themselves."""
 
 import base64
+import re
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
-from sqlalchemy import case, func, select, tuple_
+from sqlalchemy import ColumnElement, Select, case, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import InstrumentedAttribute, Session, selectinload
 
 from app.errors import APIError
 from app.knowledge import indexing
@@ -19,7 +20,7 @@ from app.models import (
     JobPosting,
     User,
 )
-from app.schemas import ApplicationCreate, ApplicationUpdate, StatusChange
+from app.schemas import ApplicationCreate, ApplicationFilters, ApplicationUpdate, StatusChange
 from app.state_machine import can_transition
 
 
@@ -56,7 +57,9 @@ def create_application(
     session: Session, embedder: Embedder, user: User, data: ApplicationCreate
 ) -> Application:
     posting = _find_or_create_posting(session, data)
-    application = Application(user_id=user.id, job_posting=posting, notes=data.notes)
+    application = Application(
+        user_id=user.id, job_posting=posting, location=data.location, notes=data.notes
+    )
     if data.applied_at is not None:
         application.applied_at = data.applied_at
     application.events.append(
@@ -180,23 +183,68 @@ def _decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
         raise APIError(422, "invalid_cursor", "Invalid cursor") from exc
 
 
+def _contains_word(column: InstrumentedAttribute, words: str) -> ColumnElement[bool]:
+    """Whether the text has these exact words, in upper or lower case.
+
+    "Java" must not match "JavaScript", and "C" must not match "C++" or "C#".
+    """
+    return column.regexp_match(rf"(?<!\w){re.escape(words)}(?![\w+#])", flags="i")
+
+
+def _matching(user: User, filters: ApplicationFilters) -> Select[tuple[Application]]:
+    """The user's applications that pass every filter, in no particular order."""
+    conditions: list[ColumnElement[bool]] = [Application.user_id == user.id]
+    if filters.status is not None:
+        conditions.append(Application.status == filters.status)
+    if filters.company is not None:
+        conditions.append(Company.name.icontains(filters.company, autoescape=True))
+    if filters.location is not None:
+        conditions.append(_contains_word(Application.location, filters.location))
+    if filters.mentions is not None:
+        conditions.append(
+            or_(
+                _contains_word(JobPosting.title, filters.mentions),
+                _contains_word(JobPosting.description, filters.mentions),
+                _contains_word(Application.notes, filters.mentions),
+            )
+        )
+    if filters.applied_from is not None:
+        first_moment = datetime.combine(filters.applied_from, time.min, UTC)
+        conditions.append(Application.applied_at >= first_moment)
+    if filters.applied_to is not None:
+        last_moment = datetime.combine(filters.applied_to, time.max, UTC)
+        conditions.append(Application.applied_at <= last_moment)
+    if filters.quiet_for_days is not None:
+        # last_event_at starts as the day the user logged the job, which can be long
+        # after they applied. Until the status changes, count from applied_at instead.
+        quiet_since = case(
+            (Application.status == "applied", Application.applied_at),
+            else_=Application.last_event_at,
+        )
+        cutoff = datetime.now(UTC) - timedelta(days=filters.quiet_for_days)
+        conditions.append(quiet_since <= cutoff)
+    return (
+        select(Application)
+        .join(Application.job_posting)
+        .join(JobPosting.company)
+        .where(*conditions)
+    )
+
+
 def list_applications(
     session: Session,
     user: User,
+    filter: ApplicationFilters,
     *,
-    status: str | None = None,
     cursor: str | None = None,
     limit: int = 20,
 ) -> tuple[list[Application], str | None]:
     query = (
-        select(Application)
-        .where(Application.user_id == user.id)
+        _matching(user, filter)
         .options(selectinload(Application.job_posting).selectinload(JobPosting.company))
         .order_by(Application.applied_at.desc(), Application.id.desc())
         .limit(limit + 1)
     )
-    if status is not None:
-        query = query.where(Application.status == status)
     if cursor is not None:
         applied_at, last_id = _decode_cursor(cursor)
         query = query.where(
@@ -207,6 +255,19 @@ def list_applications(
     items = rows[:limit]
     next_cursor = _encode_cursor(items[-1]) if len(rows) > limit else None
     return items, next_cursor
+
+
+def count_matching(session: Session, user: User, filters: ApplicationFilters) -> int:
+    """How many applications match, on all pages together."""
+    matching = _matching(user, filters).subquery()
+    return session.scalar(select(func.count()).select_from(matching)) or 0
+
+
+def count_without_location(session: Session, user: User, filters: ApplicationFilters) -> int:
+    """How many match the other filters but have no location, so nobody can say if they fit."""
+    other_filters = filters.model_copy(update={"location": None})
+    unknown = _matching(user, other_filters).where(Application.location.is_(None)).subquery()
+    return session.scalar(select(func.count()).select_from(unknown)) or 0
 
 
 def count_applications(session: Session, user: User) -> dict[str, int]:
@@ -233,43 +294,3 @@ def recent_applications(session: Session, user: User, *, limit: int) -> list[App
         .limit(limit)
     )
     return list(session.scalars(query))
-
-
-def find_applications(
-    session: Session,
-    user: User,
-    *,
-    company: str | None = None,
-    status: str | None = None,
-    quiet_for_days: int | None = None,
-    limit: int,
-) -> tuple[list[Application], int]:
-    """The newest applications that match every given filter, and how many match in total."""
-    conditions = [Application.user_id == user.id]
-    if company is not None:
-        conditions.append(Company.name.icontains(company, autoescape=True))
-    if status is not None:
-        conditions.append(Application.status == status)
-    if quiet_for_days is not None:
-        # last_event_at starts as the day the user logged the job, which can be long
-        # after they applied. Until the status changes, count from applied_at instead.
-        quiet_since = case(
-            (Application.status == "applied", Application.applied_at),
-            else_=Application.last_event_at,
-        )
-        cutoff = datetime.now(UTC) - timedelta(days=quiet_for_days)
-        conditions.append(quiet_since <= cutoff)
-
-    matching = (
-        select(Application)
-        .join(Application.job_posting)
-        .join(JobPosting.company)
-        .where(*conditions)
-    )
-    total = session.scalar(select(func.count()).select_from(matching.subquery()))
-    query = (
-        matching.options(selectinload(Application.job_posting).selectinload(JobPosting.company))
-        .order_by(Application.applied_at.desc(), Application.id.desc())
-        .limit(limit)
-    )
-    return list(session.scalars(query)), total or 0

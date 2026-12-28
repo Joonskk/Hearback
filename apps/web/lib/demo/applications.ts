@@ -186,6 +186,7 @@ function toApplication(sample: Sample): ApplicationDetail {
     status: history[history.length - 1].status,
     company_name: sample.company,
     title: sample.title,
+    location: null,
     url: null,
     source: "manual",
     applied_at: first,

@@ -52,6 +52,7 @@ export async function createApplication(
     source: textField(formData, "source") ?? "manual",
     // Left out when blank, so the API uses "now".
     applied_at: appliedOn === null ? undefined : fromDateInput(appliedOn),
+    location: textField(formData, "location"),
     notes: textField(formData, "notes"),
     description: textField(formData, "description"),
   };
@@ -75,7 +76,12 @@ export async function updateApplication(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const body: { notes: string | null; applied_at?: string } = {
+  const body: {
+    location: string | null;
+    notes: string | null;
+    applied_at?: string;
+  } = {
+    location: textField(formData, "location"),
     notes: textField(formData, "notes"),
   };
   // Only send the date if it changed, so the original time of day is kept.

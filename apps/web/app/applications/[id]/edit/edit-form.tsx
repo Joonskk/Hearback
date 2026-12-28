@@ -43,6 +43,16 @@ export function EditForm({ application }: { application: Application }) {
         />
       </Field>
 
+      <Field label="Location" hint="Optional" error={errors.location}>
+        <input
+          name="location"
+          maxLength={200}
+          placeholder="San Jose, CA"
+          defaultValue={values.location ?? application.location ?? ""}
+          className={field}
+        />
+      </Field>
+
       <Field label="Notes" error={errors.notes}>
         <textarea
           name="notes"
