@@ -1,0 +1,278 @@
+"""The tools the agent can use to read the user's job search.
+
+Each public method is one tool. The model never runs them: it replies with a tool's
+name and arguments, and our code calls the method. The model learns what a tool does
+from the method's name, docstring and argument types, so those are written for the
+model to read.
+
+The user is set by our code when the tools are created. No tool takes a user id, so
+the model has no way to ask for someone else's data.
+"""
+
+import uuid
+from typing import Annotated, Any, Literal
+
+from langchain_core.tools import StructuredTool, ToolException
+from pydantic import Field, ValidationError
+from sqlalchemy.orm import Session
+
+from app.errors import APIError
+from app.knowledge.chunking import chunk_resume
+from app.knowledge.embeddings import Embedder
+from app.knowledge.rerank import Reranker
+from app.knowledge.search import hybrid_search
+from app.models import Application, ApplicationEvent, User
+from app.schemas import ApplicationStatus, ResumeProfile
+from app.services import applications, resumes
+
+# Caps on what one call can return, so a run's cost stays predictable.
+MAX_APPLICATIONS = 50
+MAX_CHUNKS = 8
+MAX_RESUMES = 5
+
+SourceType = Literal["job_posting", "application_note", "resume"]
+# Claude's format for a piece of text it can cite.
+SearchResultBlock = dict[str, Any]
+
+
+class AgentTools:
+    def __init__(
+        self, session: Session, embedder: Embedder, reranker: Reranker, user: User
+    ) -> None:
+        self.session = session
+        self.embedder = embedder
+        self.reranker = reranker
+        self.user = user
+
+    def search_knowledge(
+        self,
+        query: Annotated[
+            str, Field(min_length=1, max_length=500, description="What to look for, in words.")
+        ],
+        source_type: Annotated[
+            SourceType | None,
+            Field(description="Search only this kind of document. Leave out to search all."),
+        ] = None,
+    ) -> list[SearchResultBlock] | str:
+        """Search the text of the user's saved job postings, application notes and resumes.
+
+        Returns the 8 best passages, so it can miss some matches. Use it to find
+        something by meaning or keyword, such as which jobs mention Kafka. To count
+        applications or filter them by company, status or date, use list_applications.
+        """
+        hits = hybrid_search(
+            self.session,
+            self.embedder,
+            self.reranker,
+            self.user,
+            query,
+            source_types=None if source_type is None else (source_type,),
+            limit=MAX_CHUNKS,
+        )
+        if len(hits) == 0:
+            return "Nothing found."
+        return [
+            search_result(
+                source=f"{hit.source_type}:{hit.source_id}",
+                title=with_section(hit.title, hit.section),
+                text=hit.content,
+            )
+            for hit in hits
+        ]
+
+    def list_applications(
+        self,
+        company: Annotated[
+            str | None, Field(min_length=1, description="Part of the company's name.")
+        ] = None,
+        status: ApplicationStatus | None = None,
+        quiet_for_days: Annotated[
+            int | None,
+            Field(
+                ge=0,
+                le=3650,
+                description="Only applications with no news for at least this many days.",
+            ),
+        ] = None,
+    ) -> list[SearchResultBlock]:
+        """List the user's job applications, newest first, with IDs, statuses and dates.
+
+        The first result has the totals: how many match, and how many applications the
+        user has in each status. Shows at most 50 applications. Doesn't include the job
+        description; use get_application for that.
+        """
+        found, total = applications.find_applications(
+            self.session,
+            self.user,
+            company=company,
+            status=status,
+            quiet_for_days=quiet_for_days,
+            limit=MAX_APPLICATIONS,
+        )
+        counts = applications.count_applications(self.session, self.user)
+        by_status = ", ".join(f"{name} {count}" for name, count in counts.items())
+        totals = search_result(
+            source="applications:totals",
+            title="Application totals",
+            text=(
+                f"Matching this request: {total} (showing {len(found)})\n"
+                f"All applications: {sum(counts.values())}\n"
+                f"By status: {by_status}"
+            ),
+        )
+        return [totals, *[application_result(application) for application in found]]
+
+    def get_application(
+        self,
+        application_id: Annotated[
+            uuid.UUID, Field(description="The application's ID, from list_applications.")
+        ],
+    ) -> list[SearchResultBlock]:
+        """Get one application in full: job description, the user's notes and status history."""
+        try:
+            application = applications.get_application(self.session, self.user, application_id)
+        except APIError as exc:
+            raise ToolException(
+                f"No application has the ID {application_id}. Use list_applications to find IDs."
+            ) from exc
+
+        name = application_name(application)
+        posting = application.job_posting
+        history = [event_line(event) for event in application.events]
+        results = [
+            application_result(application),
+            search_result(
+                source=f"application:{application.id}",
+                title=f"{name} · History",
+                text="\n".join(history),
+            ),
+            search_result(
+                source=f"job_posting:{posting.id}",
+                title=name,
+                text=posting.description or "No job description was saved.",
+            ),
+        ]
+        if application.notes:
+            results.append(
+                search_result(
+                    source=f"application_note:{application.id}",
+                    title=f"Notes · {name}",
+                    text=application.notes,
+                )
+            )
+        return results
+
+    def get_resume(
+        self,
+        name: Annotated[
+            str | None,
+            Field(description="Only the resume with this name. Leave out to get all of them."),
+        ] = None,
+    ) -> list[SearchResultBlock] | str:
+        """Read the user's resumes in full: experience, projects, education and skills.
+
+        Returns every resume (at most the 5 newest) unless you give a name. Give one only
+        if the user asked about that resume. The same job is often on several resumes.
+        """
+        saved = resumes.list_resumes(self.session, self.user)
+        if len(saved) == 0:
+            return "The user hasn't uploaded a resume."
+        if name is not None:
+            names = ", ".join(resume.name for resume in saved)
+            saved = [resume for resume in saved if resume.name.lower() == name.strip().lower()]
+            if len(saved) == 0:
+                raise ToolException(f"No resume is named {name}. The user's resumes: {names}")
+
+        results = []
+        for resume in saved[:MAX_RESUMES]:
+            profile = None
+            if resume.parsed_profile is not None:
+                profile = ResumeProfile.model_validate(resume.parsed_profile)
+            for section in chunk_resume(profile, resume.extracted_text):
+                results.append(
+                    search_result(
+                        source=f"resume:{resume.id}",
+                        title=with_section(f"Resume · {resume.name}", section.section),
+                        text=section.content,
+                    )
+                )
+        if len(results) == 0:
+            return "The resume has no readable text."
+        return results
+
+    def as_langchain_tools(self) -> list[StructuredTool]:
+        """The tools in the form LangChain sends to the model.
+
+        A tool's error goes back to the model as text, so it can correct itself and the
+        run goes on.
+        """
+        methods = [
+            self.search_knowledge,
+            self.list_applications,
+            self.get_application,
+            self.get_resume,
+        ]
+        return [
+            StructuredTool.from_function(
+                method,
+                handle_tool_error=True,
+                handle_validation_error=describe_bad_arguments,
+            )
+            for method in methods
+        ]
+
+
+def search_result(source: str, title: str, text: str) -> SearchResultBlock:
+    return {
+        "type": "search_result",
+        "source": source,
+        "title": title,
+        "content": [{"type": "text", "text": text}],
+        "citations": {"enabled": True},
+    }
+
+
+def with_section(title: str, section: str | None) -> str:
+    return title if section is None else f"{title} · {section}"
+
+
+def application_name(application: Application) -> str:
+    posting = application.job_posting
+    return f"{posting.company.name} · {posting.title}"
+
+
+def application_result(application: Application) -> SearchResultBlock:
+    lines = [
+        f"Application ID: {application.id}",
+        f"Status: {application.status}",
+        f"Applied: {application.applied_at:%Y-%m-%d}",
+    ]
+    if application.status != "applied":
+        lines.append(f"Last status change: {application.last_event_at:%Y-%m-%d}")
+    return search_result(
+        source=f"application:{application.id}",
+        title=application_name(application),
+        text="\n".join(lines),
+    )
+
+
+def event_line(event: ApplicationEvent) -> str:
+    """One line of an application's history: '2026-12-01: applied → interview (manual)'."""
+    day = f"{event.occurred_at:%Y-%m-%d}"
+    if event.type == "status_changed":
+        line = f"{day}: {event.from_status} → {event.to_status} ({event.source})"
+    elif event.type == "created":
+        line = f"{day}: added as {event.to_status}"
+    else:
+        line = f"{day}: notes edited"
+    note = event.details.get("note")
+    return line if note is None else f"{line}: {note}"
+
+
+def describe_bad_arguments(error: ValidationError) -> str:
+    """What was wrong with the arguments, in words the model can act on."""
+    problems = []
+    for problem in error.errors():
+        argument = ".".join(str(part) for part in problem["loc"])
+        problems.append(f"{argument}: {problem['msg']}")
+    return "Invalid arguments. " + "; ".join(problems)
