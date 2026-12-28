@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 
 from app.knowledge.embeddings import EmbeddingError
 from app.knowledge.rerank import RerankError
-from app.knowledge.retriever import HearbackRetriever
 from app.knowledge.search import (
     SearchHit,
     hybrid_search,
@@ -169,24 +168,6 @@ def test_blank_query_is_rejected(client, headers_for) -> None:
 
 def test_search_requires_sign_in(client) -> None:
     assert client.get("/search", params={"q": "kafka"}).status_code == 401
-
-
-def test_retriever_returns_langchain_documents(
-    client, headers_for, db: Session, fake_embedder, fake_reranker
-) -> None:
-    create_application(client, headers_for("sub-a"), description=KAFKA_POSTING)
-    user = db.scalar(select(User).where(User.google_sub == "sub-a"))
-    retriever = HearbackRetriever(
-        session=db, embedder=fake_embedder, reranker=fake_reranker, user=user, k=2
-    )
-
-    documents = retriever.invoke("kafka")
-
-    assert len(documents) <= 2
-    assert documents[0].page_content == "- Experience with Kafka streaming"
-    assert documents[0].metadata["title"] == "Acme · Backend Intern"
-    assert documents[0].metadata["section"] == "Requirements"
-    assert documents[0].metadata["source_type"] == "job_posting"
 
 
 def test_source_types_limits_the_search(

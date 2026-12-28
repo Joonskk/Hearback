@@ -2,9 +2,9 @@
 
 import base64
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import case, func, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -233,3 +233,43 @@ def recent_applications(session: Session, user: User, *, limit: int) -> list[App
         .limit(limit)
     )
     return list(session.scalars(query))
+
+
+def find_applications(
+    session: Session,
+    user: User,
+    *,
+    company: str | None = None,
+    status: str | None = None,
+    quiet_for_days: int | None = None,
+    limit: int,
+) -> tuple[list[Application], int]:
+    """The newest applications that match every given filter, and how many match in total."""
+    conditions = [Application.user_id == user.id]
+    if company is not None:
+        conditions.append(Company.name.icontains(company, autoescape=True))
+    if status is not None:
+        conditions.append(Application.status == status)
+    if quiet_for_days is not None:
+        # last_event_at starts as the day the user logged the job, which can be long
+        # after they applied. Until the status changes, count from applied_at instead.
+        quiet_since = case(
+            (Application.status == "applied", Application.applied_at),
+            else_=Application.last_event_at,
+        )
+        cutoff = datetime.now(UTC) - timedelta(days=quiet_for_days)
+        conditions.append(quiet_since <= cutoff)
+
+    matching = (
+        select(Application)
+        .join(Application.job_posting)
+        .join(JobPosting.company)
+        .where(*conditions)
+    )
+    total = session.scalar(select(func.count()).select_from(matching.subquery()))
+    query = (
+        matching.options(selectinload(Application.job_posting).selectinload(JobPosting.company))
+        .order_by(Application.applied_at.desc(), Application.id.desc())
+        .limit(limit)
+    )
+    return list(session.scalars(query)), total or 0
