@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter
 
 from app.agent import runs
@@ -8,7 +10,14 @@ from app.db import SessionDep
 from app.errors import APIError
 from app.knowledge.embeddings import EmbedderDep
 from app.knowledge.rerank import RerankerDep
-from app.schemas import AgentRequest, AgentResponse, AgentSource, JobListBlock
+from app.schemas import (
+    AgentRequest,
+    AgentResponse,
+    AgentSource,
+    JobListBlock,
+    StatusProposalBlock,
+)
+from app.services import proposals
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -31,12 +40,29 @@ def ask_agent(
         raise APIError(
             503, "agent_failed", "The AI service couldn't answer right now. Try again later."
         ) from exc
-    runs.finish_run(session, run, result, tools.shown_lists)
+    runs.finish_run(session, run, result, tools.shown_lists, tools.proposals)
 
     return AgentResponse(
         conversation_id=run.conversation_id,
         answer=result.answer,
         sources=[AgentSource.model_validate(source) for source in result.sources],
-        blocks=[JobListBlock.model_validate(shown) for shown in tools.shown_lists],
+        blocks=[
+            *[JobListBlock.model_validate(shown) for shown in tools.shown_lists],
+            *[StatusProposalBlock.model_validate(proposal) for proposal in tools.proposals],
+        ],
         stopped_early=result.stopped_early,
     )
+
+
+@router.post("/proposals/{proposal_id}/approve")
+def approve_proposal(
+    proposal_id: uuid.UUID, user: CurrentUserDep, session: SessionDep
+) -> StatusProposalBlock:
+    return StatusProposalBlock.model_validate(proposals.approve(session, user, proposal_id))
+
+
+@router.post("/proposals/{proposal_id}/dismiss")
+def dismiss_proposal(
+    proposal_id: uuid.UUID, user: CurrentUserDep, session: SessionDep
+) -> StatusProposalBlock:
+    return StatusProposalBlock.model_validate(proposals.dismiss(session, user, proposal_id))

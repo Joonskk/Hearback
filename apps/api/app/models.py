@@ -28,7 +28,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 # Allowed values live in Python so the API, the state machine and the CHECK
 # constraints all share one list.
 APPLICATION_STATUSES = ("applied", "assessment", "interview", "offer", "rejected", "stale")
-EVENT_SOURCES = ("manual", "extension", "email", "system")
+EVENT_SOURCES = ("manual", "extension", "email", "system", "agent")
+PROPOSAL_DECISIONS = ("approved", "dismissed")
 EVENT_TYPES = ("created", "status_changed", "note")
 JOB_SOURCES = ("greenhouse", "lever", "ashby", "workday", "manual", "other")
 PARSE_STATUSES = ("pending", "parsed", "failed")
@@ -302,6 +303,7 @@ class AgentRun(Base):
     shown_lists: Mapped[list | None] = mapped_column(JSONB)
 
     steps: Mapped[list["AgentStep"]] = relationship(order_by="AgentStep.position")
+    proposals: Mapped[list["AgentProposal"]] = relationship(order_by="AgentProposal.position")
 
     __table_args__ = (
         Index("ix_agent_runs_user_created", "user_id", "created_at"),
@@ -323,3 +325,25 @@ class AgentStep(Base):
     failed: Mapped[bool] = mapped_column(Boolean)
 
     __table_args__ = (UniqueConstraint("run_id", "position"),)
+
+
+class AgentProposal(Base):
+    """A status change the agent suggested. Nothing changes until the user approves it."""
+
+    __tablename__ = "agent_proposals"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("agent_runs.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    from_status: Mapped[str] = mapped_column(String(20))
+    to_status: Mapped[str] = mapped_column(String(20))
+    decision: Mapped[str | None] = mapped_column(String(20))  # empty until the user decides
+    application: Mapped[Application] = relationship()
+
+    __table_args__ = (
+        CheckConstraint(_in_list("decision", PROPOSAL_DECISIONS), name="decision_valid"),
+        UniqueConstraint("run_id", "position"),
+    )

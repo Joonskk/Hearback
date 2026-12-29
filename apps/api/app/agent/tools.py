@@ -1,4 +1,4 @@
-"""The tools the agent can use to read the user's job search.
+"""The tools the agent can use: reading the user's job search, and suggesting a change.
 
 Each public method is one tool. The model never runs them: it replies with a tool's
 name and arguments, and our code calls the method. The model learns what a tool does
@@ -23,9 +23,10 @@ from app.knowledge.chunking import chunk_resume
 from app.knowledge.embeddings import Embedder
 from app.knowledge.rerank import Reranker
 from app.knowledge.search import hybrid_search
-from app.models import Application, ApplicationEvent, User
+from app.models import AgentProposal, Application, ApplicationEvent, User
 from app.schemas import ApplicationFilters, ApplicationStatus, ResumeProfile
 from app.services import applications, resumes
+from app.state_machine import can_transition
 
 # Caps on what one call can return, so a run's cost stays predictable.
 MAX_APPLICATIONS = 20
@@ -57,6 +58,7 @@ class AgentTools:
         self.reranker = reranker
         self.user = user
         self.shown_lists: list[JobList] = []
+        self.proposals: list[AgentProposal] = []
 
     def search_knowledge(
         self,
@@ -210,12 +212,7 @@ class AgentTools:
         ],
     ) -> list[SearchResultBlock]:
         """Get one application in full: job description, the user's notes and status history."""
-        try:
-            application = applications.get_application(self.session, self.user, application_id)
-        except APIError as exc:
-            raise ToolException(
-                f"No application has the ID {application_id}. Use list_applications to find IDs."
-            ) from exc
+        application = self._find_application(application_id)
 
         name = application_name(application)
         posting = application.job_posting
@@ -281,6 +278,47 @@ class AgentTools:
             return "The resume has no readable text."
         return results
 
+    def propose_status_change(
+        self,
+        application_id: Annotated[
+            uuid.UUID, Field(description="The application's ID, from list_applications.")
+        ],
+        to_status: Annotated[ApplicationStatus, Field(description="The new status.")],
+    ) -> str:
+        """Suggest a new status for one application, such as interview after an invitation.
+
+        This doesn't change anything. The page shows the suggestion below your answer with
+        an Approve button, and the status changes only if the user presses it. Use it only
+        when the user tells you about news or asks for the change.
+        """
+        application = self._find_application(application_id)
+        result = can_transition(application.status, to_status, source="agent")
+        if not result.allowed:
+            raise ToolException(
+                f"You can't suggest a change from {application.status} to {to_status}. "
+                "The user can correct a status on the application's own page."
+            )
+        self.proposals.append(
+            AgentProposal(
+                position=len(self.proposals) + 1,
+                application=application,
+                from_status=application.status,
+                to_status=to_status,
+            )
+        )
+        return (
+            f"Suggested: {application_name(application)}, {application.status} → {to_status}. "
+            "Nothing has changed yet. The user has to approve it below your answer."
+        )
+
+    def _find_application(self, application_id: uuid.UUID) -> Application:
+        try:
+            return applications.get_application(self.session, self.user, application_id)
+        except APIError as exc:
+            raise ToolException(
+                f"No application has the ID {application_id}. Use list_applications to find IDs."
+            ) from exc
+
     def as_langchain_tools(self) -> list[StructuredTool]:
         """The tools in the form LangChain sends to the model.
 
@@ -292,6 +330,7 @@ class AgentTools:
             self.list_applications,
             self.get_application,
             self.get_resume,
+            self.propose_status_change,
         ]
         return [
             StructuredTool.from_function(

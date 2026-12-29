@@ -92,39 +92,45 @@ def get_application(
     return application
 
 
-def change_status(
-    session: Session, user: User, application_id: uuid.UUID, data: StatusChange
-) -> Application:
-    application = get_application(session, user, application_id, for_update=True)
-
-    result = can_transition(application.status, data.to_status, source="manual")
+def set_status(
+    application: Application, to_status: str, *, source: str, note: str | None = None
+) -> None:
+    """Move to another status and add it to the history. The caller commits."""
+    result = can_transition(application.status, to_status, source)
     if not result.allowed:
         raise APIError(
             409,
             "invalid_transition",
-            f"Can't move from {application.status} to {data.to_status}",
+            f"Can't move from {application.status} to {to_status}",
         )
 
     details: dict = {}
     if result.correction:
         details["correction"] = True
-    if data.note:
-        details["note"] = data.note
+    if note:
+        details["note"] = note
 
     now = datetime.now(UTC)
     application.events.append(
         ApplicationEvent(
             type="status_changed",
             from_status=application.status,
-            to_status=data.to_status,
-            source="manual",
+            to_status=to_status,
+            source=source,
             occurred_at=now,
             details=details,
         )
     )
-    application.status = data.to_status
+    application.status = to_status
     application.last_event_at = now
     application.updated_at = now
+
+
+def change_status(
+    session: Session, user: User, application_id: uuid.UUID, data: StatusChange
+) -> Application:
+    application = get_application(session, user, application_id, for_update=True)
+    set_status(application, data.to_status, source="manual", note=data.note)
     session.commit()
     session.refresh(application)
     return application
@@ -250,7 +256,6 @@ def list_applications(
     else:
         query = query.order_by(Application.applied_at.desc(), Application.id.desc())
     if cursor is not None:
-        applied_at, last_id = _decode_cursor(cursor)
         position = tuple_(Application.applied_at, Application.id)
         last_seen = tuple_(*_decode_cursor(cursor))
         query = query.where(position > last_seen if oldest_first else position < last_seen)
