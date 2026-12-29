@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import AliasPath, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
@@ -321,9 +321,19 @@ class StatusProposalBlock(BaseModel):
     decision: Literal["approved", "dismissed"] | None
 
 
+class AgentStepOut(BaseModel):
+    """A tool call the agent made on the way to its answer."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    tool: str
+    arguments: dict[str, Any]
+
+
 class AgentResponse(BaseModel):
     conversation_id: uuid.UUID
     answer: str
+    steps: list[AgentStepOut]
     sources: list[AgentSource]  # sources[0] is [1] in the answer
     blocks: list[JobListBlock | StatusProposalBlock]
     stopped_early: bool

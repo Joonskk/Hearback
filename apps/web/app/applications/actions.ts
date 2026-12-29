@@ -7,10 +7,10 @@ import { apiFetch } from "@/lib/api";
 import {
   applicationsPath,
   type ApplicationPage,
+  type ApplicationQuery,
   fromDateInput,
 } from "@/lib/applications";
 import { type FormState, formStateFrom } from "@/lib/form-state";
-import type { Status } from "@/lib/status";
 
 /** Reads a text field; an empty box becomes null. */
 function textField(formData: FormData, name: string): string | null {
@@ -34,10 +34,9 @@ function submittedValues(formData: FormData): Record<string, string> {
 
 /** Called from the browser's "Load more" button; runs on the server. */
 export async function loadMoreApplications(
-  status: Status | undefined,
-  cursor: string,
+  query: ApplicationQuery,
 ): Promise<ApplicationPage> {
-  return apiFetch<ApplicationPage>(applicationsPath(status, cursor));
+  return apiFetch<ApplicationPage>(applicationsPath(query));
 }
 
 export async function createApplication(

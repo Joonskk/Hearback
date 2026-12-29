@@ -14,6 +14,7 @@ from app.schemas import (
     AgentRequest,
     AgentResponse,
     AgentSource,
+    AgentStepOut,
     JobListBlock,
     StatusProposalBlock,
 )
@@ -45,6 +46,7 @@ def ask_agent(
     return AgentResponse(
         conversation_id=run.conversation_id,
         answer=result.answer,
+        steps=[AgentStepOut.model_validate(step) for step in run.steps],
         sources=[AgentSource.model_validate(source) for source in result.sources],
         blocks=[
             *[JobListBlock.model_validate(shown) for shown in tools.shown_lists],

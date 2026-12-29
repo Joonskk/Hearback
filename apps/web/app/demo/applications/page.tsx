@@ -36,7 +36,7 @@ async function ApplicationList({
       <ApplicationRows
         initialItems={demoApplications(status)}
         initialCursor={null}
-        status={status}
+        query={{ status }}
         base={DEMO}
       />
     </>

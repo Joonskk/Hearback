@@ -198,12 +198,15 @@ class AgentTools:
         if location is not None:
             unknown = applications.count_without_location(self.session, self.user, filters)
             lines.append(f"Not checked, because no location is saved: {unknown}")
-        if next_cursor is not None:
-            lines.append(f"Cursor for the next ones: {next_cursor}")
         totals = search_result(
             source="applications:totals", title="Application totals", text="\n".join(lines)
         )
-        return [totals, *[application_result(application) for application in found]]
+        results = [totals, *[application_result(application) for application in found]]
+        if next_cursor is not None:
+            # On its own, so the page never shows the cursor as part of a source.
+            text = f"Cursor for the next ones: {next_cursor}"
+            results.append(search_result(source="applications:next", title="Next page", text=text))
+        return results
 
     def get_application(
         self,

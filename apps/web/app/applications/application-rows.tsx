@@ -7,13 +7,16 @@ import { loadMoreApplications } from "@/app/applications/actions";
 import { StatusBadge } from "@/app/applications/status-badge";
 import { CompanyTile } from "@/components/company-tile";
 import { secondaryButton } from "@/components/styles";
-import { type Application, formatDate } from "@/lib/applications";
-import type { Status } from "@/lib/status";
+import {
+  type Application,
+  type ApplicationQuery,
+  formatDate,
+} from "@/lib/applications";
 
 type Props = {
   initialItems: Application[];
   initialCursor: string | null;
-  status: Status | undefined;
+  query: ApplicationQuery;
   /** Goes in front of every link. "/demo" in the demo. */
   base?: string;
 };
@@ -21,7 +24,7 @@ type Props = {
 export function ApplicationRows({
   initialItems,
   initialCursor,
-  status,
+  query,
   base = "",
 }: Props) {
   const [items, setItems] = useState(initialItems);
@@ -42,7 +45,7 @@ export function ApplicationRows({
       return;
     }
     startTransition(async () => {
-      const page = await loadMoreApplications(status, cursor);
+      const page = await loadMoreApplications({ ...query, cursor });
       setItems((current) => [...current, ...page.items]);
       setCursor(page.next_cursor);
     });

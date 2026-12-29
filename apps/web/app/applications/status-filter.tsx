@@ -40,7 +40,7 @@ export function StatusFilter({
         return (
           <Link
             key={option.label}
-            href={`${base}${applicationsPath(option.status)}`}
+            href={`${base}${applicationsPath({ status: option.status })}`}
             aria-current={active ? "page" : undefined}
             className={`rounded-full border px-3.5 py-1.5 ${
               active

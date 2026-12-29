@@ -14,8 +14,15 @@ test("applicationsPath with no filters", () => {
 });
 
 test("applicationsPath with status and cursor", () => {
-  expect(applicationsPath("interview", "abc=")).toBe(
+  expect(applicationsPath({ status: "interview", cursor: "abc=" })).toBe(
     "/applications?status=interview&cursor=abc%3D",
+  );
+});
+
+test("applicationsPath leaves out filters that aren't set", () => {
+  const filters = { status: null, mentions: "C++", quiet_for_days: 0 };
+  expect(applicationsPath({ ...filters, oldest_first: true })).toBe(
+    "/applications?mentions=C%2B%2B&quiet_for_days=0&oldest_first=true",
   );
 });
 

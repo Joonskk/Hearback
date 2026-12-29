@@ -192,7 +192,9 @@ def test_long_lists_come_20_at_a_time(client, headers_for, call) -> None:
     assert "Matching this request: 25 (showing 20)" in text_of(first)
     assert "Matching this request: 25 (showing 5)" in text_of(second)
     assert "Cursor" not in text_of(second)
-    shown = titles(first)[1:] + titles(second)[1:]  # the totals come first
+    # The totals come first, and the cursor last.
+    assert titles(first)[-1] == "Next page"
+    shown = titles(first)[1:-1] + titles(second)[1:]
     assert set(shown) == {f"Acme · Intern {n}" for n in range(25)}
 
 

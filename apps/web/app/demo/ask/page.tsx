@@ -14,10 +14,10 @@ export default function DemoAskPage({ searchParams }: PageProps<"/demo/ask">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <div>
-        <h1 className="text-4xl">Ask</h1>
+        <h1 className="text-4xl">Ask Hearback</h1>
         <p className="mt-2 text-muted">
           Pick a question to see a saved answer. With an account, you can ask
-          anything about your own postings, notes and resumes.
+          anything about your own job search, and follow up.
         </p>
       </div>
       <QuestionLinks questions={DEMO_QUESTIONS} base={DEMO} />
@@ -40,10 +40,10 @@ async function SavedAnswer({
   }
 
   return (
-    // key: a new question starts with its sources closed again.
+    // key: a new question starts with its details closed again.
     <div key={question} className="flex flex-col gap-6">
       <Question text={question} />
-      <Answer response={response} />
+      <Answer response={response} base={DEMO} />
     </div>
   );
 }
