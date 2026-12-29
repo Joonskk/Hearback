@@ -42,7 +42,7 @@ export function StatusCard({
         {STATUSES.map((status) => (
           <li key={status}>
             <Link
-              href={`${base}${applicationsPath(status)}`}
+              href={`${base}${applicationsPath({ status })}`}
               className="block rounded-xl border border-transparent bg-panel p-3 hover:border-line"
             >
               <span className="flex items-center gap-1.5 text-xs text-muted sm:text-sm">

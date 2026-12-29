@@ -1,29 +1,12 @@
-/** One source under an answer (mirrors AskSource in the API). */
-export type AskSource = {
-  number: number;
-  chunk_id: string;
-  source_type: "job_posting" | "resume" | "application_note";
-  source_id: string;
-  title: string;
-  section: string | null;
-  content: string;
-  score: number;
-};
+import type { Source } from "@/lib/agent";
 
-/** POST /ask (mirrors AskResponse). */
-export type AskResponse = {
-  answer: string;
-  found: boolean;
-  sources: AskSource[];
-};
-
-/** Same limit as the API (AskRequest). */
+/** Same limit as the API (AgentRequest). */
 export const MAX_QUESTION_LENGTH = 500;
 
 export const EXAMPLE_QUESTIONS = [
-  "Which jobs I applied to use Python?",
+  "Show me every job that uses Python",
+  "Which applications have had no news for a month?",
   "What do my notes say about recruiter calls?",
-  "Which of my projects used a database?",
 ];
 
 /** The Ask page with this question filled in: "/ask?q=Which+jobs..." */
@@ -87,27 +70,31 @@ export function answerBlocks(answer: string): AnswerBlock[] {
   return blocks;
 }
 
-const SOURCE_TYPE_LABELS: Record<AskSource["source_type"], string> = {
+const SOURCE_LABELS: Record<string, string> = {
+  application: "Your application",
+  applications: "Your applications",
+  application_note: "Your notes",
   job_posting: "Job posting",
   resume: "Resume",
-  application_note: "Your notes",
 };
 
 /** What a source card shows: "NovaPay", then "Job posting · Backend Engineer Intern". */
-export function describeSource(source: AskSource): {
+export function describeSource(source: Source): {
   heading: string;
   detail: string;
+  isCompany: boolean;
 } {
+  const [kind] = source.source.split(":");
   // Titles look like "NovaPay · Backend Engineer Intern", "Resume · SWE resume"
   // and "Notes · NovaPay · Backend Engineer Intern".
   const parts = source.title.split(" · ");
-  if (source.source_type !== "job_posting") {
+  if (kind === "resume" || kind === "application_note") {
     parts.shift(); // the label below already says "Resume" or "Your notes"
   }
   const [heading, ...rest] = parts;
-  const detail = [SOURCE_TYPE_LABELS[source.source_type], ...rest];
-  if (source.section !== null) {
-    detail.push(source.section);
-  }
-  return { heading, detail: detail.join(" · ") };
+  return {
+    heading,
+    detail: [SOURCE_LABELS[kind] ?? kind, ...rest].join(" · "),
+    isCompany: kind !== "resume" && kind !== "applications",
+  };
 }

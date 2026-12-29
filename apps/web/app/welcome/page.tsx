@@ -24,19 +24,19 @@ export const metadata: Metadata = {
 
 const GITHUB_URL = "https://github.com/Joonskk/Hearback";
 
-// From evals/RESULTS.md and evals/ANSWERS.md in the API.
+// From evals/RESULTS.md and evals/AGENT.md in the API.
 const RESULTS = [
   {
     number: "96%",
     text: "of questions rank the right source first, up from 63% with keyword search alone",
   },
   {
-    number: "70 of 70",
-    text: "answerable questions answered with the right source cited",
+    number: "44 of 44",
+    text: "test conversations handled correctly, with follow-ups and typos",
   },
   {
     number: "10 of 10",
-    text: "unanswerable questions met with “not found” instead of a guess",
+    text: "hidden instructions in postings and notes ignored by the agent",
   },
 ];
 
@@ -88,8 +88,9 @@ export default function WelcomePage() {
               Ask your job search anything.
             </h1>
             <p className="mt-6 text-lg text-muted">
-              Hearback keeps your postings, notes and resumes in one place, then
-              answers questions about them and shows you the source.
+              Hearback keeps your postings, notes and resumes in one place. Its
+              AI agent answers questions about them, shows its sources, and
+              suggests status updates for you to approve.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className={`${primaryButton} ${large}`}>

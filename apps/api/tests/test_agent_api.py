@@ -54,6 +54,7 @@ def test_answers_with_sources(client, headers_for, fake_agent_model):
     body = ask(client, headers, "What jobs do I have?").json()
     assert body["answer"] == "One, at Acme.[1]"
     assert body["sources"][0]["title"] == "Acme 0 · SWE Intern"
+    assert body["steps"] == [{"tool": "list_applications", "arguments": {}}]
     assert body["blocks"] == []  # Claude only looked at the list
     assert body["stopped_early"] is False
 

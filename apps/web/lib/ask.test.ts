@@ -3,7 +3,6 @@ import { expect, test } from "vitest";
 import {
   answerBlocks,
   askPath,
-  type AskSource,
   describeSource,
   MAX_QUESTION_LENGTH,
   parseQuestion,
@@ -37,43 +36,56 @@ test("splitCitations of an empty answer is empty", () => {
   expect(splitCitations("")).toEqual([]);
 });
 
-const source: AskSource = {
-  number: 1,
-  chunk_id: "c1",
-  source_type: "job_posting",
-  source_id: "p1",
-  title: "NovaPay · Backend Engineer Intern",
-  section: "Requirements",
-  content: "Python or Go",
-  score: 0.9,
-};
-
 test("describeSource shows the company first, then the kind of document", () => {
-  expect(describeSource(source)).toEqual({
+  expect(
+    describeSource({
+      source: "job_posting:p1",
+      title: "NovaPay · Backend Engineer Intern · Requirements",
+      text: "Python or Go",
+    }),
+  ).toEqual({
     heading: "NovaPay",
     detail: "Job posting · Backend Engineer Intern · Requirements",
+    isCompany: true,
   });
 });
 
 test("describeSource doesn't repeat the kind that starts a title", () => {
   expect(
     describeSource({
-      ...source,
-      source_type: "resume",
-      title: "Resume · SWE resume",
-      section: "Experience",
+      source: "resume:r1",
+      title: "Resume · SWE resume · Experience",
+      text: "",
     }),
-  ).toEqual({ heading: "SWE resume", detail: "Resume · Experience" });
+  ).toEqual({
+    heading: "SWE resume",
+    detail: "Resume · Experience",
+    isCompany: false,
+  });
   expect(
     describeSource({
-      ...source,
-      source_type: "application_note",
+      source: "application_note:a1",
       title: "Notes · NovaPay · Backend Engineer Intern",
-      section: null,
+      text: "",
     }),
   ).toEqual({
     heading: "NovaPay",
     detail: "Your notes · Backend Engineer Intern",
+    isCompany: true,
+  });
+});
+
+test("describeSource of the totals isn't a company", () => {
+  expect(
+    describeSource({
+      source: "applications:totals",
+      title: "Application totals",
+      text: "",
+    }),
+  ).toEqual({
+    heading: "Application totals",
+    detail: "Your applications",
+    isCompany: false,
   });
 });
 

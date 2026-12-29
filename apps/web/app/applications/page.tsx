@@ -43,7 +43,7 @@ async function ApplicationList({
   const status = parseStatus((await searchParams).status);
   // Both requests start together, so the page waits for the slower one, not for the sum.
   const [page, counts] = await Promise.all([
-    apiFetch<ApplicationPage>(applicationsPath(status)),
+    apiFetch<ApplicationPage>(applicationsPath({ status })),
     apiFetch<StatusCounts>("/applications/counts"),
   ]);
 
@@ -64,7 +64,7 @@ async function ApplicationList({
         <ApplicationRows
           initialItems={page.items}
           initialCursor={page.next_cursor}
-          status={status}
+          query={{ status }}
         />
       )}
     </>

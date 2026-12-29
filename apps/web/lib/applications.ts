@@ -47,14 +47,30 @@ export function totalCount(counts: StatusCounts): number {
   return Object.values(counts).reduce((sum, count) => sum + count, 0);
 }
 
+/** Which applications to show (mirrors ApplicationFilters in the API). */
+export type ApplicationFilters = {
+  status?: Status | null;
+  company?: string | null;
+  location?: string | null;
+  mentions?: string | null;
+  applied_from?: string | null;
+  applied_to?: string | null;
+  quiet_for_days?: number | null;
+};
+
+/** The query string of GET /applications (mirrors ApplicationQuery in the API). */
+export type ApplicationQuery = ApplicationFilters & {
+  oldest_first?: boolean;
+  cursor?: string;
+};
+
 /** Builds "/applications?status=...&cursor=..." leaving out empty values. */
-export function applicationsPath(status?: Status, cursor?: string): string {
+export function applicationsPath(filters: ApplicationQuery = {}): string {
   const params = new URLSearchParams();
-  if (status !== undefined) {
-    params.set("status", status);
-  }
-  if (cursor !== undefined) {
-    params.set("cursor", cursor);
+  for (const [name, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null) {
+      params.set(name, String(value));
+    }
   }
   const query = params.toString();
   return query === "" ? "/applications" : `/applications?${query}`;
