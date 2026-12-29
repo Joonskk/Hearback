@@ -85,7 +85,8 @@ class AgentTools:
         self,
         status: ApplicationStatus | None = None,
         company: Annotated[
-            str | None, Field(min_length=1, description="Part of the company's name.")
+            str | None,
+            Field(min_length=1, max_length=200, description="Part of the company's name."),
         ] = None,
         location: Annotated[
             str | None,
