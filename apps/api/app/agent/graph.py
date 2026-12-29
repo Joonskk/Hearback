@@ -15,12 +15,12 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, TypedDict
 
 import anthropic
+from fastapi import Depends
 from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
     AIMessage,
     AnyMessage,
-    HumanMessage,
     SystemMessage,
     ToolMessage,
 )
@@ -47,6 +47,8 @@ their saved job applications, job postings, notes and resumes. Today is {today}.
   match. For the best match or what something says, use search_knowledge: it can miss some.
 - A list can be longer than what you were shown. Give the exact total, and never present
   part of a list as all of it.
+- If the list itself is what they asked for, set show_to_user. The page then shows those
+  applications below your answer, so give the total and a short summary, not the list.
 - Say what you couldn't check, such as applications with no location saved.
 - If a name looks misspelled and finds nothing, try the likely spelling and say so.
 - "My jobs" and "jobs I applied to" mean applications. Resumes describe their past work.
@@ -121,10 +123,11 @@ class Agent:
         graph.add_edge("tools", "model")
         self.graph = graph.compile()
 
-    def run(self, question: str) -> AgentResult:
+    def run(self, messages: list[AnyMessage]) -> AgentResult:
+        """Answer the last message. The ones before it are the conversation so far."""
         state = self.graph.invoke(
             {
-                "messages": [HumanMessage(question)],
+                "messages": messages,
                 "model_calls": 0,
                 "cost": 0.0,
                 "started_at": time.monotonic(),
@@ -265,8 +268,8 @@ def answer_parts(reply: AnyMessage) -> list[dict[str, Any]]:
     return [block for block in reply.content if block["type"] == "text"]
 
 
-def create_agent(tools: list[BaseTool]) -> Agent:
-    model = ChatAnthropic(
+def get_agent_model() -> BaseChatModel:
+    return ChatAnthropic(
         model=settings.agent_model,
         api_key=settings.anthropic_api_key,
         max_tokens=4096,
@@ -274,4 +277,10 @@ def create_agent(tools: list[BaseTool]) -> Agent:
         timeout=40.0,
         max_retries=1,
     )
+
+
+AgentModelDep = Annotated[BaseChatModel, Depends(get_agent_model)]
+
+
+def create_agent(model: BaseChatModel, tools: list[BaseTool]) -> Agent:
     return Agent(model, tools, PRICES[settings.agent_model])

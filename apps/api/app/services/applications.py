@@ -236,20 +236,24 @@ def list_applications(
     user: User,
     filters: ApplicationFilters,
     *,
+    oldest_first: bool = False,
     cursor: str | None = None,
     limit: int = 20,
 ) -> tuple[list[Application], str | None]:
     query = (
         _matching(user, filters)
         .options(selectinload(Application.job_posting).selectinload(JobPosting.company))
-        .order_by(Application.applied_at.desc(), Application.id.desc())
         .limit(limit + 1)
     )
+    if oldest_first:
+        query = query.order_by(Application.applied_at, Application.id)
+    else:
+        query = query.order_by(Application.applied_at.desc(), Application.id.desc())
     if cursor is not None:
         applied_at, last_id = _decode_cursor(cursor)
-        query = query.where(
-            tuple_(Application.applied_at, Application.id) < tuple_(applied_at, last_id)
-        )
+        position = tuple_(Application.applied_at, Application.id)
+        last_seen = tuple_(*_decode_cursor(cursor))
+        query = query.where(position > last_seen if oldest_first else position < last_seen)
 
     rows = list(session.scalars(query))
     items = rows[:limit]

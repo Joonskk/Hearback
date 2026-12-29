@@ -10,6 +10,7 @@ the model has no way to ask for someone else's data.
 """
 
 import uuid
+from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -36,6 +37,17 @@ SourceType = Literal["job_posting", "application_note", "resume"]
 SearchResultBlock = dict[str, Any]
 
 
+@dataclass
+class JobList:
+    """A list of applications that Claude chose to show on the page."""
+
+    filters: ApplicationFilters
+    oldest_first: bool
+    total: int
+    items: list[Application]
+    next_cursor: str | None
+
+
 class AgentTools:
     def __init__(
         self, session: Session, embedder: Embedder, reranker: Reranker, user: User
@@ -44,6 +56,7 @@ class AgentTools:
         self.embedder = embedder
         self.reranker = reranker
         self.user = user
+        self.shown_lists: list[JobList] = []
 
     def search_knowledge(
         self,
@@ -121,17 +134,32 @@ class AgentTools:
                 description="Only applications with no news for at least this many days.",
             ),
         ] = None,
+        oldest_first: Annotated[
+            bool, Field(description="Start from the oldest application instead of the newest.")
+        ] = False,
+        limit: Annotated[
+            int, Field(ge=1, le=MAX_APPLICATIONS, description="How many to return.")
+        ] = MAX_APPLICATIONS,
         cursor: Annotated[
             str | None,
-            Field(description="Only to show more: the cursor from the last call, same filters."),
+            Field(description="Only to get more: the last call's cursor, same filters and order."),
         ] = None,
+        show_to_user: Annotated[
+            bool,
+            Field(
+                description=(
+                    "Show this list on the page, below your answer. Use it when the list "
+                    "itself is what the user asked for, not when you only need to look."
+                )
+            ),
+        ] = False,
     ) -> list[SearchResultBlock]:
-        """List the user's job applications, newest first. Finds every match, unlike a search.
+        """List the user's job applications. Finds every match, unlike a search.
 
         Use it when the user asks for all, every or how many. Filters are combined with
         AND. The first result has the exact total and how many applications the user has
-        in each status. Shows 20 at a time. Doesn't include the job description; use
-        get_application for that.
+        in each status. Returns at most 20 at a time. Doesn't include the job
+        description; use get_application for that.
         """
 
         filters = ApplicationFilters(
@@ -145,12 +173,19 @@ class AgentTools:
         )
         try:
             found, next_cursor = applications.list_applications(
-                self.session, self.user, filters, cursor=cursor, limit=MAX_APPLICATIONS
+                self.session,
+                self.user,
+                filters,
+                oldest_first=oldest_first,
+                cursor=cursor,
+                limit=limit,
             )
         except APIError as exc:
             raise ToolException("That cursor isn't valid. Call again without one.") from exc
 
         total = applications.count_matching(self.session, self.user, filters)
+        if show_to_user and len(found) > 0:
+            self.shown_lists.append(JobList(filters, oldest_first, total, found, next_cursor))
         counts = applications.count_applications(self.session, self.user)
         by_status = ", ".join(f"{name} {count}" for name, count in counts.items())
         lines = [
@@ -162,7 +197,7 @@ class AgentTools:
             unknown = applications.count_without_location(self.session, self.user, filters)
             lines.append(f"Not checked, because no location is saved: {unknown}")
         if next_cursor is not None:
-            lines.append(f"Cursor for the next {MAX_APPLICATIONS}: {next_cursor}")
+            lines.append(f"Cursor for the next ones: {next_cursor}")
         totals = search_result(
             source="applications:totals", title="Application totals", text="\n".join(lines)
         )

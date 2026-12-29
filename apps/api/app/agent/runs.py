@@ -1,0 +1,161 @@
+"""Saving the agent's runs, and turning earlier ones into the conversation so far."""
+
+import re
+import uuid
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.agent.graph import AgentResult
+from app.agent.tools import JobList, application_name
+from app.config import settings
+from app.errors import APIError
+from app.models import AgentRun, AgentStep, User
+
+# How much of the earlier conversation Claude reads again: about 8,000 tokens.
+MAX_HISTORY_CHARACTERS = 32_000
+
+
+def start_run(
+    session: Session, user: User, question: str, conversation_id: uuid.UUID | None
+) -> AgentRun:
+    """Save the question before running it, so it counts even if the run fails."""
+    now = datetime.now(UTC)
+    runs_today = session.scalar(
+        select(func.count()).where(
+            AgentRun.user_id == user.id, AgentRun.created_at >= now - timedelta(days=1)
+        )
+    )
+    if runs_today >= settings.agent_daily_limit:
+        raise APIError(
+            429,
+            "agent_limit_reached",
+            f"You've asked {settings.agent_daily_limit} questions in the last 24 hours. "
+            "Try again later.",
+        )
+    if conversation_id is not None and len(earlier_runs(session, user, conversation_id)) == 0:
+        raise APIError(404, "not_found", "Conversation not found")
+
+    run = AgentRun(
+        user_id=user.id,
+        conversation_id=conversation_id or uuid.uuid4(),
+        created_at=now,
+        question=question,
+        model=settings.agent_model,
+    )
+    session.add(run)
+    session.commit()
+    return run
+
+
+def earlier_runs(session: Session, user: User, conversation_id: uuid.UUID) -> list[AgentRun]:
+    """The conversation's answered questions, oldest first."""
+    query = (
+        select(AgentRun)
+        .where(
+            AgentRun.user_id == user.id,
+            AgentRun.conversation_id == conversation_id,
+            AgentRun.answer.is_not(None),
+        )
+        .order_by(AgentRun.created_at)
+    )
+    return list(session.scalars(query))
+
+
+def conversation(session: Session, user: User, run: AgentRun) -> list[AnyMessage]:
+    """What Claude reads: earlier questions and answers as text, then the new question.
+
+    Earlier tool results are left out, because they're long and may be out of date.
+    """
+    messages: list[AnyMessage] = []
+    shown = ""  # goes with the next question, since the user has seen it by then
+    for earlier in recent_enough(earlier_runs(session, user, run.conversation_id)):
+        messages.append(HumanMessage(shown + earlier.question))
+        messages.append(AIMessage(without_marks(earlier.answer)))
+        shown = describe_shown(earlier.shown_lists or [])
+    messages.append(HumanMessage(shown + run.question))
+    return messages
+
+
+def recent_enough(runs: list[AgentRun]) -> list[AgentRun]:
+    """The newest runs that fit in the limit, still oldest first."""
+    kept: list[AgentRun] = []
+    characters = 0
+    for run in reversed(runs):
+        characters += (
+            len(run.question) + len(run.answer) + len(describe_shown(run.shown_lists or []))
+        )
+        if characters > MAX_HISTORY_CHARACTERS:
+            break
+        kept.append(run)
+    kept.reverse()
+    return kept
+
+
+def without_marks(answer: str) -> str:
+    """The answer without [1], [2]...: their sources aren't in the conversation anymore."""
+    return re.sub(r"\[\d+\]", "", answer)
+
+
+def describe_shown(shown_lists: list[dict[str, Any]]) -> str:
+    """The lists the page showed below an answer, in words for Claude."""
+    text = ""
+    for shown in shown_lists:
+        text += f"(The page showed this list of {shown['total']} applications. "
+        text += f"Filters: {shown['filters']}. Oldest first: {shown['oldest_first']}. "
+        text += f"Cursor for the next ones: {shown['next_cursor']}.\n"
+        for number, item in enumerate(shown["items"], start=1):
+            text += f"{number}. {item['name']}, application ID {item['id']}\n"
+        text += ")\n\n"
+    return text
+
+
+def finish_run(
+    session: Session, run: AgentRun, result: AgentResult, shown_lists: list[JobList]
+) -> None:
+    run.answer = result.answer
+    run.model_calls = result.model_calls
+    run.cost = Decimal(str(result.cost))
+    run.stopped_early = result.stopped_early
+    run.shown_lists = [
+        {
+            "filters": shown.filters.model_dump(mode="json", exclude_none=True),
+            "oldest_first": shown.oldest_first,
+            "total": shown.total,
+            "next_cursor": shown.next_cursor,
+            "items": [
+                {"id": str(application.id), "name": application_name(application)}
+                for application in shown.items
+            ],
+        }
+        for shown in shown_lists
+    ]
+    run.steps = tool_steps(result.messages)
+    session.commit()
+
+
+def tool_steps(messages: list[AnyMessage]) -> list[AgentStep]:
+    """One step for each tool call, with its result."""
+    results = {
+        message.tool_call_id: message for message in messages if isinstance(message, ToolMessage)
+    }
+    steps: list[AgentStep] = []
+    for message in messages:
+        if not isinstance(message, AIMessage):
+            continue
+        for call in message.tool_calls:
+            result = results[call["id"]]
+            steps.append(
+                AgentStep(
+                    position=len(steps) + 1,
+                    tool=call["name"],
+                    arguments=call["args"],
+                    result=result.content,
+                    failed=result.status == "error",
+                )
+            )
+    return steps

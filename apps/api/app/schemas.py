@@ -89,6 +89,7 @@ class ApplicationFilters(BaseModel):
 class ApplicationQuery(ApplicationFilters):
     """The query string of GET /applications."""
 
+    oldest_first: bool = False
     cursor: str | None = None
     limit: int = Field(default=20, ge=1, le=100)
 
@@ -275,3 +276,41 @@ class AskResponse(BaseModel):
     answer: str
     found: bool
     sources: list[AskSource]
+
+
+class AgentRequest(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    conversation_id: uuid.UUID | None = None  # from the last answer, to ask a follow-up
+
+
+class AgentSource(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    source: str  # "job_posting:<id>"
+    title: str
+    text: str
+
+
+class JobListBlock(BaseModel):
+    """A list of applications for the page to show below the answer.
+
+    It holds the first ones. The rest come from GET /applications, with the same
+    filters and order, and this cursor.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    type: Literal["job_list"] = "job_list"
+    filters: ApplicationFilters
+    oldest_first: bool
+    total: int
+    items: list[ApplicationOut]
+    next_cursor: str | None
+
+
+class AgentResponse(BaseModel):
+    conversation_id: uuid.UUID
+    answer: str
+    sources: list[AgentSource]  # sources[0] is [1] in the answer
+    blocks: list[JobListBlock]
+    stopped_early: bool

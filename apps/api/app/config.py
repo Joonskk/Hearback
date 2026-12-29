@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     answer_model: str = "claude-opus-5-5"
     ask_daily_limit: int = 30
     agent_model: str = "claude-opus-5-5"
+    agent_daily_limit: int = 20
 
     @model_validator(mode="after")
     def check_production_settings(self) -> "Settings":
