@@ -165,7 +165,7 @@ def test_a_failed_run_leaves_no_suggestion(client, db, headers, job_id, fake_age
 
 @pytest.mark.parametrize(
     ("decision", "words"),
-    [(None, "none yet"), ("approve", "approved"), ("dismiss", "dismissed")],
+    [(None, "no decision yet"), ("approve", "approved"), ("dismiss", "dismissed")],
 )
 def test_a_follow_up_knows_the_decision(
     client, headers, job_id, run, fake_agent_model, decision, words
@@ -176,7 +176,7 @@ def test_a_follow_up_knows_the_decision(
     ask(client, headers, "Did it change?", run["conversation_id"])
     question = fake_agent_model.calls[2][0][-1].content
     assert f"Acme 0 · SWE Intern, application ID {job_id}: applied → interview" in question
-    assert f"The user's decision: {words}." in question
+    assert f"- Acme 0 · SWE Intern, applied → interview: {words}" in question
 
 
 def test_deleting_an_application_deletes_its_suggestions(client, db, headers, job_id, run):

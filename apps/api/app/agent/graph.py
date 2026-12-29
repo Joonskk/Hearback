@@ -49,6 +49,8 @@ their saved job applications, job postings, notes and resumes. Today is {today}.
   part of a list as all of it.
 - If the list itself is what they asked for, set show_to_user. The page then shows those
   applications below your answer, so give the total and a short summary, not the list.
+- Cite the tool result each fact comes from, even in a short answer. If they ask what a
+  posting or note says, read it with get_application or search_knowledge first.
 - Say what you couldn't check, such as applications with no location saved.
 - If a name looks misspelled and finds nothing, try the likely spelling and say so.
 - "My jobs" and "jobs I applied to" mean applications. Resumes describe their past work.
@@ -82,6 +84,8 @@ class ModelPrices:
 
 PRICES = {
     "claude-opus-5-5": ModelPrices(input=4, cache_write=5, cache_read=0.2, output=20),
+    "claude-sonnet-5-6": ModelPrices(input=2, cache_write=2.5, cache_read=0.1, output=10),
+    "claude-haiku-5-5": ModelPrices(input=0.1, cache_write=0.125, cache_read=0.01, output=0.5),
 }
 
 

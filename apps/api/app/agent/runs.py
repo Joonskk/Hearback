@@ -72,11 +72,12 @@ def conversation(session: Session, user: User, run: AgentRun) -> list[AnyMessage
     """
     messages: list[AnyMessage] = []
     shown = ""  # goes with the next question, since the user has seen it by then
-    for earlier in recent_enough(earlier_runs(session, user, run.conversation_id)):
+    recent = recent_enough(earlier_runs(session, user, run.conversation_id))
+    for earlier in recent:
         messages.append(HumanMessage(shown + earlier.question))
         messages.append(AIMessage(without_marks(earlier.answer)))
         shown = describe_shown(earlier)
-    messages.append(HumanMessage(shown + run.question))
+    messages.append(HumanMessage(shown + describe_decisions(recent) + run.question))
     return messages
 
 
@@ -111,10 +112,22 @@ def describe_shown(run: AgentRun) -> str:
     for proposal in run.proposals:
         text += f"(The page showed your suggestion for {application_name(proposal.application)}, "
         text += f"application ID {proposal.application_id}: "
-        text += f"{proposal.from_status} → {proposal.to_status}. "
-        text += f"The user's decision: {proposal.decision or 'none yet'}. "
-        text += "This is up to date, so it can be newer than the messages below.)\n\n"
+        text += f"{proposal.from_status} → {proposal.to_status}.)\n\n"
     return text
+
+
+def describe_decisions(runs: list[AgentRun]) -> str:
+    """What the user has decided by now. It goes with the new question, not with old messages,
+    because the user may have decided after those were written."""
+    decisions = [
+        f"- {application_name(proposal.application)}, "
+        f"{proposal.from_status} → {proposal.to_status}: {proposal.decision or 'no decision yet'}\n"
+        for run in runs
+        for proposal in run.proposals
+    ]
+    if not decisions:
+        return ""
+    return f"(The user's decisions on your suggestions, as of now:\n{''.join(decisions)})\n\n"
 
 
 def finish_run(
