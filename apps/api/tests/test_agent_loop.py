@@ -325,8 +325,9 @@ def test_the_real_client_with_the_real_tools(db, fake_api, fake_embedder, fake_r
 
     assert result.answer == "You have none.[1]"
     assert result.sources[0].title == "Application totals"
-    # 2 calls: 100 input at $4, 2,000 cache writes at $5, 50 output at $20, per million.
-    assert result.cost == pytest.approx(2 * (100 * 4 + 2000 * 5 + 50 * 20) / 1_000_000)
+    price = PRICES[settings.agent_model]
+    one_call = 100 * price.input + 2000 * price.cache_write + 50 * price.output
+    assert result.cost == pytest.approx(2 * one_call / 1_000_000)
 
     first, second = requests
     assert first["cache_control"] == {"type": "ephemeral"}
