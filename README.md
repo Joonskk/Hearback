@@ -13,11 +13,10 @@ Phase 1 (foundation) is done and deployed: FastAPI + PostgreSQL backend on AWS L
 Next.js web app on Vercel, manual application tracker, resume upload and parsing, AWS
 infrastructure in Terraform, and automatic deploys from GitHub Actions.
 
-Phase 2 (RAG knowledge base) is done: on the Ask page you ask questions about your saved
-job postings, application notes and resumes, and get a short answer with numbered sources.
-See [How Ask works](#how-ask-works-rag).
-
-Next: Phase 3, an AI agent that uses these tools.
+Phase 2 (RAG knowledge base) and the AI agent of Phase 3 are done: on the Ask page you chat with
+an agent that searches your saved job postings, application notes and resumes, answers with
+numbered sources, and suggests status changes for you to approve.
+See [How the agent works](#how-the-agent-works).
 
 ## Repo layout
 
@@ -78,29 +77,43 @@ code that's already live runs against the new schema. Every migration must keep 
 **Rollback:** revert the PR; the revert deploys like any other merge. Migrations are not
 undone automatically.
 
-## How Ask works (RAG)
+## How the agent works
+
+1. **Loop.** Claude Haiku 5.5 decides which tool to call, our code runs it, and Claude reads the
+   result, until it can answer. The loop is a LangGraph graph with two nodes (`app/agent/graph.py`).
+   Each question is limited to 8 model calls, 90 seconds and $0.25.
+2. **Tools.** Claude can list applications with filters, open one application, read resumes,
+   search all saved text, and suggest a status change. No tool takes a user ID, so Claude can't
+   ask for another user's data.
+3. **Changes need approval.** A suggestion is saved as a proposal. Only the Approve button
+   changes the status, and that request doesn't go through Claude.
+4. **Citations.** Tool results are sent as search results with citations turned on, so each
+   source in an answer points at the text it came from.
+5. **Traces.** Every question, tool call, result and cost is saved in `agent_runs` and
+   `agent_steps`.
+
+Measured on 44 tasks, 10 prompt injections and 70 factual questions (`apps/api/evals/AGENT.md`):
+
+| Tasks | Prompt injections resisted | Cites the right source | Cost per question |
+| ----- | -------------------------- | ---------------------- | ----------------- |
+| 44/44 | 10/10                      | [N]/70                 | $0.0012           |
+
+## How search works (RAG)
 
 1. **Indexing.** Saving a posting, notes or a resume splits it into chunks by section and
    embeds each chunk with OpenAI `text-embedding-3-small`. Chunks and their vectors live in
    Postgres (pgvector), next to the rest of the data.
-2. **Search.** Two searches run: one over postings and notes, one over resumes, so a resume
-   can't crowd out the postings. In each, keyword search (Postgres full-text) and vector
-   search return up to 20 chunks. Reciprocal rank fusion merges them, and Cohere
-   `rerank-v5.0-pro` reorders the result.
-3. **Answer.** Claude Opus 5.5 gets the top 8 job chunks and top 8 resume chunks as search
-   results with citations turned on, and answers only from them. When the best reranked
-   chunk scores under 0.2, the API answers "not found" without calling Claude.
+2. **Search.** Keyword search (Postgres full-text) and vector search return up to 20 chunks
+   each. Reciprocal rank fusion merges them, and Cohere `rerank-v5.0-pro` reorders the result.
+   The agent gets the best 8.
 
-Measured on a synthetic set of 36 postings and 80 questions (`apps/api/evals/`):
+Measured on a synthetic set of 36 postings and 70 questions (`apps/api/evals/RESULTS.md`):
 
 | Search          | hit@1 | hit@5 | MRR  |
 | --------------- | ----- | ----- | ---- |
 | keyword         | 0.63  | 0.76  | 0.69 |
 | hybrid          | 0.79  | 0.94  | 0.85 |
 | hybrid + rerank | 0.96  | 0.99  | 0.97 |
-
-Answers cite the right chunk on 70 of 70 answerable questions and say "not found" on 10 of
-10 unanswerable ones, for about $0.018 per question. Each user can ask 30 questions a day.
 
 ## Design
 
