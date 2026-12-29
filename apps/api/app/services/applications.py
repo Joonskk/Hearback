@@ -234,13 +234,13 @@ def _matching(user: User, filters: ApplicationFilters) -> Select[tuple[Applicati
 def list_applications(
     session: Session,
     user: User,
-    filter: ApplicationFilters,
+    filters: ApplicationFilters,
     *,
     cursor: str | None = None,
     limit: int = 20,
 ) -> tuple[list[Application], str | None]:
     query = (
-        _matching(user, filter)
+        _matching(user, filters)
         .options(selectinload(Application.job_posting).selectinload(JobPosting.company))
         .order_by(Application.applied_at.desc(), Application.id.desc())
         .limit(limit + 1)
