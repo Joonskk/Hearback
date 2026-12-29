@@ -210,7 +210,7 @@ def test_results_are_saved_and_only_failed_ones_run_again(tmp_path, monkeypatch)
 def test_choosing_tasks() -> None:
     assert len(choose_tasks(["all"], {})) == 54
     assert len(choose_tasks(["smoke"], {})) == 12
-    assert len(choose_tasks(["ask"], {})) == 18
+    assert len(choose_tasks(["ask"], {})) == 70
     assert [task.id for task in choose_tasks(["s06", "l01"], {})] == ["l01", "s06"]
     with pytest.raises(SystemExit):
         choose_tasks(["l99"], {})

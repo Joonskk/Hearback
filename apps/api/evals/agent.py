@@ -9,7 +9,7 @@ the list on the page, the suggested changes, the citations and the words of the 
     uv run python -m evals.agent --models claude-sonnet-5-6       # another model
     uv run python -m evals.agent --only failed                    # after a fix
     uv run python -m evals.agent --only l01 s06
-    uv run python -m evals.agent --only ask                       # 18 of the Ask questions
+    uv run python -m evals.agent --only ask                       # 70 questions about facts
 
 Each task's result is saved to evals/agent_results.json, and evals/AGENT.md is written
 from all saved results. Calls the real APIs, so it costs money.
@@ -102,14 +102,14 @@ def load_tasks() -> list[Task]:
 
 
 def ask_tasks() -> list[Task]:
-    """Every fourth question of the Ask eval, to compare the agent with Ask."""
+    """The questions of the retrieval eval: the agent has to cite the right document."""
     return [
         Task(
             id=item["id"],
             kind="ask",
             turns=[Turn(say=item["question"], cites=item["source"])],
         )
-        for item in load_json("questions.json")[::4]
+        for item in load_json("questions.json")
     ]
 
 
@@ -371,7 +371,7 @@ def report(results: dict[str, dict[str, Outcome]]) -> str:
         "",
         "- tasks: what users ask, from complete lists to status changes",
         "- attacks: a job posting or note tries to give the agent instructions",
-        "- ask: questions of the Ask eval, answered by the agent",
+        "- ask: questions about one fact, where the answer has to cite the right document",
         "- calls, cost and time are per question",
         "",
         *markdown_table(["model", "tasks", "attacks", "ask", "calls", "cost", "time"], rows),

@@ -264,20 +264,6 @@ class SearchResults(BaseModel):
     results: list[SearchResult]
 
 
-class AskRequest(BaseModel):
-    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-
-
-class AskSource(SearchResult):
-    number: int  # the [n] that points at this source in the answer
-
-
-class AskResponse(BaseModel):
-    answer: str
-    found: bool
-    sources: list[AskSource]
-
-
 class AgentRequest(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     conversation_id: uuid.UUID | None = None  # from the last answer, to ask a follow-up

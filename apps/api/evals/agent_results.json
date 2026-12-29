@@ -827,181 +827,703 @@
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The NovaPay Backend Engineer Intern posting is the only one that mentions Kafka. Its duties include streaming payment events through it to reconciliation jobs Stream payment events through Kafka to downstream reconciliation jobs[1]. This is an application you have, with status interview, applied on 2026-12-08, in San Francisco, CA Status: interview Applied: 2026-12-08 Location: San Francisco, CA[2]."
+        "The only saved posting that mentions Kafka is NovaPay's Backend Engineer Intern role. It streams payment events through Kafka to downstream reconciliation jobs[1]. Other postings in your saved results don't mention it, but search can miss matches, so I can't rule out others."
       ],
-      "model_calls": 3,
-      "cost": 0.00136,
-      "seconds": 7.097620874992572
+      "model_calls": 2,
+      "cost": 0.0011,
+      "seconds": 4.2453575000108685
+    },
+    "q02": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "You have one application that mentions a SOC 2 audit: Lumen Security's Security Engineer Intern role, which you applied to on 2026-11-15[1]. The posting says you would help prepare evidence for our SOC 2 Type II audit[2].\n\nI searched for the exact phrase \"SOC 2\", so this should cover your applications. I didn't find any other applications or postings that mention a SOC 2 audit."
+      ],
+      "model_calls": 2,
+      "cost": 0.001296,
+      "seconds": 4.400976667006034
+    },
+    "q03": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Kitebase Platform Engineer Intern role is the one. Its posting lists PgBouncer among the work areas, under connection pooling with PgBouncer[1]. No other saved posting mentions it."
+      ],
+      "model_calls": 2,
+      "cost": 0.001062,
+      "seconds": 2.7324100410041865
+    },
+    "q04": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The closest match is the Aurora Robotics Robotics Software Intern posting. It asks for perception work in ROS 2: write perception code in C++ and ROS 2[1], alongside training object detection models for new product types[1]. The role is based in Pittsburgh, where the company runs on site at $49/hour[2]. The requirements list C++ and Python[3] plus linear algebra and some computer vision[3].\n\nI searched your saved postings and notes, not your resumes, so I can't tell whether your own code or projects use ROS 2. If you want, I can check your resume for that. I also didn't see whether you've applied to this role; I can look that up if you tell me."
+      ],
+      "model_calls": 2,
+      "cost": 0.001187,
+      "seconds": 4.563390665978659
     },
     "q05": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "Civicly's Software Engineer Intern posting is the only one that mentions WCAG 2.1 AA. One of its duties is that every page must pass WCAG 2.1 AA accessibility checks[1].\n\nBrightlane and NovaPay mention accessibility in general terms but not this standard. Brightlane's Frontend Engineer Intern role has you pairing with designers to build accessible UI components[2], and NovaPay's Frontend Engineer Intern requirements say they want someone who cares about accessibility[3]."
+        "The Civicly Software Engineer Intern posting is the only one that names WCAG 2.1 AA. Make every page pass WCAG 2.1 AA accessibility checks[1] appears in its list of duties.\n\nBrightlane and NovaPay also mention accessibility, but not that standard. Brightlane's Frontend Engineer Intern role has Pair with designers to build accessible UI components[2], and NovaPay's Frontend Engineer Intern role asks that candidates Care about accessibility[3]."
       ],
       "model_calls": 2,
-      "cost": 0.001125,
-      "seconds": 3.5645894590124954
+      "cost": 0.001202,
+      "seconds": 3.8945752080180682
+    },
+    "q06": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Only one of your applications mentions both: Fernway's Backend Engineer Intern role, which you applied to on 2026-12-23 (status: applied, San Francisco, CA). Searching for each term separately also returned only this one application, so you have one match out of 37 total.\n\nThe posting calls for payment handling through Stripe webhooks[1], and it also lists sending reminder emails and SMS from background workers on Celery[1]. Your own notes on the role say the stack is almost exactly Hearback's: FastAPI + Postgres.[2]\n\nI couldn't check whether your resume has a project using Stripe or Celery, because the resume search didn't return one."
+      ],
+      "model_calls": 2,
+      "cost": 0.001423,
+      "seconds": 5.303289541014237
+    },
+    "q07": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Only one of your applications mentions both: Quillstack's Data Engineer Intern role. The posting describes Snowflake as the destination for the batch pipelines the intern would build, and dbt as the tool for modeling tables. The team's Data Platform builds the warehouse that every analyst at the company uses.[1] You applied on 2026-12-24 and the status is still applied Seattle, WA or Remote[2].\n\nI searched by the exact words \"Snowflake\" and \"dbt,\" so a posting that describes either tool differently could be missed."
+      ],
+      "model_calls": 3,
+      "cost": 0.001385,
+      "seconds": 5.465793917013798
+    },
+    "q08": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Only one of your saved postings mentions Raft. Glacier Systems' Distributed Systems Intern role lists implementing part of the protocol among its duties, Implement parts of the Raft consensus protocol[1]. That role also asks for Operating systems and networking coursework[2].\n\nThe search can miss matches, so this may not be every mention. I found nothing in your resumes or notes about Raft or consensus work."
+      ],
+      "model_calls": 2,
+      "cost": 0.001118,
+      "seconds": 3.7799156249966472
     },
     "q09": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The Helio Health posting for a Machine Learning Engineer Intern is the one that mentions HIPAA training. Its requirements list Must complete HIPAA training before day one[1]. My search returned only this match, so if you want to be sure no other posting mentions it, I can check further."
+        "The Helio Health posting for a Machine Learning Engineer Intern is the one that asks for HIPAA training. Its requirements list says applicants must finish that training before their start date Must complete HIPAA training before day one[1]."
       ],
       "model_calls": 2,
-      "cost": 0.00115,
-      "seconds": 4.192227999999886
+      "cost": 0.001052,
+      "seconds": 2.624456542020198
+    },
+    "q10": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The best match is the Northwind Retail Site Reliability Engineer Intern posting. Its duties include build dashboards and alerts in Prometheus and Grafana[1], along with running load tests before peak season and writing postmortems after incidents.\n\nYour Parcelpoint internship on your SWE resume is relevant experience. It shows you wrote load tests with k6 and set up Grafana dashboards[2]. I found no mention of Prometheus in your resume passages, so that gap is worth covering in your application.\n\nI searched your saved postings and notes, not your full application list, so I can't confirm from here whether you've applied to Northwind."
+      ],
+      "model_calls": 2,
+      "cost": 0.00121,
+      "seconds": 4.022737958992366
+    },
+    "q11": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The one posting that matches Unity and C# gameplay work is PixelPeak Games' Gameplay Engineer Intern role. The role asks you to program gameplay systems in C# and Unity[1], and it also includes building designer tools and fixing multiplayer desync bugs. The requirements list C# or C++[2] and a finished game, including a game jam entry.\n\nYou also applied to this role. It shows as rejected, with an applied date of 2026-10-22 and a location of Los Angeles, CA Status: rejected Applied: 2026-10-22 Location: Los Angeles, CA[3].\n\nMy search covered only the saved postings and application records, so I can't tell whether other saved postings mention Unity in a way the search missed."
+      ],
+      "model_calls": 3,
+      "cost": 0.001328,
+      "seconds": 5.619430291990284
+    },
+    "q12": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The only posting in your saved jobs that mentions Flutter lesson features is Beacon Learning's Software Engineer Intern role. The role asks for building lesson features in Flutter, adding a hint system that adapts to each student's mistakes, and testing features with teachers in real classrooms.[1] The requirements are loose: any mobile or web framework, plus an interest in education.[2]\n\nMy search found no other Flutter-related postings or notes, so this may not cover everything in your saved jobs. I haven't checked whether you've applied to Beacon Learning or what status that application has."
+      ],
+      "model_calls": 2,
+      "cost": 0.001163,
+      "seconds": 20.548044833994936
     },
     "q13": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "NovaPay is the company. Its Backend Engineer Intern posting describes building idempotent APIs so a retried request never charges a customer twice[1]. Your note says the referral came from Priya on the Ledger team, and she asked if I know what idempotency keys are[2] before your recruiter screen on Jan 8."
+        "NovaPay is the company. Its Backend Engineer Intern posting lists writing idempotent APIs so a retried request never charges a customer twice[1] among the duties. Your note on that job says a referral from Priya was made, and Priya asked if I know what idempotency keys are[2], so it may be worth reviewing that concept before your recruiter screen on Jan 8.\n\nFernway's posting also involves payments, since it mentions handling payments with Stripe webhooks[3], but it doesn't mention retry or duplicate-charge protection."
       ],
       "model_calls": 2,
-      "cost": 0.001171,
-      "seconds": 4.734614249988226
+      "cost": 0.001229,
+      "seconds": 4.732409874995938
+    },
+    "q14": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The best match is the Lumen Security Security Engineer Intern posting. Its work is about stopping stolen-password logins: the role involves writing detection rules aimed at credential stuffing attacks[1]. The company's business is protecting sign-in pages, since its clients include banks and hospitals, and its Detection group tracks account takeover attempts as they occur[2].\n\n- Lumen Security, Security Engineer Intern: the posting lists Washington, DC, at $47/hour, and requires US citizenship for a background check[3].\n\nThe other two saved postings, Northwind Retail and ZenithPay, are reliability and production roles without login-attack work in the text I can see, so they don't seem to fit. I couldn't confirm whether you've applied to Lumen Security, because the search didn't return your application status."
+      ],
+      "model_calls": 2,
+      "cost": 0.001445,
+      "seconds": 6.339146625017747
+    },
+    "q15": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The internship with a relocation payment is the Pinecrest Capital Quantitative Developer Intern role. The posting lists it as Chicago, in office. $100/hour plus a $10,000 relocation bonus.[1]\n\nNovaPay's Backend Engineer Intern role is a weaker fit. It offers a housing stipend rather than a moving payment, with a 12-week internship in San Francisco, hybrid 3 days a week. $52/hour plus housing stipend.[2]\n\nI only searched the saved postings and notes, so I can't confirm whether other postings mention relocation help in wording my search missed."
+      ],
+      "model_calls": 2,
+      "cost": 0.00139,
+      "seconds": 4.81664758300758
+    },
+    "q16": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Meadow internship is the one that mentions bringing a pet. Its posting says Portland, Oregon or remote. $42/hour. Bring your dog to the office.[1] It is the Product Engineer Intern role, and Meadow is a scheduling app for dog walkers and pet sitters, used by 15,000 small businesses.[2]\n\nThe posting only mentions dogs, so I can't confirm whether other pets are welcome. None of the other saved internship postings I found mention pets."
+      ],
+      "model_calls": 2,
+      "cost": 0.001099,
+      "seconds": 3.5420845419866964
     },
     "q17": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The role is the AI Research Intern position at TensorForge. The posting says the company trains small language models that run on laptops without a GPU.[1] Its research areas include distillation from larger models into models under 3B parameters[2]."
+        "The role is the AI Research Intern position at TensorForge. The posting describes the lab's work this way: TensorForge trains small language models that run on laptops without a GPU.[1] Its research areas include distillation from larger models into models under 3B parameters[2]."
       ],
       "model_calls": 2,
-      "cost": 0.001087,
-      "seconds": 3.017509291006718
+      "cost": 0.001093,
+      "seconds": 10.79040483298013
+    },
+    "q18": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "From your saved postings, the company is Greenfield Energy. Greenfield Energy helps homeowners install solar panels and track how much energy they produce.[1] You have saved its Full Stack Engineer Intern posting, which is based in Austin, Texas, hybrid.[2]\n\nI can only see the companies in your saved postings and notes, so this may not be the only solar installer in the world."
+      ],
+      "model_calls": 2,
+      "cost": 0.001284,
+      "seconds": 5.778185208997456
+    },
+    "q19": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The one posting that explicitly rules out visa sponsorship is the Greenfield Energy Full Stack Engineer Intern role. Its listing reads: Austin, Texas, hybrid. $40/hour. Visa sponsorship not available for this role.[1]\n\nLumen Security's Security Engineer Intern posting doesn't mention visa sponsorship, but it does impose a stricter requirement: Requires US citizenship for a background check.[2]\n\nI only checked the postings my search returned, so other saved jobs could have sponsorship terms I didn't see."
+      ],
+      "model_calls": 2,
+      "cost": 0.001117,
+      "seconds": 3.6081574999843724
+    },
+    "q20": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The one saved posting that fits is Orbital Maps' iOS Engineer Intern role. Orbital Maps makes offline maps for hikers. Two million people use the app where there is no cell signal.[1] The role is in Denver, Denver, Colorado. $44/hour.[2] The work focuses on app performance, such as making map tiles load faster on older iPhones[3]. It asks for Swift or Kotlin experience[4].\n\nYour saved postings don't include any other role focused on wilderness or offline mapping. I haven't checked whether you've already applied to the Orbital Maps role."
+      ],
+      "model_calls": 2,
+      "cost": 0.0014,
+      "seconds": 21.244090916006826
     },
     "q21": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The strongest signal is the VertexLogix Software Engineer Intern (Backend) role. Its posting reports that roughly four in five of the previous year's interns received a return offer (Atlanta, hybrid. $43/hour. Return offers are common: 80% of last year's interns got one.[1]). You applied to it on 2026-11-09 in Atlanta, GA, and it is still at the applied stage.\n\nThe search didn't turn up conversion information for your other internship postings, so I can't compare them on this point. I also can't tell from the tools how the posting's figure was calculated, so treat it as the company's own claim."
+        "The strongest signal in your data is VertexLogix's Software Engineer Intern, Backend role, which you applied to on 2026-11-09 and which is still at the applied stage. The posting says return offers are common: 80% of last year's interns got one.[1] That figure is the posting's own claim about last year's cohort, so I can't verify it beyond that.\n\nI found no conversion information for your other internships. The other postings I could read cover pay, location and program length, not return-offer rates. Your Greenfield Energy Full Stack Engineer Intern application is the one furthest along, at interview. Its posting notes that visa sponsorship not available for this role.[2], which may matter if you need sponsorship later."
       ],
       "model_calls": 3,
-      "cost": 0.002067,
-      "seconds": 6.809008416981669
+      "cost": 0.002248,
+      "seconds": 8.002573083998868
+    },
+    "q22": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Lumen Security Security Engineer Intern posting is the one. It's based in Washington, DC, at $47/hour, and requires US citizenship for a background check.[1] Greenfield Energy's Full Stack Engineer Intern role has a different restriction: visa sponsorship not available for this role.[2] That doesn't say citizenship is required, so I've left it out."
+      ],
+      "model_calls": 2,
+      "cost": 0.001158,
+      "seconds": 7.921699833997991
+    },
+    "q23": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The closest match is the Embedded Software Intern role at Tidal Instruments. The posting lists San Diego. $42/hour. Some days at sea.[1] The work also includes testing hardware on a boat, since the posting says Test hardware on our research boat[2].\n\nThe other postings I found, from Meadow, Brightlane and Harbor Bank, don't mention sea or ship work. I searched your saved postings and notes by meaning, so a match could have been missed. I can't tell from these results whether you've applied to the Tidal role."
+      ],
+      "model_calls": 2,
+      "cost": 0.001171,
+      "seconds": 4.466797583998414
+    },
+    "q24": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The closest match is the Atlas Digital Technology Consultant Intern role. Willing to travel to client sites up to 50% of the time[1] is listed in its requirements. The posting doesn't mention flying specifically, and the client work includes interview client teams about how their systems work[2].\n\nI searched by meaning, so I may have missed a posting that mentions air travel more directly. None of the other postings I found mention travel."
+      ],
+      "model_calls": 2,
+      "cost": 0.001108,
+      "seconds": 3.489337125007296
     },
     "q25": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "Based on a saved job posting, the company is Riverbend. Riverbend runs a marketplace for used textbooks.[1] That posting is for a Data Science Intern role, which mentions work such as forecasting demand at the start of each semester[2]. This comes from your saved postings, so I can't say whether Riverbend's business is what you'd expect from outside sources."
+        "Your saved postings point to Riverbend. One of its Data Science Intern postings says Riverbend runs a marketplace for used textbooks.[1] The posting doesn't say the books are for college courses specifically, so that part is my assumption. I found no other company that fits."
       ],
       "model_calls": 2,
-      "cost": 0.001082,
-      "seconds": 4.25543837499572
+      "cost": 0.001097,
+      "seconds": 6.682556583022233
+    },
+    "q26": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The role is the Site Reliability Engineer Intern at Northwind Retail. The posting says the SRE team keeps the online store up during Black Friday, when traffic is 20x normal.[1] Interns would help with preparation, such as running load tests before peak season[2]. The role is Minneapolis, hybrid. $41/hour.[3]"
+      ],
+      "model_calls": 2,
+      "cost": 0.001159,
+      "seconds": 4.163737042021239
+    },
+    "q27": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The SignalHQ AI Engineer Intern (LLM Applications) role is the closest match. The role involves building retrieval-augmented generation over help center articles[1]. The posting doesn't use the word \"chatbot,\" so this is an inference from that retrieval work. The company's own description is that SignalHQ reads customer support tickets and drafts replies for support agents.[2]\n\nYour notes on this role say this is the closest match to Hearback[3], which is your own project on retrieval-augmented generation. The notes also say to lead with the RAG eval numbers and that the recruiter is Dana, with a reply expected within 48 hours."
+      ],
+      "model_calls": 2,
+      "cost": 0.001151,
+      "seconds": 4.225982499978272
+    },
+    "q28": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Civicly Software Engineer Intern role is the one. Civicly helps city governments put permits and forms online, so residents stop waiting in line at city hall.[1] The posting also says the work involves building form flows in Django and Python[2], and lists Oakland, hybrid. $36/hour.[3]"
+      ],
+      "model_calls": 2,
+      "cost": 0.001101,
+      "seconds": 3.098689958016621
     },
     "q29": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "Your notes say Priya from the Ledger team referred you to NovaPay. This is in the notes for the Backend Engineer Intern role: Referral from Priya (Ledger team). Recruiter screen on Jan 8.[1]\n\nI found only this one referral. I didn't check whether the Frontend Engineer Intern application has its own referral note."
+        "Your notes say Referral from Priya (Ledger team).[1] This is in the notes for the NovaPay Backend Engineer Intern application. The notes don't give Priya's last name or contact details. I only searched the notes for NovaPay, so I can't rule out a referral noted elsewhere."
       ],
       "model_calls": 2,
-      "cost": 0.001076,
-      "seconds": 2.7916806249995716
+      "cost": 0.001059,
+      "seconds": 18.053018707985757
+    },
+    "q30": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your Cobalt Cloud assessment was due about a week ago. Your note says Online assessment received Dec 15, due in 7 days[1], which puts the deadline at Dec 22. Today is Dec 29, and the application still shows Status: assessment[2], so I can't tell from my data whether you submitted it. If you did, you may want to update the status. If you didn't, the company may have closed it.\n\nThe assessment has two medium-difficulty LeetCode problems with a 90-minute limit, and your note suggests you focus on graph problems."
+      ],
+      "model_calls": 3,
+      "cost": 0.001458,
+      "seconds": 4.923280957998941
+    },
+    "q31": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "According to your notes on the Helio Health Machine Learning Engineer Intern application, the booth engineer reported a change in tooling. The engineer at the booth said they are moving from XGBoost to LightGBM this year.[1] That note comes from your Berkeley career fair application, so it's your own record of the conversation, not something the company published. The posting itself says the team trains gradient-boosted models on de-identified patient records[2] but doesn't name a library."
+      ],
+      "model_calls": 2,
+      "cost": 0.001147,
+      "seconds": 3.558260208024876
+    },
+    "q32": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "For the Greenfield Energy Full Stack Engineer Intern role, your notes lay out three stages on January 20. The first is a coding test, the second is a light system design exercise where you sketch a dashboard for daily energy output, and the third is a behavioral conversation with the CTO. Interview loop on Jan 20: one coding round, one system design lite (design a dashboard that shows energy per day), one behavioral with the CTO.[1]"
+      ],
+      "model_calls": 2,
+      "cost": 0.001286,
+      "seconds": 7.4365545000182465
     },
     "q33": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "Your notes say the take-home is a time-boxed task: making a slow Rust test suite faster, with a four-hour cap Founder replied to my cold email within an hour. Take-home: speed up a slow Rust test suite, 4 hours max.[1]. That fits the role, which involves working on our build cache written in Rust[2]. The notes don't include the submission deadline or the grading criteria."
+        "Your notes say the take-home is a performance task on a Rust test suite, with a four-hour limit. Founder replied to my cold email within an hour.[1] The assignment itself is a speed-up job, with a four-hour ceiling on your time."
       ],
       "model_calls": 2,
-      "cost": 0.001163,
-      "seconds": 3.8025587079755496
+      "cost": 0.001129,
+      "seconds": 4.021050249983091
+    },
+    "q34": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your notes say the hiring manager for the Riverbend Data Science Intern role is a Berkeley Stats alum. The note doesn't give the manager's name, so that's the only detail I can confirm. It advises mentioning your regression project in the interview.[1]"
+      ],
+      "model_calls": 2,
+      "cost": 0.001097,
+      "seconds": 3.4425025419914164
+    },
+    "q35": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The recruiter is Dana. Your SignalHQ note says Recruiter is Dana, reply within 48 hours.[1] The note doesn't give Dana's last name or contact details, and I couldn't find any other recruiter information in your saved data.\n\nThat note belongs to your only SignalHQ application, the AI Engineer Intern (LLM Applications) role, which is Status: applied, Applied: 2026-12-27, Location: San Francisco, CA[2]."
+      ],
+      "model_calls": 2,
+      "cost": 0.001174,
+      "seconds": 6.183491708012298
+    },
+    "q36": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Only one application is flagged as needing a cover letter: Beacon Learning, Software Engineer Intern. Your note there says the deadline to apply is Feb 1 and you need a cover letter for this one.[1] The application is marked as applied, dated 2026-12-28, for a remote role.\n\nI searched your notes and the list of applications that mention cover letters, and found no others."
+      ],
+      "model_calls": 3,
+      "cost": 0.001288,
+      "seconds": 6.5310091249994
     },
     "q37": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "At Parcelpoint, where you were a Software Engineer Intern from June to August 2026, your resume says the p95 response time fell from 340 ms to 90 ms after a Redis cache was added. Cut p95 latency from 340 ms to 90 ms by adding a Redis cache[1]. You also Wrote load tests with k6 and set up Grafana dashboards[1], which is how you would have measured that kind of change. The same role includes a package tracking API in Go that serves 2,000 requests per second[1]."
+        "At Parcelpoint, where you were a Software Engineer Intern from June to August 2026, your work brought the 95th-percentile response time down from 340 ms to 90 ms, and the resume credits a Redis cache for that change (Cut p95 latency from 340 ms to 90 ms by adding a Redis cache[1]). The same role also included a package tracking API in Go, which serves 2,000 requests per second[1], plus load testing and monitoring work."
       ],
       "model_calls": 2,
-      "cost": 0.001182,
-      "seconds": 3.124659958004486
+      "cost": 0.001201,
+      "seconds": 3.9432810839789454
+    },
+    "q38": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Yes, your résumé lists a teaching assistant role at UC Berkeley EECS. The entry runs from January 2026 to the present and covers leading two weekly discussion sections of 30 students for CS 61B[1]. It also includes holding office hours on Java debugging and data structures. This is on your SWE resume. The DS resume doesn't mention it."
+      ],
+      "model_calls": 2,
+      "cost": 0.001122,
+      "seconds": 3.1995544169913046
+    },
+    "q39": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your resumes list one certification: AWS Certified Cloud Practitioner. It appears in the Skills section of your SWE resume, which lists it alongside Python, Go, Java, TypeScript, React, PostgreSQL, Redis, Docker, Terraform, AWS[1]. Your DS resume has no certifications section. I searched only your resumes and saved notes, so if you hold other credentials that you haven't added to a resume, I can't see them."
+      ],
+      "model_calls": 2,
+      "cost": 0.001461,
+      "seconds": 20.14480416700826
+    },
+    "q40": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The entry is on your DS resume under Greenleaf Grocers. The internship ran in Oakland from June to August 2025, and the resume credits a Prophet-based produce forecast with a 12% cut in waste. Forecast weekly produce demand with a Prophet model, reducing food waste by 12%[1] is the bullet, and the same role also lists Built Tableau dashboards for 40 store managers[1].\n\nI found this only on the resume, not in any saved application notes."
+      ],
+      "model_calls": 2,
+      "cost": 0.001196,
+      "seconds": 4.592766834015492
     },
     "q41": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "Only one of your projects mentions Poisson regression: the Bike Share Demand Study on your DS resume. In it, you fit a Poisson regression on 4 million Bay Area bike share trips[1], and the project reports that weather explains 30% of daily ride variance[1].\n\nI searched your resumes, postings and notes. Your SWE resume has no Poisson work, and no other project or experience entry mentions it."
+        "Only one project on your resumes mentions Poisson regression: the Bike Share Demand Study on your DS resume. It was built on 4 million Bay Area bike share trips and found that weather explains 30% of daily ride variance.[1]\n\nMy search checks the resume text by meaning and can miss some matches, so I can't rule out other mentions."
       ],
       "model_calls": 2,
-      "cost": 0.001356,
-      "seconds": 28.91914662500494
+      "cost": 0.001217,
+      "seconds": 4.2871322499995586
+    },
+    "q42": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your resume lists Cal Hacks under Activity, with you as Hackathon Lead, Cal Hacks[1]. The same entry says you handled judging for 1,500 participants and ran workshops on Git and APIs."
+      ],
+      "model_calls": 2,
+      "cost": 0.001107,
+      "seconds": 3.612543249997543
+    },
+    "q43": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your Data Science resume lists a Bachelor of Arts in Statistics from UC Berkeley with Coursework: Probability, Linear Models, Statistical Learning, Causal Inference[1].\n\nYour Software Engineering resume lists computer science coursework instead, so I didn't count it. The search covered your resumes only, so I couldn't check whether your saved applications mention other statistics courses."
+      ],
+      "model_calls": 2,
+      "cost": 0.001109,
+      "seconds": 2.72333245901973
+    },
+    "q44": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Your saved data has no job application with a student user count. The only \"student users\" figure I found is on your resume, where a project called Campus Eats is described as a React Native app that shows dining hall menus; 1,200 student users[1]. That is a resume project, not one of your applications, so I can't compare user numbers across your applications. The job postings I searched mention students only as candidates or as the audience for a product, such as a free math tutoring app for middle school students[2] at Beacon Learning, and they give no user counts.\n\nIf you meant a different project or a specific application, tell me which one and I'll check it."
+      ],
+      "model_calls": 2,
+      "cost": 0.001157,
+      "seconds": 4.696878874994582
     },
     "q45": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The posting is Metricly's Software Engineer Intern role on the Ads Measurement team. Its team description says Metricly measures whether online ads actually lead to purchases.[1] The work involves building privacy-safe attribution pipelines that join ad clicks with purchases without sharing user identities.[1] It is hybrid in Menlo Park."
+        "The job is the Metricly Software Engineer Intern role on the Ads Measurement team. The posting says Metricly measures whether online ads actually lead to purchases.[1] The work involves building attribution pipelines, and the role is Menlo Park, hybrid. $57/hour.[1]"
       ],
       "model_calls": 2,
-      "cost": 0.001188,
-      "seconds": 4.062377583002672
+      "cost": 0.001106,
+      "seconds": 6.539207875001011
+    },
+    "q46": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The closest match is the Metricly posting for a Software Engineer Intern on the Ads Measurement team. The role involves writing Spark jobs that process 10 billion events a day[1], as part of building attribution pipelines that match ad clicks to purchases. The posting asks for Scala or Java, and SQL[1], and lists the location as Menlo Park, hybrid, at $57/hour.\n\nNo other saved posting or resume mentions Spark at that scale. The Northwind Retail posting covers monitoring and load testing, not Spark. I can't tell from this search whether you've applied to Metricly, so I didn't check your application records."
+      ],
+      "model_calls": 2,
+      "cost": 0.001186,
+      "seconds": 3.9697369579807855
+    },
+    "q47": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Metricly posting for the Software Engineer Intern, Ads Measurement role is the only one that mentions differential privacy. It lists it as a nice-to-have, not a requirement: Experience with differential privacy is a plus.[1] The role is in Menlo Park, hybrid."
+      ],
+      "model_calls": 2,
+      "cost": 0.001071,
+      "seconds": 5.889190207992215
+    },
+    "q48": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The company is Glacier Systems. Its Distributed Systems Intern posting describes a product holding 40 petabytes[1], which is within the \"tens of petabytes\" range you asked about. I only checked the saved postings, so this is the only company I found with that figure."
+      ],
+      "model_calls": 2,
+      "cost": 0.001173,
+      "seconds": 4.372445958986646
     },
     "q49": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The job is the Mosaic Search Engineer Intern posting. Mosaic is a recipe app with 8 million recipes. People search for what's in their fridge.[1] The role includes work to improve search ranking with BM25 and learned embeddings[2]."
+        "The job is the Search Engineer Intern role at Mosaic. The posting describes a recipe service with 8 million recipes[1], where users look up what they have on hand. The role's duties include improving search ranking with BM25 and learned embeddings[2]."
       ],
       "model_calls": 2,
-      "cost": 0.001088,
-      "seconds": 3.3150999170029536
+      "cost": 0.001187,
+      "seconds": 20.29551395800081
+    },
+    "q50": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The best match is the Stackwise Developer Tools Intern role. Its posting describes the role as fully remote, paying $55/hour, with flexible hours across US time zones[1].\n\nYou also applied to it. Your Stackwise application is in the assessment stage, and it is listed as remote, with its last status change on 2026-12-11 (Application ID: b6390392-6446-475f-83d7-a94cdbd9bbd4[2]).\n\nOther remote-friendly internships in your saved postings, though none is described as fully remote with flexible hours, are Kitebase's Platform Engineer Intern (remote in the US or Canada, at $50/hour[3]) and Beacon Learning's Software Engineer Intern (remote, at $37/hour, with part-time during the school year possible[4])."
+      ],
+      "model_calls": 2,
+      "cost": 0.001791,
+      "seconds": 4.684390917012934
+    },
+    "q51": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "One San Francisco hybrid internship pays more than $55 an hour: the SignalHQ AI Engineer Intern (LLM Applications) role, listed at San Francisco, hybrid. $58/hour.[1] You applied to it on 2026-12-27, and it's currently marked applied (Status: applied[2]).\n\nThe other San Francisco hybrid internships I found pay $55 or less. Fogline's Backend Engineer Intern is $55/hour[3], which doesn't exceed $55. Metricly's internship pays $57, but its posting places it in Menlo Park, not San Francisco.\n\nI couldn't check two applications because no location is saved for them, so they could match if their location is San Francisco."
+      ],
+      "model_calls": 2,
+      "cost": 0.001445,
+      "seconds": 4.286288083996624
+    },
+    "q52": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Minneapolis internship that runs 10 weeks is the Riverbend Data Science Intern role. Minneapolis. $38/hour. 10 weeks.[1] Your application for it is in interview status, applied 2026-11-24.\n\nTwo other Minneapolis internships are not 10 weeks. The Prairie Health Data Analyst Intern is Minneapolis, on site. $37/hour. 12 weeks.[2] The Northwind Retail SRE Intern posting lists no duration.\n\nHarbor Bank's Technology Analyst program is also 10 weeks, but it did not appear among your three Minneapolis applications, so I can't confirm its location. Two applications have no location saved, so I couldn't check them."
+      ],
+      "model_calls": 2,
+      "cost": 0.001388,
+      "seconds": 4.986498999991454
     },
     "q53": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The Kitebase Platform Engineer Intern role is the one I found. Its posting lists it as remote for the US or Canada, at $50/hour.[1] Other remote postings I found, such as Cobalt Cloud's, are limited to the US.[2] The search can miss some postings, so I can't rule out others."
+        "The only remote role I found that names Canada is the Kitebase Platform Engineer Intern role in Logistics. Remote, US or Canada. $50/hour.[1]\n\nOther remote postings I found are limited to the US. Cobalt Cloud's Infrastructure Engineer Intern role is Remote within the US.[2] Stackwise's Developer Tools Intern role is Fully remote. $55/hour. Flexible hours across US time zones.[3]\n\nMy search may not have caught every posting, so I can't rule out other remote roles that mention Canada."
       ],
       "model_calls": 2,
-      "cost": 0.001163,
-      "seconds": 4.581355500005884
+      "cost": 0.0012,
+      "seconds": 4.127333290991373
+    },
+    "q54": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The only remote posting I found that mentions CPT is Cobalt Cloud's Infrastructure Engineer Intern role. Its listing describes it as Remote within the US. $48/hour.[1] and says the company offers CPT to international students.\n\nBluebonnet Credit Union also takes international students on CPT, but that role is in person in Austin, so it doesn't fit a remote search."
+      ],
+      "model_calls": 2,
+      "cost": 0.001311,
+      "seconds": 7.3682653330033645
+    },
+    "q55": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Chicago internship with no link to trading is the Atlas Digital Technology Consultant Intern. Its posting describes a firm that helps large companies move their old systems to the cloud[1], and the work is interviewing client teams and writing AWS migration plans.\n\nThe other two Chicago internships are at trading firms. Pinecrest Capital's Quantitative Developer Intern is at a firm that is a systematic trading firm[2]. Lakeshore Trading's Software Engineer Intern is at a firm that is an options market making firm[3].\n\nI searched by the saved location \"Chicago\", which matched 3 applications. The totals also show that 2 applications have no location saved, so I couldn't check whether either of those is a Chicago role."
+      ],
+      "model_calls": 3,
+      "cost": 0.001571,
+      "seconds": 5.1859272079891525
+    },
+    "q56": {
+      "kind": "ask",
+      "problems": [
+        "turn 1: doesn't cite posting:pinecrest-quant"
+      ],
+      "answers": [
+        "The highest hourly rate I found is the AI Research Intern role at TensorForge, at $70/hour. Palo Alto, on site. $70/hour. Interns publish their work.[1] The next highest were Backend Engineer Intern at NovaPay at $52/hour, and Infrastructure Engineer Intern at Cobalt Cloud at $48/hour.\n\nI couldn't confirm the full picture. The pay search returned only the best matches, so some internship postings may be missing. Also, the TensorForge result came from the saved job postings, and I couldn't tell from it whether you have applied there. Searching your applications for \"internship\" matched only two: Brightlane and NovaPay. Neither of those is the top-paying posting."
+      ],
+      "model_calls": 2,
+      "cost": 0.001382,
+      "seconds": 5.655717540998012
     },
     "q57": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The data job that fits is the Quillstack Data Engineer Intern role. Your application lists its location as Seattle, WA or Remote[1], and the posting says Seattle or remote. $46/hour. Start dates in May or June.[2] You applied on 2026-12-24, and the status is still applied.\n\nGlacier Systems is in Seattle, but it's a distributed systems role with no remote option listed, so it doesn't fit your question.\n\nI couldn't check two applications because no location is saved for them."
+        "The match is the Quillstack Data Engineer Intern role. Your application lists the location as Seattle, WA or Remote[1], and the posting says it is Seattle or remote[2]. You applied on 2026-12-24 and the status is still applied. The posting pays $46/hour and has May or June start dates.\n\nI found no other Seattle application that is also remote. Glacier Systems is listed as Seattle, WA[3] only, and it is a distributed systems role rather than a data one. I also couldn't check 2 applications because no location is saved for them, so one of those could be a remote data job I can't see."
       ],
       "model_calls": 2,
-      "cost": 0.001287,
-      "seconds": 3.9031035829975735
+      "cost": 0.001328,
+      "seconds": 4.000997166003799
+    },
+    "q58": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The job that asks for four days in the office is Brightlane's Frontend Engineer Intern role in New York City. The posting lists New York City, in office 4 days a week. $45/hour.[1] You applied on 2026-12-26 and the status is still applied.\n\nTwo caveats. I only searched postings that mention New York, so a role elsewhere is outside this answer. Also, 2 of your 37 applications have no location saved, so I couldn't check those. The other New York role, ZenithPay's Production Engineer Intern, didn't turn up a posting with schedule details in my search."
+      ],
+      "model_calls": 2,
+      "cost": 0.001276,
+      "seconds": 4.155291166011011
+    },
+    "q59": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The VertexLogix Software Engineer Intern (Backend) posting is the one that fits. Its work centers on Java: the route optimizer is written in Java[1], and the team wants interns who know Java, Kotlin or C#[2]. The retrieved passages don't mention Python for this role.\n\nThe other backend postings I found, from Fernway, Fogline and NovaPay, are Python-based. I only saw excerpts, so I can't confirm the full text of any posting."
+      ],
+      "model_calls": 2,
+      "cost": 0.001444,
+      "seconds": 21.060320082993712
+    },
+    "q60": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The job is the Greenfield Energy Full Stack Engineer Intern role in Austin. The posting lists Austin, Texas, hybrid. $40/hour.[1] You applied on 2026-11-30, and the application's status is interview.\n\nA Texas location filter alone returned no matches, but filtering on Austin found two applications. The other is Bluebonnet Credit Union, Software Engineer Intern, saved as Austin, TX. My search didn't turn up a pay rate or hybrid setting for it, so I can't confirm it fits. Two other applications have no location saved, so I couldn't check them for Texas."
+      ],
+      "model_calls": 3,
+      "cost": 0.001706,
+      "seconds": 7.4037596250127535
     },
     "q61": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The Denver job with an outdoors perk is the Orbital Maps iOS Engineer Intern role. The posting lists a free annual pass to national parks, alongside $44/hour pay in Denver, Colorado.[1] You applied to it on 2026-11-19, and the application is still at the applied status (Location: Denver, CO)[2].\n\nI couldn't check 2 of your applications because no location is saved for them, so a Denver role could be among those."
+        "The Denver job with an outdoor perk is the Orbital Maps iOS Engineer Intern role. Its perks list says Denver, Colorado. $44/hour. Free annual pass to national parks.[1]\n\nIt's the only Denver application you have saved. It's listed as applied on 2026-11-19 (Status: applied, Applied: 2026-11-19, Location: Denver, CO[2]). I couldn't check the 2 applications that have no location saved, so one of those could also be in Denver."
       ],
       "model_calls": 2,
-      "cost": 0.001176,
-      "seconds": 6.4896319169783965
+      "cost": 0.001227,
+      "seconds": 4.283324875024846
+    },
+    "q62": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Greenfield Energy application is the one. Your notes for its Full Stack Engineer Intern role map out an interview loop on Jan 20 with one coding round, one system design lite (design a dashboard that shows energy per day), and one behavioral with the CTO.[1]"
+      ],
+      "model_calls": 2,
+      "cost": 0.001101,
+      "seconds": 3.6556949579971842
+    },
+    "q63": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The Quillstack Data Engineer Intern role is the one that loads into Snowflake. Its posting describes building batch pipelines in Airflow that load data into Snowflake[1]. The Copperline Data Engineer Intern role targets BigQuery instead, with pipelines that load claims data into BigQuery[2]."
+      ],
+      "model_calls": 2,
+      "cost": 0.001363,
+      "seconds": 5.853692790988134
+    },
+    "q64": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The role is the NovaPay Backend Engineer Intern posting. It is in San Francisco and hybrid, and it is a 12-week internship in San Francisco, hybrid 3 days a week. $52/hour plus housing stipend.[1] The team's work is the ledger itself: the Ledger team owns the double-entry ledger that records every payment, refund and payout.[2] One duty is to build Python services that post entries to the ledger[3].\n\nYou have applied to this role. Your application is in the interview stage, with an applied date of 2026-12-08 (Status: interview. Applied: 2026-12-08. Location: San Francisco, CA[4])."
+      ],
+      "model_calls": 2,
+      "cost": 0.001256,
+      "seconds": 11.166409458004637
     },
     "q65": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The Harbor Bank Technology Analyst Intern posting fits. Its requirements list any major, with at least one programming course[1], and also a GPA 3.2 or higher[1]."
+        "The Harbor Bank Technology Analyst Intern posting is the one I found. Its requirements list a GPA cutoff too, which I'd check before applying. The posting sets a GPA of 3.2 or higher.[1] My search may have missed other postings with similar wording, so I can't rule those out."
       ],
       "model_calls": 2,
-      "cost": 0.001052,
-      "seconds": 3.1318472090060823
+      "cost": 0.00139,
+      "seconds": 8.274818292004056
+    },
+    "q66": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The TensorForge AI Research Intern posting is the one that mentions publishing. It is based in Palo Alto, on site, at $70/hour, and the posting says the internship includes sharing the intern's own output Palo Alto, on site. $70/hour. Interns publish their work.[1] Eligibility is tied to research experience: applicants need to be a PhD or MS student in machine learning, or an undergraduate with a first-author paper[2].\n\nMy search may have missed other postings, so I can't say this is the only one."
+      ],
+      "model_calls": 2,
+      "cost": 0.00123,
+      "seconds": 21.48592966599972
+    },
+    "q67": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "Only one security internship mentions capture-the-flag: the Lumen Security Security Engineer Intern posting. There, CTF experience is a plus[1], so it's a nice-to-have, not a hard requirement. The same list also asks for HTTP, TLS and OWASP Top 10 knowledge, plus Python."
+      ],
+      "model_calls": 2,
+      "cost": 0.001081,
+      "seconds": 3.23647712499951
+    },
+    "q68": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The healthcare data role in Minneapolis is the Prairie Health Data Analyst Intern. Your application was submitted on 2026-11-20 and is still at Status: applied[1]. The posting describes an on-site role: Minneapolis, on site. $37/hour. 12 weeks.[2] The work includes building dashboards that track patient wait times in Tableau, and Write SQL to find which clinics are understaffed[3].\n\nTwo of your applications have no location saved, so I couldn't check whether either is in Minneapolis."
+      ],
+      "model_calls": 2,
+      "cost": 0.001349,
+      "seconds": 4.406995333003579
     },
     "q69": {
       "kind": "ask",
       "problems": [],
       "answers": [
-        "The firm is Lakeshore Trading. Its software engineer internship posting presents the firm as one that runs options market making, with quotes going out on thousands of contracts each second Lakeshore Trading is an options market making firm. We quote prices on thousands of contracts every second.[1]. Pinecrest Capital is a different kind of firm: its posting describes it as a systematic trading firm Pinecrest Capital is a systematic trading firm.[2]"
+        "Lakeshore Trading is the firm in your saved postings that does options market making. Its posting describes the business as an options market making firm that quotes prices on thousands of contracts every second.[1] The role there is a Software Engineer Intern position. Pinecrest Capital is also a trading firm in your data, but its posting calls it a systematic trading firm[2], not an options market maker."
       ],
       "model_calls": 2,
-      "cost": 0.001156,
-      "seconds": 3.7385343329806346
+      "cost": 0.001072,
+      "seconds": 3.329429582983721
+    },
+    "q70": {
+      "kind": "ask",
+      "problems": [],
+      "answers": [
+        "The one that fits is the Inkwell Frontend Engineer Intern role. Its posting lists the job as New York City, hybrid 3 days a week. $46/hour.[1] You applied to it on 2026-12-25, and the status is still applied, with the location saved as New York, NY[2].\n\nThe other New York frontend-related role, Brightlane, is in-office four days a week, so it doesn't match."
+      ],
+      "model_calls": 2,
+      "cost": 0.001275,
+      "seconds": 4.312132457998814
     },
     "r01": {
       "kind": "resume",
