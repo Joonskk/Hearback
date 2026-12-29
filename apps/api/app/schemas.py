@@ -308,9 +308,22 @@ class JobListBlock(BaseModel):
     next_cursor: str | None
 
 
+class StatusProposalBlock(BaseModel):
+    """A status change for the user to approve or dismiss."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    type: Literal["status_proposal"] = "status_proposal"
+    id: uuid.UUID
+    application: ApplicationOut
+    from_status: str
+    to_status: str
+    decision: Literal["approved", "dismissed"] | None
+
+
 class AgentResponse(BaseModel):
     conversation_id: uuid.UUID
     answer: str
     sources: list[AgentSource]  # sources[0] is [1] in the answer
-    blocks: list[JobListBlock]
+    blocks: list[JobListBlock | StatusProposalBlock]
     stopped_early: bool

@@ -4,7 +4,6 @@ import re
 import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Any
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from sqlalchemy import func, select
@@ -14,7 +13,7 @@ from app.agent.graph import AgentResult
 from app.agent.tools import JobList, application_name
 from app.config import settings
 from app.errors import APIError
-from app.models import AgentRun, AgentStep, User
+from app.models import AgentProposal, AgentRun, AgentStep, User
 
 # How much of the earlier conversation Claude reads again: about 8,000 tokens.
 MAX_HISTORY_CHARACTERS = 32_000
@@ -76,7 +75,7 @@ def conversation(session: Session, user: User, run: AgentRun) -> list[AnyMessage
     for earlier in recent_enough(earlier_runs(session, user, run.conversation_id)):
         messages.append(HumanMessage(shown + earlier.question))
         messages.append(AIMessage(without_marks(earlier.answer)))
-        shown = describe_shown(earlier.shown_lists or [])
+        shown = describe_shown(earlier)
     messages.append(HumanMessage(shown + run.question))
     return messages
 
@@ -86,9 +85,7 @@ def recent_enough(runs: list[AgentRun]) -> list[AgentRun]:
     kept: list[AgentRun] = []
     characters = 0
     for run in reversed(runs):
-        characters += (
-            len(run.question) + len(run.answer) + len(describe_shown(run.shown_lists or []))
-        )
+        characters += len(run.question) + len(run.answer) + len(describe_shown(run))
         if characters > MAX_HISTORY_CHARACTERS:
             break
         kept.append(run)
@@ -101,21 +98,31 @@ def without_marks(answer: str) -> str:
     return re.sub(r"\[\d+\]", "", answer)
 
 
-def describe_shown(shown_lists: list[dict[str, Any]]) -> str:
-    """The lists the page showed below an answer, in words for Claude."""
+def describe_shown(run: AgentRun) -> str:
+    """What the page showed below an answer, in words for Claude."""
     text = ""
-    for shown in shown_lists:
+    for shown in run.shown_lists or []:
         text += f"(The page showed this list of {shown['total']} applications. "
         text += f"Filters: {shown['filters']}. Oldest first: {shown['oldest_first']}. "
         text += f"Cursor for the next ones: {shown['next_cursor']}.\n"
         for number, item in enumerate(shown["items"], start=1):
             text += f"{number}. {item['name']}, application ID {item['id']}\n"
         text += ")\n\n"
+    for proposal in run.proposals:
+        text += f"(The page showed your suggestion for {application_name(proposal.application)}, "
+        text += f"application ID {proposal.application_id}: "
+        text += f"{proposal.from_status} → {proposal.to_status}. "
+        text += f"The user's decision: {proposal.decision or 'none yet'}. "
+        text += "This is up to date, so it can be newer than the messages below.)\n\n"
     return text
 
 
 def finish_run(
-    session: Session, run: AgentRun, result: AgentResult, shown_lists: list[JobList]
+    session: Session,
+    run: AgentRun,
+    result: AgentResult,
+    shown_lists: list[JobList],
+    proposals: list[AgentProposal],
 ) -> None:
     run.answer = result.answer
     run.model_calls = result.model_calls
@@ -135,6 +142,7 @@ def finish_run(
         for shown in shown_lists
     ]
     run.steps = tool_steps(result.messages)
+    run.proposals = proposals
     session.commit()
 
 

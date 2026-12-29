@@ -336,6 +336,7 @@ def test_the_real_client_with_the_real_tools(db, fake_api, fake_embedder, fake_r
         "list_applications",
         "get_application",
         "get_resume",
+        "propose_status_change",
     ]
     # What Claude said goes back unchanged, thinking included: the API requires it.
     assert second["messages"][1]["content"][0] == thinking

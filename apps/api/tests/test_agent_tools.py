@@ -103,6 +103,7 @@ def test_the_model_sees_names_descriptions_and_arguments_but_no_user(
         },
         "get_application": {"application_id"},
         "get_resume": {"name"},
+        "propose_status_change": {"application_id", "to_status"},
     }
     assert all(tool.description for tool in tools)
 
