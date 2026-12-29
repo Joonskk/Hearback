@@ -13,11 +13,8 @@ from typing import Any
 import anthropic
 import httpx
 import pytest
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
-from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool, ToolException
-from pydantic import Field
 
 from app.agent import graph
 from app.agent.graph import (
@@ -31,33 +28,14 @@ from app.agent.graph import (
     ModelPrices,
     call_cost,
     create_agent,
+    get_agent_model,
 )
 from app.agent.tools import AgentTools, search_result
 from app.config import settings
 from app.models import User
+from tests.conftest import ScriptedModel
 
 ONE_DOLLAR = ModelPrices(input=1, cache_write=1, cache_read=1, output=1)  # per million tokens
-
-
-class ScriptedModel(BaseChatModel):
-    """Stands in for Claude: returns the test's replies in order and records each call."""
-
-    replies: list[Any]  # an AIMessage to return, or an error to raise
-    calls: list[tuple[list[BaseMessage], dict[str, Any]]] = Field(default_factory=list)
-
-    @property
-    def _llm_type(self) -> str:
-        return "scripted"
-
-    def bind_tools(self, tools, **kwargs):
-        return self
-
-    def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
-        self.calls.append((messages, kwargs))
-        reply = self.replies[len(self.calls) - 1]
-        if isinstance(reply, Exception):
-            raise reply
-        return ChatResult(generations=[ChatGeneration(message=reply)])
 
 
 def usage(tokens: int) -> dict[str, int]:
@@ -110,7 +88,7 @@ def make_agent(*replies: AIMessage | Exception) -> tuple[Agent, ScriptedModel]:
 
 def test_answers_without_a_tool_when_none_is_needed():
     agent, model = make_agent(answers("Hello!"))
-    result = agent.run("Hi")
+    result = agent.run([HumanMessage("Hi")])
     assert result.answer == "Hello!"
     assert result.sources == []
     assert result.model_calls == 1
@@ -119,7 +97,7 @@ def test_answers_without_a_tool_when_none_is_needed():
 
 def test_runs_the_tool_and_shows_claude_the_result():
     agent, model = make_agent(asks_for(tool_call("look_up", word="kafka")), answers("Done."))
-    result = agent.run("What about Kafka?")
+    result = agent.run([HumanMessage("What about Kafka?")])
 
     assert [type(message) for message in result.messages] == [
         HumanMessage,
@@ -139,7 +117,7 @@ def test_several_tools_in_one_reply_all_run():
         ),
         answers("Done."),
     )
-    agent.run("Kafka and Go?")
+    agent.run([HumanMessage("Kafka and Go?")])
     second_call, _ = model.calls[1]
     assert [message.tool_call_id for message in second_call[-2:]] == ["call_1", "call_2"]
 
@@ -153,7 +131,7 @@ def test_several_tools_in_one_reply_all_run():
 )
 def test_claude_sees_a_tools_error_and_can_go_on(call, error):
     agent, model = make_agent(asks_for(call), answers("Sorry."))
-    assert agent.run("Go").answer == "Sorry."
+    assert agent.run([HumanMessage("Go")]).answer == "Sorry."
     second_call, _ = model.calls[1]
     assert second_call[-1].content == error
     assert second_call[-1].status == "error"
@@ -168,7 +146,7 @@ def test_citations_count_across_every_tool_result():
             [cited("Go first.", 3), cited(" Then Kafka.", 0, 3), {"type": "text", "text": "!"}]
         ),
     )
-    result = agent.run("Kafka and Go?")
+    result = agent.run([HumanMessage("Kafka and Go?")])
     assert result.answer == "Go first.[1] Then Kafka.[1][2]!"
     assert [source.source for source in result.sources] == ["go:1", "kafka:0"]
     assert result.sources[0].text == "about go 1"
@@ -185,7 +163,7 @@ def assert_last_call_had_no_tools(model: ScriptedModel) -> None:
 def test_the_last_allowed_call_has_to_answer():
     searches = [asks_for(tool_call("look_up", word="kafka")) for _ in range(MAX_MODEL_CALLS - 1)]
     agent, model = make_agent(*searches, answers("Part of it."))
-    result = agent.run("Keep looking")
+    result = agent.run([HumanMessage("Keep looking")])
     assert result.answer == "Part of it."
     assert result.model_calls == MAX_MODEL_CALLS
     assert result.stopped_early is True
@@ -202,7 +180,9 @@ def test_stops_when_time_is_up(monkeypatch):
         return "ok"
 
     model = ScriptedModel(replies=[asks_for(tool_call("slow", word="x")), answers("Partly.")])
-    result = Agent(model, [StructuredTool.from_function(slow)], ONE_DOLLAR).run("Go")
+    result = Agent(model, [StructuredTool.from_function(slow)], ONE_DOLLAR).run(
+        [HumanMessage("Go")]
+    )
     assert result.model_calls == 2
     assert result.stopped_early is True
     assert_last_call_had_no_tools(model)
@@ -213,7 +193,7 @@ def test_stops_when_the_run_costs_too_much():
     agent, model = make_agent(
         asks_for(tool_call("look_up", word="kafka"), tokens=tokens), answers("Partly.")
     )
-    result = agent.run("Go")
+    result = agent.run([HumanMessage("Go")])
     assert result.model_calls == 2
     assert result.stopped_early is True
     assert_last_call_had_no_tools(model)
@@ -221,7 +201,7 @@ def test_stops_when_the_run_costs_too_much():
 
 def test_cost_adds_up_over_the_run():
     agent, _ = make_agent(asks_for(tool_call("look_up", word="kafka")), answers("Done."))
-    assert agent.run("Go").cost == pytest.approx(0.002)  # 2 calls of 1,000 tokens
+    assert agent.run([HumanMessage("Go")]).cost == pytest.approx(0.002)  # 2 calls of 1,000 tokens
 
 
 def test_each_kind_of_token_has_its_own_price():
@@ -247,14 +227,14 @@ def test_each_kind_of_token_has_its_own_price():
 def test_an_unusable_reply_is_an_error(stop_reason):
     agent, _ = make_agent(answers("Half an ans", stop_reason=stop_reason))
     with pytest.raises(AgentError):
-        agent.run("Go")
+        agent.run([HumanMessage("Go")])
 
 
 def test_a_failed_request_is_an_error():
     request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
     agent, _ = make_agent(anthropic.APIConnectionError(request=request))
     with pytest.raises(AgentError):
-        agent.run("Go")
+        agent.run([HumanMessage("Go")])
 
 
 def test_the_configured_model_has_prices():
@@ -341,7 +321,7 @@ def test_the_real_client_with_the_real_tools(db, fake_api, fake_embedder, fake_r
     )
 
     tools = AgentTools(db, fake_embedder, fake_reranker, user).as_langchain_tools()
-    result = create_agent(tools).run("How many jobs?")
+    result = create_agent(get_agent_model(), tools).run([HumanMessage("How many jobs?")])
 
     assert result.answer == "You have none.[1]"
     assert result.sources[0].title == "Application totals"

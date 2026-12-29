@@ -36,7 +36,12 @@ def list_applications(
     query: Annotated[ApplicationQuery, Query()],
 ) -> ApplicationPage:
     items, next_cursor = service.list_applications(
-        session, user, query, cursor=query.cursor, limit=query.limit
+        session,
+        user,
+        query,
+        oldest_first=query.oldest_first,
+        cursor=query.cursor,
+        limit=query.limit,
     )
     return ApplicationPage(
         items=[ApplicationOut.model_validate(application) for application in items],

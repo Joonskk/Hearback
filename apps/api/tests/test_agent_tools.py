@@ -96,7 +96,10 @@ def test_the_model_sees_names_descriptions_and_arguments_but_no_user(
             "applied_from",
             "applied_to",
             "quiet_for_days",
+            "oldest_first",
+            "limit",
             "cursor",
+            "show_to_user",
         },
         "get_application": {"application_id"},
         "get_resume": {"name"},
@@ -182,7 +185,7 @@ def test_long_lists_come_20_at_a_time(client, headers_for, call) -> None:
         create_application(client, headers_for(), title=f"Intern {n}")
 
     first = call("list_applications", {"company": "Acme"})
-    cursor = text_of(first).split("Cursor for the next 20: ")[1].split("\n")[0]
+    cursor = text_of(first).split("Cursor for the next ones: ")[1].split("\n")[0]
     second = call("list_applications", {"company": "Acme", "cursor": cursor})
 
     assert "Matching this request: 25 (showing 20)" in text_of(first)

@@ -11,18 +11,24 @@ import re
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import boto3
 import jwt
 import pytest
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
 from moto import mock_aws
+from pydantic import Field
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.agent.graph import get_agent_model
 from app.config import settings
 from app.db import get_session
 from app.knowledge.answer import AnswerError, AnswerPart, GeneratedAnswer, get_answerer
@@ -269,3 +275,36 @@ def fake_answerer() -> Iterator[FakeAnswerer]:
     app.dependency_overrides[get_answerer] = lambda: answerer
     yield answerer
     app.dependency_overrides.pop(get_answerer, None)
+
+
+class ScriptedModel(BaseChatModel):
+    """Stands in for Claude: returns the test's replies in order and records each call.
+
+    A reply is an AIMessage to return, or an error to raise.
+    """
+
+    replies: list[Any] = Field(default_factory=list)
+    calls: list[tuple[list[BaseMessage], dict[str, Any]]] = Field(default_factory=list)
+
+    @property
+    def _llm_type(self) -> str:
+        return "scripted"
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
+        self.calls.append((messages, kwargs))
+        reply = self.replies[len(self.calls) - 1]
+        if isinstance(reply, Exception):
+            raise reply
+        return ChatResult(generations=[ChatGeneration(message=reply)])
+
+
+@pytest.fixture(autouse=True)
+def fake_agent_model() -> Iterator[ScriptedModel]:
+    """Used by every test automatically, so no test can ever call the real API."""
+    model = ScriptedModel()
+    app.dependency_overrides[get_agent_model] = lambda: model
+    yield model
+    app.dependency_overrides.pop(get_agent_model, None)

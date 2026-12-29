@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Index,
     Integer,
     MetaData,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -277,3 +279,47 @@ class AskLog(TimestampMixin, Base):
     found: Mapped[bool] = mapped_column(Boolean)
 
     __table_args__ = (Index("ix_ask_logs_user_created", "user_id", "created_at"),)
+
+
+class AgentRun(Base):
+    """One question to the agent and its answer. Also counted for the daily limit."""
+
+    __tablename__ = "agent_runs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    # A follow-up has the same conversation_id as the questions before it.
+    conversation_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    question: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(String(100))
+    # Saved when the run ends. A run without an answer failed or was cut off.
+    answer: Mapped[str | None] = mapped_column(Text)
+    model_calls: Mapped[int | None] = mapped_column(Integer)
+    cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 6))  # dollars
+    stopped_early: Mapped[bool | None] = mapped_column(Boolean)
+    # What the page showed below the answer, so a follow-up can say "the second one".
+    shown_lists: Mapped[list | None] = mapped_column(JSONB)
+
+    steps: Mapped[list["AgentStep"]] = relationship(order_by="AgentStep.position")
+
+    __table_args__ = (
+        Index("ix_agent_runs_user_created", "user_id", "created_at"),
+        Index("ix_agent_runs_conversation_created", "conversation_id", "created_at"),
+    )
+
+
+class AgentStep(Base):
+    """One tool call of a run: what Claude asked for and what it got back."""
+
+    __tablename__ = "agent_steps"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("agent_runs.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    tool: Mapped[str] = mapped_column(String(100))
+    arguments: Mapped[dict] = mapped_column(JSONB)
+    result: Mapped[list | str] = mapped_column(JSONB)
+    failed: Mapped[bool] = mapped_column(Boolean)
+
+    __table_args__ = (UniqueConstraint("run_id", "position"),)
