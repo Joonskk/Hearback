@@ -1,9 +1,6 @@
+import { LocalDate } from "@/components/local-date";
 import { card } from "@/components/styles";
-import {
-  type ApplicationEvent,
-  formatDate,
-  jobSourceLabel,
-} from "@/lib/applications";
+import { type ApplicationEvent, jobSourceLabel } from "@/lib/applications";
 import { describeEvent } from "@/lib/events";
 import { STATUS_DOTS } from "@/lib/status";
 
@@ -40,7 +37,7 @@ export function History({ events }: { events: ApplicationEvent[] }) {
               </p>
             )}
             <p className="text-muted">
-              {formatDate(event.occurred_at)}
+              <LocalDate iso={event.occurred_at} />
               {event.source !== "manual" &&
                 ` · ${jobSourceLabel(event.source)}`}
             </p>

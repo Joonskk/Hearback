@@ -25,11 +25,16 @@ async function resultOf<T>(request: Promise<T>): Promise<Result<T>> {
 export async function askAgent(
   question: string,
   conversationId: string | undefined,
+  timeZone: string,
 ): Promise<Result<AgentResponse>> {
   return resultOf(
     apiFetch<AgentResponse>("/agent", {
       method: "POST",
-      body: JSON.stringify({ question, conversation_id: conversationId }),
+      body: JSON.stringify({
+        question,
+        conversation_id: conversationId,
+        time_zone: timeZone,
+      }),
     }),
   );
 }

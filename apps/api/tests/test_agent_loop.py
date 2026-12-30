@@ -7,8 +7,10 @@ the real API. The last tests go one level lower and check the HTTP request itsel
 import json
 import threading
 from collections.abc import Iterator
+from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import anthropic
 import httpx
@@ -35,6 +37,7 @@ from app.config import settings
 from app.models import User
 from tests.conftest import ScriptedModel
 
+TODAY = date(2026, 12, 29)
 ONE_DOLLAR = ModelPrices(input=1, cache_write=1, cache_read=1, output=1)  # per million tokens
 
 
@@ -88,7 +91,8 @@ def make_agent(*replies: AIMessage | Exception) -> tuple[Agent, ScriptedModel]:
 
 def test_answers_without_a_tool_when_none_is_needed():
     agent, model = make_agent(answers("Hello!"))
-    result = agent.run([HumanMessage("Hi")])
+    result = agent.run([HumanMessage("Hi")], TODAY)
+    assert "Today is 2026-12-29." in model.calls[0][0][0].content
     assert result.answer == "Hello!"
     assert result.sources == []
     assert result.model_calls == 1
@@ -97,7 +101,7 @@ def test_answers_without_a_tool_when_none_is_needed():
 
 def test_runs_the_tool_and_shows_claude_the_result():
     agent, model = make_agent(asks_for(tool_call("look_up", word="kafka")), answers("Done."))
-    result = agent.run([HumanMessage("What about Kafka?")])
+    result = agent.run([HumanMessage("What about Kafka?")], TODAY)
 
     assert [type(message) for message in result.messages] == [
         HumanMessage,
@@ -117,7 +121,7 @@ def test_several_tools_in_one_reply_all_run():
         ),
         answers("Done."),
     )
-    agent.run([HumanMessage("Kafka and Go?")])
+    agent.run([HumanMessage("Kafka and Go?")], TODAY)
     second_call, _ = model.calls[1]
     assert [message.tool_call_id for message in second_call[-2:]] == ["call_1", "call_2"]
 
@@ -131,7 +135,7 @@ def test_several_tools_in_one_reply_all_run():
 )
 def test_claude_sees_a_tools_error_and_can_go_on(call, error):
     agent, model = make_agent(asks_for(call), answers("Sorry."))
-    assert agent.run([HumanMessage("Go")]).answer == "Sorry."
+    assert agent.run([HumanMessage("Go")], TODAY).answer == "Sorry."
     second_call, _ = model.calls[1]
     assert second_call[-1].content == error
     assert second_call[-1].status == "error"
@@ -146,7 +150,7 @@ def test_citations_count_across_every_tool_result():
             [cited("Go first.", 3), cited(" Then Kafka.", 0, 3), {"type": "text", "text": "!"}]
         ),
     )
-    result = agent.run([HumanMessage("Kafka and Go?")])
+    result = agent.run([HumanMessage("Kafka and Go?")], TODAY)
     assert result.answer == "Go first.[1] Then Kafka.[1][2]!"
     assert [source.source for source in result.sources] == ["go:1", "kafka:0"]
     assert result.sources[0].text == "about go 1"
@@ -163,7 +167,7 @@ def assert_last_call_had_no_tools(model: ScriptedModel) -> None:
 def test_the_last_allowed_call_has_to_answer():
     searches = [asks_for(tool_call("look_up", word="kafka")) for _ in range(MAX_MODEL_CALLS - 1)]
     agent, model = make_agent(*searches, answers("Part of it."))
-    result = agent.run([HumanMessage("Keep looking")])
+    result = agent.run([HumanMessage("Keep looking")], TODAY)
     assert result.answer == "Part of it."
     assert result.model_calls == MAX_MODEL_CALLS
     assert result.stopped_early is True
@@ -181,7 +185,7 @@ def test_stops_when_time_is_up(monkeypatch):
 
     model = ScriptedModel(replies=[asks_for(tool_call("slow", word="x")), answers("Partly.")])
     result = Agent(model, [StructuredTool.from_function(slow)], ONE_DOLLAR).run(
-        [HumanMessage("Go")]
+        [HumanMessage("Go")], TODAY
     )
     assert result.model_calls == 2
     assert result.stopped_early is True
@@ -193,7 +197,7 @@ def test_stops_when_the_run_costs_too_much():
     agent, model = make_agent(
         asks_for(tool_call("look_up", word="kafka"), tokens=tokens), answers("Partly.")
     )
-    result = agent.run([HumanMessage("Go")])
+    result = agent.run([HumanMessage("Go")], TODAY)
     assert result.model_calls == 2
     assert result.stopped_early is True
     assert_last_call_had_no_tools(model)
@@ -201,7 +205,9 @@ def test_stops_when_the_run_costs_too_much():
 
 def test_cost_adds_up_over_the_run():
     agent, _ = make_agent(asks_for(tool_call("look_up", word="kafka")), answers("Done."))
-    assert agent.run([HumanMessage("Go")]).cost == pytest.approx(0.002)  # 2 calls of 1,000 tokens
+    assert agent.run([HumanMessage("Go")], TODAY).cost == pytest.approx(
+        0.002
+    )  # 2 calls of 1,000 tokens
 
 
 def test_each_kind_of_token_has_its_own_price():
@@ -227,14 +233,14 @@ def test_each_kind_of_token_has_its_own_price():
 def test_an_unusable_reply_is_an_error(stop_reason):
     agent, _ = make_agent(answers("Half an ans", stop_reason=stop_reason))
     with pytest.raises(AgentError):
-        agent.run([HumanMessage("Go")])
+        agent.run([HumanMessage("Go")], TODAY)
 
 
 def test_a_failed_request_is_an_error():
     request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
     agent, _ = make_agent(anthropic.APIConnectionError(request=request))
     with pytest.raises(AgentError):
-        agent.run([HumanMessage("Go")])
+        agent.run([HumanMessage("Go")], TODAY)
 
 
 def test_the_configured_model_has_prices():
@@ -320,8 +326,8 @@ def test_the_real_client_with_the_real_tools(db, fake_api, fake_embedder, fake_r
         api_reply([{"type": "text", "text": "You have none.", "citations": [citation]}], "end_turn")
     )
 
-    tools = AgentTools(db, fake_embedder, fake_reranker, user).as_langchain_tools()
-    result = create_agent(get_agent_model(), tools).run([HumanMessage("How many jobs?")])
+    tools = AgentTools(db, fake_embedder, fake_reranker, user, ZoneInfo("UTC")).as_langchain_tools()
+    result = create_agent(get_agent_model(), tools).run([HumanMessage("How many jobs?")], TODAY)
 
     assert result.answer == "You have none.[1]"
     assert result.sources[0].title == "Application totals"

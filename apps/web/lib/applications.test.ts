@@ -5,6 +5,7 @@ import {
   formatDate,
   fromDateInput,
   jobSourceLabel,
+  localToday,
   toDateInput,
   totalCount,
 } from "@/lib/applications";
@@ -28,6 +29,17 @@ test("applicationsPath leaves out filters that aren't set", () => {
 
 test("formatDate shows the UTC date", () => {
   expect(formatDate("2026-09-01T23:30:00Z")).toBe("Sep 1, 2026");
+});
+
+test("formatDate can show the day in another time zone", () => {
+  // 2 AM in UTC is still the evening before in California.
+  expect(formatDate("2026-12-30T02:00:00Z", "America/Los_Angeles")).toBe(
+    "Dec 29, 2026",
+  );
+});
+
+test("localToday is the browser's day, as a date input writes it", () => {
+  expect(localToday(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
 });
 
 test("toDateInput keeps only the UTC date", () => {

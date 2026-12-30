@@ -5,6 +5,7 @@ No model runs here: each test plays the model's part and asks for a tool by name
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from langchain_core.messages import ToolMessage
@@ -12,8 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agent.tools import MAX_APPLICATIONS, MAX_CHUNKS, AgentTools
-from app.models import Resume, User
+from app.models import Application, Resume, User
 from app.schemas import ProjectItem, ResumeHeader, ResumeProfile
+
+CALIFORNIA = ZoneInfo("America/Los_Angeles")
 
 KAFKA_POSTING = "Requirements\n- Experience with Kafka streaming\n"
 
@@ -62,7 +65,7 @@ def call(db: Session, user_for, fake_embedder, fake_reranker):
     """Ask for a tool like the model does: by name, with JSON arguments."""
 
     def _call(name: str, args: dict | None = None, *, sub: str = "sub-a") -> ToolMessage:
-        agent_tools = AgentTools(db, fake_embedder, fake_reranker, user_for(sub))
+        agent_tools = AgentTools(db, fake_embedder, fake_reranker, user_for(sub), CALIFORNIA)
         tools = {tool.name: tool for tool in agent_tools.as_langchain_tools()}
         return tools[name].invoke(
             {"type": "tool_call", "id": "call_1", "name": name, "args": args or {}}
@@ -84,7 +87,9 @@ def text_of(message: ToolMessage) -> str:
 def test_the_model_sees_names_descriptions_and_arguments_but_no_user(
     db, user_for, fake_embedder, fake_reranker
 ) -> None:
-    tools = AgentTools(db, fake_embedder, fake_reranker, user_for()).as_langchain_tools()
+    tools = AgentTools(
+        db, fake_embedder, fake_reranker, user_for(), CALIFORNIA
+    ).as_langchain_tools()
 
     assert {tool.name: set(tool.args) for tool in tools} == {
         "search_knowledge": {"query", "source_type"},
@@ -325,3 +330,19 @@ def test_no_tool_shows_another_users_data(client, db, headers_for, user_for, cal
     assert "All applications: 0" in text_of(listed)
     assert "No application has the ID" in application.content
     assert resume.content == "The user hasn't uploaded a resume."
+
+
+def test_the_day_of_a_change_is_the_users_own(client, headers_for, db, call) -> None:
+    body = {"company_name": "Acme", "title": "SWE", "applied_at": "2026-12-20T00:00:00Z"}
+    created = client.post("/applications", json=body, headers=headers_for()).json()
+    evening = datetime(2026, 12, 30, 2, tzinfo=UTC)  # 6 PM on Dec 29 in California
+    application = db.get(Application, uuid.UUID(created["id"]))
+    application.status = "interview"
+    application.last_event_at = evening
+    application.events[0].occurred_at = evening
+    db.commit()
+
+    text = text_of(call("get_application", {"application_id": created["id"]}))
+    assert "Applied: 2026-12-20" in text  # a day the user picked, so it never moves
+    assert "Last status change: 2026-12-29" in text
+    assert "2026-12-29: added as applied" in text

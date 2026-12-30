@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ParsedProfile } from "@/app/resumes/parsed-profile";
 import { DocumentTile } from "@/components/document-tile";
 import { ErrorBox } from "@/components/error-box";
+import { LocalDate } from "@/components/local-date";
 import { card } from "@/components/styles";
 import { formatDate } from "@/lib/applications";
 import {
@@ -85,7 +86,7 @@ export function ResumePicker({
                   <span className="block font-medium">{resume.name}</span>
                   {resume.uploaded_at !== null && (
                     <span className="block text-sm text-muted">
-                      Uploaded {formatDate(resume.uploaded_at)}
+                      Uploaded <LocalDate iso={resume.uploaded_at} />
                     </span>
                   )}
                 </span>

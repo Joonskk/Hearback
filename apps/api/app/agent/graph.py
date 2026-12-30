@@ -11,7 +11,7 @@ Claude can't stop a run from getting long or expensive, so the limits are in cod
 import logging
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import date
 from typing import Annotated, Any, TypedDict
 
 import anthropic
@@ -93,6 +93,7 @@ PRICES = {
 class AgentState(TypedDict):
     # add_messages: what a node returns is added to the list instead of replacing it.
     messages: Annotated[list[AnyMessage], add_messages]
+    today: date
     model_calls: int
     cost: float
     started_at: float
@@ -130,11 +131,12 @@ class Agent:
         graph.add_edge("tools", "model")
         self.graph = graph.compile()
 
-    def run(self, messages: list[AnyMessage]) -> AgentResult:
+    def run(self, messages: list[AnyMessage], today: date) -> AgentResult:
         """Answer the last message. The ones before it are the conversation so far."""
         state = self.graph.invoke(
             {
                 "messages": messages,
+                "today": today,
                 "model_calls": 0,
                 "cost": 0.0,
                 "started_at": time.monotonic(),
@@ -160,7 +162,7 @@ class Agent:
     def call_model(self, state: AgentState) -> dict[str, Any]:
         """Node: ask Claude for the next step, which is tool calls or the answer."""
         messages = [
-            SystemMessage(SYSTEM_PROMPT.format(today=datetime.now(UTC).date())),
+            SystemMessage(SYSTEM_PROMPT.format(today=state["today"])),
             *state["messages"],
         ]
         # Caching: each call repeats everything before it, so Claude's API keeps it for

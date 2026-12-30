@@ -1,6 +1,7 @@
 import uuid
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import AliasPath, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
@@ -267,6 +268,7 @@ class SearchResults(BaseModel):
 class AgentRequest(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     conversation_id: uuid.UUID | None = None  # from the last answer, to ask a follow-up
+    time_zone: ZoneInfo = ZoneInfo("UTC")  # the user's, like "America/Los_Angeles"
 
 
 class AgentSource(BaseModel):

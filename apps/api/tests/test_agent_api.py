@@ -5,6 +5,7 @@ Claude is the scripted model from conftest.py. The tools and the database are re
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -228,3 +229,19 @@ def test_deleting_a_user_deletes_their_runs(client, db, headers_for, fake_agent_
     db.commit()
     assert db.scalar(select(func.count()).select_from(AgentRun)) == 0
     assert db.scalar(select(func.count()).select_from(AgentStep)) == 0
+
+
+def test_today_is_the_users_own_day(client, headers_for, fake_agent_model):
+    fake_agent_model.replies = [answers("Hi!"), answers("Hi!")]
+    # These two are 25 hours apart, so they're never on the same day.
+    for time_zone in ["Pacific/Kiritimati", "Pacific/Pago_Pago"]:
+        body = {"question": "Hi", "time_zone": time_zone}
+        assert client.post("/agent", json=body, headers=headers_for()).status_code == 200
+        today = datetime.now(ZoneInfo(time_zone)).date()
+        instructions = fake_agent_model.calls[-1][0][0].content
+        assert f"Today is {today}." in instructions
+
+
+def test_an_unknown_time_zone_is_422(client, headers_for):
+    body = {"question": "Hi", "time_zone": "Mars/Olympus"}
+    assert client.post("/agent", json=body, headers=headers_for()).status_code == 422
