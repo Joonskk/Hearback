@@ -174,17 +174,27 @@ def delete_application(session: Session, user: User, application_id: uuid.UUID) 
 
 
 def _encode_cursor(application: Application) -> str:
-    """Application → opaque cursor string (base64 of "applied_at|id")."""
-    raw = f"{application.applied_at.isoformat()}|{application.id}"
+    """Application → opaque cursor string (base64 of "applied_at|created_at|id")."""
+    raw = "|".join(
+        [
+            application.applied_at.isoformat(),
+            application.created_at.isoformat(),
+            str(application.id),
+        ]
+    )
     return base64.urlsafe_b64encode(raw.encode()).decode()
 
 
-def _decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
-    """Cursor string → (applied_at, id). Raises 422 if it's malformed."""
+def _decode_cursor(cursor: str) -> tuple[datetime, datetime, uuid.UUID]:
+    """Cursor string → (applied_at, created_at, id). Raises 422 if it's malformed."""
     try:
         raw = base64.urlsafe_b64decode(cursor.encode()).decode()
-        applied_at, application_id = raw.split("|")
-        return datetime.fromisoformat(applied_at), uuid.UUID(application_id)
+        applied_at, created_at, application_id = raw.split("|")
+        return (
+            datetime.fromisoformat(applied_at),
+            datetime.fromisoformat(created_at),
+            uuid.UUID(application_id),
+        )
     except ValueError as exc:
         raise APIError(422, "invalid_cursor", "Invalid cursor") from exc
 
@@ -251,12 +261,14 @@ def list_applications(
         .options(selectinload(Application.job_posting).selectinload(JobPosting.company))
         .limit(limit + 1)
     )
+    # applied_at is only a day, so on the same day the last one added counts as newest.
+    order = (Application.applied_at, Application.created_at, Application.id)
     if oldest_first:
-        query = query.order_by(Application.applied_at, Application.id)
+        query = query.order_by(*order)
     else:
-        query = query.order_by(Application.applied_at.desc(), Application.id.desc())
+        query = query.order_by(*[column.desc() for column in order])
     if cursor is not None:
-        position = tuple_(Application.applied_at, Application.id)
+        position = tuple_(*order)
         last_seen = tuple_(*_decode_cursor(cursor))
         query = query.where(position > last_seen if oldest_first else position < last_seen)
 

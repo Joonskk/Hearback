@@ -6,14 +6,25 @@ import { createApplication } from "@/app/applications/actions";
 import { ErrorBox } from "@/components/error-box";
 import { Field } from "@/components/field";
 import { card, field, primaryButton } from "@/components/styles";
-import { JOB_SOURCES, jobSourceLabel } from "@/lib/applications";
+import { JOB_SOURCES, jobSourceLabel, localToday } from "@/lib/applications";
 import type { FormState } from "@/lib/form-state";
 
 const initialState: FormState = {};
 
+/** Fills in "today" here in the browser: the server is in another time zone. */
+function saveApplication(
+  previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (formData.get("applied_at") === "") {
+    formData.set("applied_at", localToday());
+  }
+  return createApplication(previous, formData);
+}
+
 export function ApplicationForm() {
   const [state, formAction, isPending] = useActionState(
-    createApplication,
+    saveApplication,
     initialState,
   );
   const errors = state.fieldErrors ?? {};

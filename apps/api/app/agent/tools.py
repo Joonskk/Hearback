@@ -11,8 +11,9 @@ the model has no way to ask for someone else's data.
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 from langchain_core.tools import StructuredTool, ToolException
 from pydantic import Field, ValidationError
@@ -51,12 +52,18 @@ class JobList:
 
 class AgentTools:
     def __init__(
-        self, session: Session, embedder: Embedder, reranker: Reranker, user: User
+        self,
+        session: Session,
+        embedder: Embedder,
+        reranker: Reranker,
+        user: User,
+        time_zone: ZoneInfo,
     ) -> None:
         self.session = session
         self.embedder = embedder
         self.reranker = reranker
         self.user = user
+        self.time_zone = time_zone
         self.shown_lists: list[JobList] = []
         self.proposals: list[AgentProposal] = []
 
@@ -201,7 +208,10 @@ class AgentTools:
         totals = search_result(
             source="applications:totals", title="Application totals", text="\n".join(lines)
         )
-        results = [totals, *[application_result(application) for application in found]]
+        results = [
+            totals,
+            *[application_result(application, self.time_zone) for application in found],
+        ]
         if next_cursor is not None:
             # On its own, so the page never shows the cursor as part of a source.
             text = f"Cursor for the next ones: {next_cursor}"
@@ -219,9 +229,9 @@ class AgentTools:
 
         name = application_name(application)
         posting = application.job_posting
-        history = [event_line(event) for event in application.events]
+        history = [event_line(event, self.time_zone) for event in application.events]
         results = [
-            application_result(application),
+            application_result(application, self.time_zone),
             search_result(
                 source=f"application:{application.id}",
                 title=f"{name} · History",
@@ -359,12 +369,17 @@ def with_section(title: str, section: str | None) -> str:
     return title if section is None else f"{title} · {section}"
 
 
+def local_day(moment: datetime, time_zone: ZoneInfo) -> date:
+    """The user's day at that moment: 2 AM on Dec 30 in UTC is still Dec 29 in California."""
+    return moment.astimezone(time_zone).date()
+
+
 def application_name(application: Application) -> str:
     posting = application.job_posting
     return f"{posting.company.name} · {posting.title}"
 
 
-def application_result(application: Application) -> SearchResultBlock:
+def application_result(application: Application, time_zone: ZoneInfo) -> SearchResultBlock:
     lines = [
         f"Application ID: {application.id}",
         f"Status: {application.status}",
@@ -373,7 +388,7 @@ def application_result(application: Application) -> SearchResultBlock:
     if application.location is not None:
         lines.append(f"Location: {application.location}")
     if application.status != "applied":
-        lines.append(f"Last status change: {application.last_event_at:%Y-%m-%d}")
+        lines.append(f"Last status change: {local_day(application.last_event_at, time_zone)}")
     return search_result(
         source=f"application:{application.id}",
         title=application_name(application),
@@ -381,9 +396,9 @@ def application_result(application: Application) -> SearchResultBlock:
     )
 
 
-def event_line(event: ApplicationEvent) -> str:
+def event_line(event: ApplicationEvent, time_zone: ZoneInfo) -> str:
     """One line of an application's history: '2026-12-01: applied → interview (manual)'."""
-    day = f"{event.occurred_at:%Y-%m-%d}"
+    day = local_day(event.occurred_at, time_zone)
     if event.type == "status_changed":
         line = f"{day}: {event.from_status} → {event.to_status} ({event.source})"
     elif event.type == "created":

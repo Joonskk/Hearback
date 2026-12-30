@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter
 
@@ -33,10 +34,11 @@ def ask_agent(
     model: AgentModelDep,
 ) -> AgentResponse:
     run = runs.start_run(session, user, body.question, body.conversation_id)
-    tools = AgentTools(session, embedder, reranker, user)
+    tools = AgentTools(session, embedder, reranker, user, body.time_zone)
     agent = create_agent(model, tools.as_langchain_tools())
     try:
-        result = agent.run(runs.conversation(session, user, run))
+        today = datetime.now(body.time_zone).date()
+        result = agent.run(runs.conversation(session, user, run), today)
     except AgentError as exc:
         raise APIError(
             503, "agent_failed", "The AI service couldn't answer right now. Try again later."

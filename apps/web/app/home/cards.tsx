@@ -3,11 +3,11 @@ import Link from "next/link";
 import { StatusBadge } from "@/app/applications/status-badge";
 import { CompanyTile } from "@/components/company-tile";
 import { DocumentTile } from "@/components/document-tile";
+import { LocalDate } from "@/components/local-date";
 import { card, secondaryButton, textLink } from "@/components/styles";
 import {
   type Application,
   applicationsPath,
-  formatDate,
   type StatusCounts,
   totalCount,
 } from "@/lib/applications";
@@ -135,7 +135,7 @@ export function ResumesCard({
                   <span className="block font-medium">{resume.name}</span>
                   {resume.uploaded_at !== null && (
                     <span className="block text-sm text-muted">
-                      Uploaded {formatDate(resume.uploaded_at)}
+                      Uploaded <LocalDate iso={resume.uploaded_at} />
                     </span>
                   )}
                 </span>

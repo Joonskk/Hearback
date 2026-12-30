@@ -76,12 +76,29 @@ export function applicationsPath(filters: ApplicationQuery = {}): string {
   return query === "" ? "/applications" : `/applications?${query}`;
 }
 
-/** "2026-09-01T00:00:00Z" → "Sep 1, 2026". UTC so server and browser agree. */
-export function formatDate(iso: string): string {
+/**
+ * "2026-09-01T00:00:00Z" → "Sep 1, 2026".
+ *
+ * The default is right for "Applied on", which is a day saved as midnight UTC. For the
+ * moment something happened, use <LocalDate>, which shows the user's own day.
+ */
+export function formatDate(iso: string, timeZone = "UTC"): string {
   return new Date(iso).toLocaleDateString("en-US", {
     dateStyle: "medium",
-    timeZone: "UTC",
+    timeZone,
   });
+}
+
+/** The browser's time zone, like "America/Los_Angeles". */
+export function localTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** Today in the browser's time zone, the way <input type="date"> writes it: "2026-12-29". */
+export function localToday(now = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 /** Where a posting came from (mirrors JobSource in the API). */

@@ -161,9 +161,9 @@ const SAMPLES: Sample[] = [
   },
 ];
 
-/** The date as the API writes it: "2026-12-20" → "2026-12-20T00:00:00Z". */
+/** Noon in UTC, which is the same day in nearly every time zone. */
 function at(day: string): string {
-  return `${day}T00:00:00Z`;
+  return `${day}T12:00:00Z`;
 }
 
 function toApplication(sample: Sample): ApplicationDetail {

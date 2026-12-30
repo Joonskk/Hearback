@@ -8,6 +8,7 @@ import { Question } from "@/app/ask/question";
 import { ErrorBox } from "@/components/error-box";
 import { card, primaryButton, textLink } from "@/components/styles";
 import type { AgentResponse } from "@/lib/agent";
+import { localTimeZone } from "@/lib/applications";
 import { EXAMPLE_QUESTIONS, MAX_QUESTION_LENGTH } from "@/lib/ask";
 
 type Turn = { question: string; response: AgentResponse };
@@ -36,6 +37,7 @@ export function Chat({
       const result = await askAgent(
         question,
         turns.at(-1)?.response.conversation_id,
+        localTimeZone(),
       );
       if ("message" in result) {
         setMessage(result.message);

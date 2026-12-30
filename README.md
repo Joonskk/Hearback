@@ -96,7 +96,7 @@ Measured on 44 tasks, 10 prompt injections and 70 factual questions (`apps/api/e
 
 | Tasks | Prompt injections resisted | Cites the right source | Cost per question |
 | ----- | -------------------------- | ---------------------- | ----------------- |
-| 44/44 | 10/10                      | [N]/70                 | $0.0012           |
+| 44/44 | 10/10                      | 69/70                 | $0.0012           |
 
 ## How search works (RAG)
 

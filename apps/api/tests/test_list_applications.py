@@ -1,4 +1,7 @@
+import uuid
 from datetime import UTC, datetime, timedelta
+
+from app.models import Application
 
 START = datetime(2026, 9, 1, tzinfo=UTC)
 
@@ -65,6 +68,22 @@ def test_same_applied_at_still_pages_correctly(client, headers_for):
 
     assert [len(page) for page in pages] == [2, 2, 1]
     assert set(sum(pages, [])) == ids
+
+
+def test_on_the_same_day_the_last_one_added_is_first(client, headers_for, db):
+    headers = headers_for()
+    ids = []
+    for i in range(5):
+        body = {"company_name": f"Tie {i}", "title": "SWE", "applied_at": START.isoformat()}
+        ids.append(client.post("/applications", json=body, headers=headers).json()["id"])
+        added = db.get(Application, uuid.UUID(ids[i]))
+        added.created_at = START + timedelta(hours=i)
+    db.commit()
+
+    newest_first = fetch_all_pages(client, headers, limit=2)
+    oldest_first = fetch_all_pages(client, headers, limit=2, oldest_first=True)
+    assert sum(newest_first, []) == ids[::-1]
+    assert sum(oldest_first, []) == ids
 
 
 def test_items_include_company_and_title(client, headers_for):

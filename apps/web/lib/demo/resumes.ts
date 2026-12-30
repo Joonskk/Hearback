@@ -66,8 +66,8 @@ export const DEMO_RESUMES: ResumeDetail[] = [
     size_bytes: 90_000,
     parse_status: "parsed",
     parse_error: null,
-    uploaded_at: "2026-12-07T00:00:00Z",
-    created_at: "2026-12-07T00:00:00Z",
+    uploaded_at: "2026-12-07T12:00:00Z",
+    created_at: "2026-12-07T12:00:00Z",
     parsed_profile: {
       is_resume: true,
       header: HEADER,
@@ -115,8 +115,8 @@ export const DEMO_RESUMES: ResumeDetail[] = [
     size_bytes: 84_000,
     parse_status: "parsed",
     parse_error: null,
-    uploaded_at: "2026-11-28T00:00:00Z",
-    created_at: "2026-11-28T00:00:00Z",
+    uploaded_at: "2026-11-28T12:00:00Z",
+    created_at: "2026-11-28T12:00:00Z",
     parsed_profile: {
       is_resume: true,
       header: HEADER,
