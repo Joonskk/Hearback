@@ -1,6 +1,13 @@
-import pytest
-from sqlalchemy import func, select
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from uuid import UUID
 
+import pytest
+from fastapi.security import HTTPAuthorizationCredentials
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from app.auth import get_current_user
 from app.models import User
 
 
@@ -42,3 +49,23 @@ def test_me_rejects_bad_tokens(client, make_token, token_args):
 def test_me_rejects_garbage_token(client):
     response = client.get("/me", headers=auth("not-a-jwt"))
     assert response.status_code == 401
+
+
+def test_a_new_users_first_requests_can_arrive_together(engine, make_token):
+    credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=make_token())
+    barrier = Barrier(5)
+
+    def sign_in(_) -> UUID:
+        with Session(engine) as session:
+            barrier.wait()  # so all 5 look for the user at the same moment
+            return get_current_user(session, credentials).id
+
+    try:
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            user_ids = list(pool.map(sign_in, range(5)))
+        assert len(set(user_ids)) == 1
+    finally:
+        # These sessions really commit, unlike the "db" one, so clean up.
+        with Session(engine) as session:
+            session.execute(delete(User))
+            session.commit()
