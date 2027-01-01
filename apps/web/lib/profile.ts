@@ -59,7 +59,7 @@ function yesNoAnswer(formData: FormData, name: string): boolean | null {
   return value === null ? null : value === "yes";
 }
 
-/** true → "yes", false → "no", null → "": the values of the yes/no menus. */
+/** true → "yes", false → "no", null → "": the values of the yes/no buttons. */
 export function yesNo(value: boolean | null): string {
   if (value === null) {
     return "";

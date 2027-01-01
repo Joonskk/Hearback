@@ -10,7 +10,8 @@ import {
 import { saveProfile } from "@/app/settings/actions";
 import { ErrorBox } from "@/components/error-box";
 import { Field } from "@/components/field";
-import { card, field, primaryButton } from "@/components/styles";
+import { Select } from "@/components/select";
+import { card, primaryButton } from "@/components/styles";
 import type { FormState } from "@/lib/form-state";
 import {
   CITIZENSHIPS,
@@ -21,6 +22,11 @@ import {
 
 const initialState: FormState = {};
 
+const YES_NO = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
+
 export function ProfileForm({ profile }: { profile: UserProfile }) {
   const [state, saveAction, isPending] = useActionState(
     saveProfile,
@@ -28,7 +34,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
   );
   const [citizenship, setCitizenship] = useState(profile.citizenship ?? "");
 
-  // Not <form action>: React would empty the menus after each save.
+  // Not <form action>: React would empty the form after each save.
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -45,20 +51,22 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
       </p>
       <ErrorBox message={state.message} />
 
-      <Field label="Are you legally authorized to work in the U.S.?">
-        <YesNoMenu name="work_authorized" saved={profile.work_authorized} />
-      </Field>
-
-      <Field label="Do you now, or will you in the future, require visa sponsorship?">
-        <YesNoMenu name="needs_sponsorship" saved={profile.needs_sponsorship} />
-      </Field>
+      <YesNoQuestion
+        label="Are you legally authorized to work in the U.S.?"
+        name="work_authorized"
+        saved={profile.work_authorized}
+      />
+      <YesNoQuestion
+        label="Do you now, or will you in the future, require visa sponsorship?"
+        name="needs_sponsorship"
+        saved={profile.needs_sponsorship}
+      />
 
       <Field label="Are you a U.S. citizen?">
-        <select
+        <Select
           name="citizenship"
           value={citizenship}
           onChange={(event) => setCitizenship(event.target.value)}
-          className={field}
         >
           <option value="">Not answered</option>
           {CITIZENSHIPS.map(({ value, label }) => (
@@ -66,23 +74,19 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
 
       {citizenship === "neither" && (
         <Field label="Which visa status do you put on job applications?">
-          <select
-            name="visa_status"
-            defaultValue={profile.visa_status ?? ""}
-            className={field}
-          >
+          <Select name="visa_status" defaultValue={profile.visa_status ?? ""}>
             <option value="">Not answered</option>
             {VISA_STATUSES.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
 
@@ -98,12 +102,38 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
   );
 }
 
-function YesNoMenu({ name, saved }: { name: string; saved: boolean | null }) {
+/** Pressing the chosen button again clears the answer. */
+function YesNoQuestion({
+  label,
+  name,
+  saved,
+}: {
+  label: string;
+  name: string;
+  saved: boolean | null;
+}) {
+  const [value, setValue] = useState(yesNo(saved));
+
   return (
-    <select name={name} defaultValue={yesNo(saved)} className={field}>
-      <option value="">Not answered</option>
-      <option value="yes">Yes</option>
-      <option value="no">No</option>
-    </select>
+    <fieldset className="text-sm font-medium">
+      <legend className="mb-1.5">{label}</legend>
+      <input type="hidden" name={name} value={value} />
+      <div className="flex gap-2">
+        {YES_NO.map((option) => {
+          const isChosen = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={isChosen}
+              onClick={() => setValue(isChosen ? "" : option.value)}
+              className={`rounded-lg border px-4 py-1.5 ${isChosen ? "border-brand/40 bg-soft text-soft-ink" : "bg-card hover:bg-panel"}`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

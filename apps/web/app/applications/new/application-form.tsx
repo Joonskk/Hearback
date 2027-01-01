@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { createApplication } from "@/app/applications/actions";
 import { ErrorBox } from "@/components/error-box";
 import { Field } from "@/components/field";
+import { Select } from "@/components/select";
 import { card, field, primaryButton } from "@/components/styles";
 import { JOB_SOURCES, jobSourceLabel, localToday } from "@/lib/applications";
 import type { FormState } from "@/lib/form-state";
@@ -74,17 +75,13 @@ export function ApplicationForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Source" error={errors.source}>
-          <select
-            name="source"
-            defaultValue={values.source ?? "manual"}
-            className={field}
-          >
+          <Select name="source" defaultValue={values.source ?? "manual"}>
             {JOB_SOURCES.map((source) => (
               <option key={source} value={source}>
                 {jobSourceLabel(source)}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
 
         <Field
