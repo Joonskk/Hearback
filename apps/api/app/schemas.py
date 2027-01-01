@@ -15,6 +15,41 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+VisaStatus = Literal[
+    "f1",
+    "f1_cpt",
+    "f1_opt",
+    "f1_stem_opt",
+    "j1",
+    "j1_academic_training",
+    "h1b",
+    "h4",
+    "h4_ead",
+    "l1",
+    "l2",
+    "e3",
+    "tn",
+    "o1",
+    "green_card_pending",
+    "refugee_or_asylee",
+    "asylum_pending",
+    "tps",
+    "daca",
+    "other",
+]
+
+
+class UserProfileFields(BaseModel):
+    """Both the request and the response. null means the user hasn't answered."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    work_authorized: bool | None
+    needs_sponsorship: bool | None
+    citizenship: Literal["citizen", "permanent_resident", "neither"] | None
+    visa_status: VisaStatus | None
+
+
 JobSource = Literal["greenhouse", "lever", "ashby", "workday", "manual", "other"]
 
 

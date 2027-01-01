@@ -1,10 +1,11 @@
 import { ApiError } from "@/lib/api-error";
 
 /**
- * What a form's Server Action returns: a message for the whole form, one per field,
- * and the values the user typed.
+ * What a form's Server Action returns: if it was saved, a message for the whole form,
+ * one per field, and the values the user typed.
  */
 export type FormState = {
+  saved?: boolean;
   message?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;

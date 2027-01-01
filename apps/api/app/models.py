@@ -35,6 +35,29 @@ JOB_SOURCES = ("greenhouse", "lever", "ashby", "workday", "manual", "other")
 PARSE_STATUSES = ("pending", "parsed", "failed")
 DOCUMENT_SOURCE_TYPES = ("job_posting", "resume", "application_note")
 INDEX_STATUSES = ("indexed", "failed")
+CITIZENSHIPS = ("citizen", "permanent_resident", "neither")
+VISA_STATUSES = (
+    "f1",
+    "f1_cpt",
+    "f1_opt",
+    "f1_stem_opt",
+    "j1",
+    "j1_academic_training",
+    "h1b",
+    "h4",
+    "h4_ead",
+    "l1",
+    "l2",
+    "e3",
+    "tn",
+    "o1",
+    "green_card_pending",
+    "refugee_or_asylee",
+    "asylum_pending",
+    "tps",
+    "daca",
+    "other",
+)
 
 EMBEDDING_DIMENSIONS = 1536
 
@@ -79,6 +102,25 @@ class User(TimestampMixin, Base):
     __table_args__ = (
         # Case-insensitive uniqueness: Foo@x.com and foo@x.com are one user.
         Index("uq_users_email_lower", func.lower(email), unique=True),
+    )
+
+
+class UserProfile(Base):
+    """The user's own answers that postings have rules about. Empty means not answered."""
+
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    work_authorized: Mapped[bool | None] = mapped_column(Boolean)  # in the U.S., right now
+    needs_sponsorship: Mapped[bool | None] = mapped_column(Boolean)  # now or in the future
+    citizenship: Mapped[str | None] = mapped_column(String(20))  # in the U.S.
+    visa_status: Mapped[str | None] = mapped_column(String(20))
+
+    __table_args__ = (
+        CheckConstraint(_in_list("citizenship", CITIZENSHIPS), name="citizenship_valid"),
+        CheckConstraint(_in_list("visa_status", VISA_STATUSES), name="visa_status_valid"),
     )
 
 
