@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 
 import { auth, signOut } from "@/auth";
@@ -28,6 +29,12 @@ export async function AccountMenu() {
           <NavLinks />
         </div>
         <p className="truncate px-3 py-1 text-sm text-muted">{email}</p>
+        <Link
+          href="/settings"
+          className="rounded-full px-3 py-1.5 text-sm font-medium hover:bg-panel"
+        >
+          Settings
+        </Link>
         <form
           action={async () => {
             "use server";
